@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>كوبرنيكوس (1543) — دورات الأفلاك السماوية | المحاكاة الهندسية التفاعلية</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" crossorigin="anonymous" />
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+  <style>
+    :root {
+      --bg-deep: #060911;
+      --bg-canvas: #090d16;
+      --bg-panel: #0f1624;
+      --bg-card: #131c2e;
+      --bg-card-hover: #182338;
+      --border-subtle: #22304a;
+      --border-glow: #38bdf8;
+      --text-main: #e6edf7;
+      --text-muted: #93a4c3;
+      --gold: #f5b942;
+      --cyan: #38bdf8;
+      --emerald: #34d399;
+      --rose: #fb7185;
+      --violet: #a78bfa;
+      --amber: #fb923c;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Segoe UI", "Tahoma", "Noto Sans Arabic", system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-deep);
+      color: var(--text-main);
+      line-height: 1.65;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .katex {
+      direction: ltr;
+      unicode-bidi: isolate;
+      font-size: 1.02em;
+    }
+
+    .katex-display {
+      direction: ltr;
+      unicode-bidi: isolate;
+      margin: 0.65rem 0;
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 0.2rem 0;
+    }
+
+    /* Header */
+    header {
+      background: linear-gradient(180deg, #0e1627 0%, #090e1a 100%);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 1rem 1.5rem;
+    }
+
+    .header-top {
+      max-width: 1480px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .title-block h1 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--text-main);
+      letter-spacing: -0.01em;
+    }
+
+    .title-block .subtitle {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.6rem;
+      margin-top: 0.2rem;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.15rem 0.55rem;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      background: rgba(245, 185, 66, 0.14);
+      color: var(--gold);
+      border: 1px solid rgba(245, 185, 66, 0.35);
+    }
+
+    .latin-sub {
+      direction: ltr;
+      unicode-bidi: embed;
+      font-style: italic;
+      color: #b4c3de;
+    }
+
+    /* Mode Tabs */
+    .mode-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .tab-btn {
+      background: var(--bg-card);
+      color: var(--text-muted);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 0.55rem 0.95rem;
+      font-size: 0.88rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .tab-btn:hover {
+      background: var(--bg-card-hover);
+      color: var(--text-main);
+      border-color: #364b73;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.18), rgba(167, 139, 250, 0.14));
+      color: #ffffff;
+      border-color: var(--cyan);
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.18);
+    }
+
+    .tab-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.1);
+      font-size: 0.75rem;
+    }
+
+    .tab-btn.active .tab-num {
+      background: var(--cyan);
+      color: #06101d;
+    }
+
+    /* Main Layout */
+    .workspace {
+      max-width: 1480px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 1.15rem 1.5rem 1.5rem;
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(340px, 1fr);
+      gap: 1.25rem;
+      flex: 1;
+      align-items: start;
+    }
+
+    /* Left Pane: Visual + Controls */
+    .visual-pane {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+    }
+
+    .canvas-container {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 11;
+      min-height: 410px;
+      background: var(--bg-canvas);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    #simCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .canvas-overlay-badge {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      background: rgba(9, 13, 22, 0.82);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      border-radius: 10px;
+      padding: 0.45rem 0.75rem;
+      font-size: 0.8rem;
+      color: var(--text-main);
+      pointer-events: none;
+      max-width: 300px;
+    }
+
+    .canvas-legend {
+      position: absolute;
+      bottom: 12px;
+      left: 12px;
+      background: rgba(9, 13, 22, 0.82);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 0.45rem 0.7rem;
+      font-size: 0.76rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.7rem;
+      pointer-events: none;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      color: var(--text-muted);
+    }
+
+    .legend-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    /* KaTeX Live Readout Bar */
+    .readout-panel {
+      background: #0b111d;
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 0.8rem 1rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 0.65rem;
+    }
+
+    .readout-cell {
+      background: var(--bg-card);
+      border: 1px solid #1e2a42;
+      border-radius: 10px;
+      padding: 0.48rem 0.7rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.15rem;
+    }
+
+    .readout-label {
+      font-size: 0.73rem;
+      color: var(--text-muted);
+    }
+
+    .readout-math {
+      font-size: 0.92rem;
+      color: #ffffff;
+      direction: ltr;
+      text-align: left;
+      min-height: 1.5rem;
+      display: flex;
+      align-items: center;
+    }
+
+    /* Controls Bar */
+    .controls-panel {
+      padding: 0.95rem 1.1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.7rem;
+    }
+
+    .btn {
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border-subtle);
+      border-radius: 9px;
+      padding: 0.48rem 0.9rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .btn:hover {
+      background: var(--bg-card-hover);
+      border-color: #3d5582;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+      border-color: #38bdf8;
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #0ea5e9, #3b82f6);
+    }
+
+    .btn-accent {
+      background: rgba(245, 185, 66, 0.15);
+      border-color: rgba(245, 185, 66, 0.45);
+      color: var(--gold);
+    }
+
+    .btn-accent:hover {
+      background: rgba(245, 185, 66, 0.25);
+    }
+
+    .sliders-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 0.8rem 1.1rem;
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+    }
+
+    .control-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .control-val {
+      color: var(--cyan);
+      font-weight: 600;
+      direction: ltr;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.82rem;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--cyan);
+      cursor: pointer;
+      height: 6px;
+      border-radius: 4px;
+      background: #1c2840;
+    }
+
+    select.planet-select {
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 0.42rem 0.65rem;
+      font-family: inherit;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .checkbox-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.83rem;
+      color: var(--text-main);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .checkbox-label input {
+      accent-color: var(--cyan);
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+    }
+
+    /* Right Pane: Step-by-Step Proof Cards */
+    .proof-pane {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 1rem 1.1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+    }
+
+    .proof-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .proof-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--gold);
+    }
+
+    .step-nav {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .step-counter {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      padding: 0 0.35rem;
+    }
+
+    .quote-box {
+      background: linear-gradient(135deg, rgba(245, 185, 66, 0.08), rgba(56, 189, 248, 0.04));
+      border-right: 3px solid var(--gold);
+      border-radius: 8px;
+      padding: 0.65rem 0.85rem;
+      font-size: 0.82rem;
+      color: #d6e0f0;
+    }
+
+    .quote-author {
+      display: block;
+      margin-top: 0.25rem;
+      font-size: 0.75rem;
+      color: var(--gold);
+    }
+
+    .proof-cards {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .proof-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 0.85rem 0.95rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      position: relative;
+    }
+
+    .proof-card:hover {
+      background: var(--bg-card-hover);
+      border-color: #3a5078;
+    }
+
+    .proof-card.active {
+      background: linear-gradient(180deg, rgba(56, 189, 248, 0.11), rgba(19, 28, 46, 0.95));
+      border-color: var(--cyan);
+      box-shadow: 0 0 20px rgba(56, 189, 248, 0.12);
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      margin-bottom: 0.42rem;
+    }
+
+    .step-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--cyan);
+      font-size: 0.78rem;
+      font-weight: 700;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+
+    .proof-card.active .step-pill {
+      background: var(--cyan);
+      color: #07111e;
+    }
+
+    .card-title {
+      font-size: 0.93rem;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .card-body {
+      font-size: 0.86rem;
+      color: #cdd8eb;
+    }
+
+    .hint-note {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      text-align: center;
+      padding-top: 0.2rem;
+    }
+
+    @media (max-width: 1060px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+      .canvas-container {
+        min-height: 360px;
+      }
+    }
+
+    @media (max-width: 600px) {
+      header {
+        padding: 0.85rem 1rem;
+      }
+      .workspace {
+        padding: 0.85rem 1rem;
+      }
+      .canvas-container {
+        aspect-ratio: 4 / 3;
+        min-height: 300px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-top">
+      <div class="title-block">
+        <h1>الكتب الستة في دورات الأفلاك السماوية — نيكولاوس كوبرنيكوس</h1>
+        <div class="subtitle">
+          <span class="badge">نورمبرغ — مارس 1543</span>
+          <span class="latin-sub">De revolutionibus orbium coelestium libri VI</span>
+        </div>
+      </div>
+
+      <nav class="mode-tabs" role="tablist">
+        <button class="tab-btn active" data-tab="epicyclet" role="tab">
+          <span class="tab-num">١</span>
+          استبدال معدل المسير
+        </button>
+        <button class="tab-btn" data-tab="tusi" role="tab">
+          <span class="tab-num">٢</span>
+          مزدوجة الطوسي
+        </button>
+        <button class="tab-btn" data-tab="scale" role="tab">
+          <span class="tab-num">٣</span>
+          مقياس الكون والتراجع
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- Left Visual & Interactive Panel -->
+    <section class="visual-pane">
+      <div class="canvas-container">
+        <canvas id="simCanvas"></canvas>
+        <div class="canvas-overlay-badge" id="canvasBadge"></div>
+        <div class="canvas-legend" id="canvasLegend"></div>
+      </div>
+
+      <!-- KaTeX Live Readouts -->
+      <div class="readout-panel" id="readoutPanel"></div>
+
+      <!-- Interactive Controls -->
+      <div class="controls-panel" id="controlsPanel"></div>
+    </section>
+
+    <!-- Right Step-by-Step Proof Cards -->
+    <aside class="proof-pane">
+      <div class="proof-header">
+        <div class="proof-title" id="proofSectionTitle">البرهان الهندسي خطوة بخطوة</div>
+        <div class="step-nav">
+          <button class="btn" id="prevStepBtn" title="الخطوة السابقة">السابق</button>
+          <span class="step-counter" id="stepCounter">1 / 4</span>
+          <button class="btn" id="nextStepBtn" title="الخطوة التالية">التالي</button>
+        </div>
+      </div>
+
+      <div class="quote-box">
+        «في وسط الكل تستقر الشمس... وهكذا، تجلس الشمس وكأنها على عرش ملكي، وتدير عائلة الكواكب الدائرة حولها.»
+        <span class="quote-author">— نيكولاوس كوبرنيكوس، الكتاب الأول، الفصل العاشر (1543)</span>
+      </div>
+
+      <div class="proof-cards" id="proofCards"></div>
+      <div class="hint-note">انقر على أي بطاقة برهان لتمييز عناصرها الهندسية مباشرة على اللوحة التفاعلية.</div>
+    </aside>
+  </main>
+
+  <script>
+    // =========================================================================
+    // Application State & Configuration
+    // =========================================================================
+    const state = {
+      tab: 'epicyclet', // 'epicyclet' | 'tusi' | 'scale'
+      playing: true,
+      speed: 1.0,
+      activeStep: 0,
+      lastTime: 0,
+      lastKatexUpdate: 0,
+
+      // Tab 1: Equant vs Copernican Epicyclet
+      alphaDeg: 52,
+      eccRatio: 0.14, // e / R
+      showPtolemy: true,
+      showProjections: true,
+
+      // Tab 2: Tusi Couple
+      phiDeg: 40,
+      tusiRadiusRatio: 0.38,
+      showIsosceles: true,
+
+      // Tab 3: Cosmic Scale & Retrograde
+      planetKey: 'mars',
+      scaleTime: 0.45, // years
+      showRetrogradeRibbon: true,
+      snapGeometry: false,
+      trailHistory: []
+    };
+
+    const PLANETS = {
+      mercury: {
+        name: 'عطارد (كوكب داخلي)',
+        type: 'inferior',
+        rp: 0.376,
+        period: 0.2408,
+        color: '#fb923c',
+        copernicusVal: '0.376 R_E'
+      },
+      venus: {
+        name: 'الزهرة (كوكب داخلي)',
+        type: 'inferior',
+        rp: 0.719,
+        period: 0.6152,
+        color: '#fde047',
+        copernicusVal: '0.719 R_E'
+      },
+      mars: {
+        name: 'المريخ (كوكب خارجي)',
+        type: 'superior',
+        rp: 1.520,
+        period: 1.8808,
+        color: '#fb7185',
+        copernicusVal: '1.520 R_E'
+      },
+      jupiter: {
+        name: 'المشتري (كوكب خارجي)',
+        type: 'superior',
+        rp: 5.219,
+        period: 11.862,
+        color: '#f5b942',
+        copernicusVal: '5.219 R_E'
+      },
+      saturn: {
+        name: 'زحل (كوكب خارجي)',
+        type: 'superior',
+        rp: 9.174,
+        period: 29.457,
+        color: '#c084fc',
+        copernicusVal: '9.174 R_E'
+      }
+    };
+
+    // =========================================================================
+    // Proof Cards Content (Arabic + KaTeX)
+    // =========================================================================
+    const PROOF_DATA = {
+      epicyclet: {
+        title: 'أولاً: استبدال نقطة معدل المسير بفلك التدوير الصغير',
+        badge: 'الكتاب الخامس، الفصل 4 — مكافئ معدل المسير',
+        steps: [
+          {
+            title: 'إشكالية معدل المسير البطلمي ($Q$)',
+            body: 'في نموذج بطليموس، تقع الأرض $O$ والمركز الحامل $C$ ونقطة معدل المسير $Q$ على خط الأوج بمسافات متساوية $OC = CQ = e$. تدور الزاوية $\\alpha = \\angle AQP$ بانتظام حول $Q$، مما يُنتج الزاوية المرصودة $\\alpha_O \\approx \\alpha - \\frac{2e}{R}\\sin\\alpha$، لكنه يُخل بانتظام السرعة حول المركز $C$.'
+          },
+          {
+            title: 'إزاحة المركز الحامل وفلك التدوير الصغير',
+            body: 'أزاح كوبرنيكوس مركز الدائرة الحاملة $D$ عن الشمس المتوسطة $S$ بمقدار $SD = \\frac{3}{2}e$ نحو الأوج $A$. يدور مركز فلك التدوير $F$ حول $D$ بسرعة منتظمة $\\omega$ ($\\angle ADF = \\alpha$)، ويدور الكوكب $P$ على فلك تدوير نصف قطره $r = \\frac{1}{2}e$ بسرعة $2\\omega$ في الفضاء (أي $\\omega$ بالنسبة إلى $FD$) بدءاً من الجانب الداخلي عند الأوج.'
+          },
+          {
+            title: 'تراكم الإزاحتين العموديتين خلف الشعاع $SM$',
+            body: 'برسم الشعاع المرجعي $SM \\parallel DF$ عند الزاوية $\\alpha$: ينزاح $F$ عمودياً عن $SM$ بمقدار $\\Delta_{\\perp,1} = \\frac{3}{2}e\\sin\\alpha$، وينزاح $P$ عن $F$ في جهة التأخر نفسها بمقدار $\\Delta_{\\perp,2} = \\frac{1}{2}e\\sin\\alpha$. وبجمعهما: $$\\Delta_\\perp = \\frac{3}{2}e\\sin\\alpha + \\frac{1}{2}e\\sin\\alpha = 2e\\sin\\alpha$$'
+          },
+          {
+            title: 'استعادة «تعديل المركز» بدوائر منتظمة خالصة',
+            body: 'يتراوح البُعد القطري $SP \\approx R + e\\cos\\alpha \\approx R$. ومن المثلث القائم التقريبي خلف الشعاع $SM$ نجد: $$\\sin(\\alpha - \\alpha_S) = \\frac{2e\\sin\\alpha}{SP} \\approx \\frac{2e}{R}\\sin\\alpha \\implies \\alpha_S \\approx \\alpha - \\frac{2e}{R}\\sin\\alpha$$ وهو ما يطابق النتيجة البطلمية من الدرجة الأولى دون كسر انتظام الحركة الدائرية.'
+          }
+        ]
+      },
+      tusi: {
+        title: 'ثانياً: مزدوجة الطوسي لتوليد الحركة الترددية المستقيمة',
+        badge: 'الكتاب الثالث، الفصل 4 — مزدوجة الطوسي',
+        steps: [
+          {
+            title: 'الدائرة الحاملة الأولى ومركز الدائرة الثانية ($C_1$)',
+            body: 'لتكن لدينا دائرة أولى مركزها $O$ ونصف قطرها $r$ (داخل دائرة محيطية نصف قطرها $2r$). يدور عليها مركز الدائرة الثانية $C_1$ في الاتجاه الموجب بزاوية $+\\phi$ بسرعة زاوية منتظمة.'
+          },
+          {
+            title: 'الدوران المعاكس على الدائرة الثانية ($P$)',
+            body: 'على الدائرة الثانية ذات نصف القطر $r$ نفسه، يتحرك الكوكب أو القطب $P$ في الاتجاه المعاكس بزاوية $-2\\phi$ بالنسبة إلى الشعاع $OC_1$ (أي بزاوية $-\\phi$ بالنسبة إلى المحور الثابت $OA$).'
+          },
+          {
+            title: 'تشكّل المثلث المتساوي الساقين $\\triangle OC_1 P$',
+            body: 'بما أن $OC_1 = C_1 P = r$، ينشأ دائماً مثلث متساوي الساقين رأسه $C_1$، وتكون زاويتا قاعدته عند $O$ و$P$ متساويتين ومقدارهما $\\phi$ على جانبي المحور الثابت $OA$.'
+          },
+          {
+            title: 'النتيجة: تذبذب مستقيم صرف على المحور $OA$',
+            body: 'بإنزال عمود من $C_1$ على المستقيم $OP$ ينقسم المثلث إلى مثلثين قائمين متطابقين، فيبقى $P$ منطبقاً تماماً على القطر المستقيم $OA$ على مسافة: $$OP = 2r\\cos\\phi$$ وبذلك تتحول حركتان دائريتان منتظمتان إلى حركة ترددية مستقيمة طولها الكلي $4r$.'
+          }
+        ]
+      },
+      scale: {
+        title: 'ثالثاً: توحيد مقياس الكون والحركة التراجعية الظاهرية
