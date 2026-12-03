@@ -26,7 +26,7 @@ jobs:
         run: python -m py_compile generate_lecture.py
 
       - name: Install Python dependencies
-        run: pip install pandas requests matplotlib
+        run: pip install -r requirements.txt
 
       - name: Cache APT packages (Pandoc, XeLaTeX, Fonts)
         id: apt-cache
