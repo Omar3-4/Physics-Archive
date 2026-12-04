@@ -1,344 +1,979 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ar" dir="rtl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Archimedes 1544: Statics & Hydrostatics</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
-    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
-    <style>
-        body { background-color: #090d16; color: #e2e8f0; font-family: 'Times New Roman', serif; overflow: hidden; }
-        canvas { background-color: #090d16; border: 1px solid #1e293b; cursor: crosshair; }
-        .derivation-card { transition: all 0.3s ease; border-left: 4px solid transparent; cursor: pointer; }
-        .derivation-card.active { border-left-color: #fbbf24; background-color: #1e293b; }
-        .katex { font-size: 1.1em; }
-        input[type=range] { accent-color: #fbbf24; }
-        .custom-scrollbar::-webkit-scrollbar { width: 4px; }
-        .custom-scrollbar::-webkit-scrollbar-track { background: #0f172a; }
-        .custom-scrollbar::-webkit-scrollbar-thumb { background: #334155; }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>أعمال أرشميدس السيرقوسي (1544) — محاكاة برهانية تفاعلية</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+  <style>
+    :root {
+      --bg-deep: #060911;
+      --bg-canvas: #090d16;
+      --bg-panel: #0f1624;
+      --bg-card: #131c2e;
+      --bg-card-active: #17243b;
+      --border-subtle: rgba(148, 163, 184, 0.16);
+      --border-accent: rgba(56, 189, 248, 0.55);
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent-cyan: #38bdf8;
+      --accent-gold: #f59e0b;
+      --accent-emerald: #10b981;
+      --accent-rose: #f43f5e;
+      --accent-violet: #a78bfa;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: var(--bg-deep);
+      color: var(--text-primary);
+      font-family: 'Segoe UI', Tahoma, 'Noto Naskh Arabic', 'Geeza Pro', system-ui, -apple-system, sans-serif;
+      line-height: 1.65;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    /* Header */
+    header {
+      background: linear-gradient(180deg, #0d1322 0%, #090d16 100%);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 0.85rem 1.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      backdrop-filter: blur(10px);
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 0.15rem;
+    }
+
+    .brand-title {
+      font-size: 1.12rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+    }
+
+    .brand-badge {
+      font-size: 0.72rem;
+      background: rgba(245, 158, 11, 0.15);
+      color: var(--accent-gold);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      padding: 0.1rem 0.5rem;
+      border-radius: 999px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+
+    .brand-subtitle {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      direction: ltr;
+      text-align: right;
+      unicode-bidi: plaintext;
+    }
+
+    .mode-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+
+    .mode-btn {
+      background: rgba(15, 23, 42, 0.85);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-subtle);
+      padding: 0.45rem 0.9rem;
+      border-radius: 0.6rem;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-family: inherit;
+      font-weight: 600;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .mode-btn:hover {
+      border-color: var(--accent-cyan);
+      color: var(--text-primary);
+    }
+
+    .mode-btn.active {
+      background: rgba(56, 189, 248, 0.15);
+      border-color: var(--accent-cyan);
+      color: var(--accent-cyan);
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.16);
+    }
+
+    /* Main Grid */
+    main {
+      flex: 1;
+      display: grid;
+      grid-template-columns: minmax(0, 1.42fr) minmax(340px, 1fr);
+      gap: 1rem;
+      padding: 1rem 1.25rem;
+      max-width: 1680px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    /* Left Column: Canvas & Controls */
+    .stage-column {
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+      min-width: 0;
+    }
+
+    .canvas-wrapper {
+      position: relative;
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-subtle);
+      border-radius: 0.9rem;
+      overflow: hidden;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .canvas-topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+      padding: 0.65rem 1rem;
+      background: rgba(15, 22, 36, 0.9);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .canvas-status {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--accent-emerald);
+      box-shadow: 0 0 10px var(--accent-emerald);
+    }
+
+    .status-dot.unbalanced {
+      background: var(--accent-rose);
+      box-shadow: 0 0 10px var(--accent-rose);
+    }
+
+    .canvas-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .ctrl-btn {
+      background: #182338;
+      color: var(--text-primary);
+      border: 1px solid var(--border-subtle);
+      padding: 0.36rem 0.75rem;
+      border-radius: 0.5rem;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+      transition: all 0.18s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .ctrl-btn:hover {
+      border-color: var(--accent-cyan);
+      background: #1e2d48;
+    }
+
+    .ctrl-btn.primary {
+      background: rgba(16, 185, 129, 0.18);
+      border-color: rgba(16, 185, 129, 0.5);
+      color: #6ee7b7;
+    }
+
+    .ctrl-btn.toggle-on {
+      background: rgba(167, 139, 250, 0.2);
+      border-color: var(--accent-violet);
+      color: #ddd6fe;
+    }
+
+    .canvas-box {
+      position: relative;
+      width: 100%;
+      height: 455px;
+      background: #090d16;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Live KaTeX Parameter Readout Bar */
+    .telemetry-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 0.6rem;
+      padding: 0.7rem 0.9rem;
+      background: rgba(12, 18, 30, 0.95);
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .telemetry-item {
+      background: rgba(19, 28, 46, 0.75);
+      border: 1px solid rgba(148, 163, 184, 0.12);
+      border-radius: 0.55rem;
+      padding: 0.45rem 0.7rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.15rem;
+    }
+
+    .telemetry-label {
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    .telemetry-math {
+      font-size: 0.88rem;
+      color: var(--text-primary);
+      direction: ltr;
+      text-align: left;
+      overflow-x: auto;
+      padding: 0.1rem 0;
+    }
+
+    /* Sliders & Controls Panel */
+    .controls-panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 0.9rem;
+      padding: 0.95rem 1.1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .controls-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .controls-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--accent-cyan);
+    }
+
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+
+    .preset-chip {
+      background: rgba(30, 41, 59, 0.8);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      font-size: 0.76rem;
+      padding: 0.25rem 0.6rem;
+      border-radius: 999px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.18s;
+    }
+
+    .preset-chip:hover, .preset-chip.active {
+      border-color: var(--accent-gold);
+      color: var(--accent-gold);
+      background: rgba(245, 158, 11, 0.12);
+    }
+
+    .sliders-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
+      gap: 0.8rem 1.1rem;
+    }
+
+    .slider-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+    }
+
+    .slider-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+    }
+
+    .slider-name {
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    .slider-val {
+      color: var(--accent-gold);
+      font-weight: 700;
+      direction: ltr;
+      font-variant-numeric: tabular-nums;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: #1e293b;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--accent-cyan);
+      border: 2px solid #090d16;
+      box-shadow: 0 0 8px rgba(56, 189, 248, 0.6);
+      cursor: pointer;
+      transition: transform 0.12s;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+
+    /* Proof Step Bar inside controls */
+    .proof-stepper {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.45rem;
+      padding-top: 0.35rem;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .step-pill {
+      flex: 1;
+      min-width: 110px;
+      padding: 0.4rem 0.55rem;
+      background: #131c2e;
+      border: 1px solid var(--border-subtle);
+      border-radius: 0.5rem;
+      color: var(--text-secondary);
+      font-size: 0.77rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.18s;
+    }
+
+    .step-pill.active {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: var(--accent-cyan);
+      color: var(--text-primary);
+    }
+
+    /* Right Column: Proof Cards */
+    .proof-column {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      max-height: calc(100vh - 105px);
+      overflow-y: auto;
+      padding-left: 0.3rem;
+    }
+
+    .proof-column::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .proof-column::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .proof-column::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.22);
+      border-radius: 999px;
+    }
+
+    .proof-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 0.85rem;
+      padding: 0.9rem 1.05rem;
+      cursor: pointer;
+      transition: all 0.22s ease;
+      position: relative;
+    }
+
+    .proof-card:hover {
+      border-color: rgba(56, 189, 248, 0.4);
+      transform: translateY(-1px);
+    }
+
+    .proof-card.active {
+      background: var(--bg-card-active);
+      border-color: var(--accent-cyan);
+      box-shadow: 0 8px 24px rgba(56, 189, 248, 0.1);
+    }
+
+    .proof-card.gap-card {
+      border-right: 3px solid var(--accent-violet);
+    }
+
+    .proof-card.quote-card {
+      border-right: 3px solid var(--accent-gold);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.45rem;
+    }
+
+    .card-step-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.14rem 0.55rem;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent-cyan);
+    }
+
+    .card-step-badge.gold {
+      background: rgba(245, 158, 11, 0.14);
+      color: var(--accent-gold);
+    }
+
+    .card-step-badge.violet {
+      background: rgba(167, 139, 250, 0.16);
+      color: #c4b5fd;
+    }
+
+    .card-step-badge.emerald {
+      background: rgba(16, 185, 129, 0.15);
+      color: #6ee7b7;
+    }
+
+    .card-title {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .card-body {
+      font-size: 0.86rem;
+      color: #cbd5e1;
+      line-height: 1.72;
+    }
+
+    .card-body p + p {
+      margin-top: 0.45rem;
+    }
+
+    .quote-text {
+      font-style: italic;
+      color: #fde68a;
+      background: rgba(245, 158, 11, 0.08);
+      border-right: 2px solid var(--accent-gold);
+      padding: 0.5rem 0.75rem;
+      border-radius: 0.35rem;
+      margin: 0.35rem 0;
+    }
+
+    .math-block {
+      background: rgba(9, 13, 22, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.12);
+      border-radius: 0.5rem;
+      padding: 0.45rem 0.65rem;
+      margin: 0.5rem 0;
+      direction: ltr;
+      text-align: center;
+      overflow-x: auto;
+    }
+
+    .katex {
+      font-size: 1.02em;
+    }
+
+    .card-hint {
+      margin-top: 0.45rem;
+      font-size: 0.74rem;
+      color: var(--accent-cyan);
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+      opacity: 0.85;
+    }
+
+    /* Responsive */
+    @media (max-width: 1080px) {
+      main {
+        grid-template-columns: 1fr;
+      }
+      .proof-column {
+        max-height: none;
+        overflow-y: visible;
+        padding-left: 0;
+      }
+      .canvas-box {
+        height: 400px;
+      }
+    }
+
+    @media (max-width: 600px) {
+      header {
+        padding: 0.75rem 1rem;
+      }
+      main {
+        padding: 0.75rem;
+      }
+      .canvas-box {
+        height: 340px;
+      }
+    }
+  </style>
 </head>
-<body class="flex h-screen w-screen overflow-hidden">
-
-    <!-- Left Panel: Visualization -->
-    <div class="flex-1 flex flex-col p-4 relative">
-        <!-- Header Readouts -->
-        <div class="flex justify-between items-center mb-4 bg-[#0f172a] p-4 rounded-lg border border-slate-800">
-            <div id="readout-1" class="text-xl"></div>
-            <div class="flex gap-4">
-                <button id="toggleMode" class="px-4 py-2 bg-amber-900/30 border border-amber-600 text-amber-400 rounded hover:bg-amber-900/50 transition">
-                    $\rightleftharpoons$ Switch Work
-                </button>
-            </div>
-            <div id="readout-2" class="text-xl"></div>
-        </div>
-
-        <!-- Canvas Container -->
-        <div class="relative flex-1 bg-black rounded-xl overflow-hidden border border-slate-800">
-            <canvas id="archimedesCanvas"></canvas>
-            
-            <!-- Controls Overlay -->
-            <div class="absolute bottom-6 left-1/2 -translate-x-1/2 flex flex-col gap-4 bg-[#090d16]/80 p-6 rounded-2xl border border-slate-700 backdrop-blur-md w-2/3">
-                <div class="flex items-center gap-8">
-                    <div class="flex-1">
-                        <label id="label-param1" class="block text-xs text-slate-400 mb-1 uppercase tracking-widest"></label>
-                        <input type="range" id="param1" class="w-full" min="1" max="100" value="50">
-                    </div>
-                    <div class="flex-1">
-                        <label id="label-param2" class="block text-xs text-slate-400 mb-1 uppercase tracking-widest"></label>
-                        <input type="range" id="param2" class="w-full" min="1" max="100" value="30">
-                    </div>
-                </div>
-                <div class="flex justify-center gap-4">
-                    <button id="btnPrev" class="px-6 py-2 bg-slate-800 hover:bg-slate-700 rounded-lg text-white">$\leftarrow$ Prev</button>
-                    <button id="btnPlay" class="px-8 py-2 bg-amber-600 hover:bg-amber-500 rounded-lg text-black font-bold">Play</button>
-                    <button id="btnNext" class="px-6 py-2 bg-slate-800 hover:bg-slate-700 rounded-lg text-white">Next $\rightarrow$</button>
-                </div>
-            </div>
-        </div>
+<body>
+  <header>
+    <div class="brand">
+      <div class="brand-title">
+        <span>أعمال أرشميدس السيرقوسي: توازن المستويات والأجسام العائمة</span>
+        <span class="brand-badge">طبعة 1544</span>
+      </div>
+      <div class="brand-subtitle">
+        Archimedis Syracusani Opera (1544) — Equilibrium of Planes, Floating Bodies &amp; Quadrature of the Parabola
+      </div>
     </div>
-
-    <!-- Right Panel: Derivation Steps -->
-    <div class="w-[450px] bg-[#0f172a] border-l border-slate-800 flex flex-col">
-        <div class="p-6 border-b border-slate-800">
-            <h1 id="workTitle" class="text-amber-500 text-lg font-bold tracking-tighter uppercase"></h1>
-            <p id="workSubtitle" class="text-slate-500 text-xs mt-1"></p>
-        </div>
-        <div id="derivationList" class="flex-1 overflow-y-auto p-4 space-y-4 custom-scrollbar">
-            <!-- Steps injected here -->
-        </div>
-        <div class="p-4 bg-black/40 text-[10px] text-slate-600 text-center uppercase tracking-widest">
-            Editio Princeps 1544 • Basel • Johannes Hervagius
-        </div>
+    <div class="mode-tabs" role="tablist">
+      <button class="mode-btn active" data-mode="lever">⚖️ توازن الرافعة والبرهان</button>
+      <button class="mode-btn" data-mode="buoyancy">👑 الطفو وتاج الملك</button>
+      <button class="mode-btn" data-mode="parabola">📐 تربيع القطع المكافئ</button>
     </div>
+  </header>
 
-    <script>
-        const canvas = document.getElementById('archimedesCanvas');
-        const ctx = canvas.getContext('2d');
-        const state = {
-            mode: 'LEVER', // LEVER or BUOYANCY
-            step: 0,
-            playing: false,
-            param1: 50, // Lever: Weight A | Buoyancy: Density S
-            param2: 30, // Lever: Weight B | Buoyancy: Radius R2
-            time: 0
-        };
+  <main>
+    <!-- LEFT COLUMN: CANVAS + TELEMETRY + CONTROLS -->
+    <section class="stage-column">
+      <div class="canvas-wrapper">
+        <div class="canvas-topbar">
+          <div class="canvas-status">
+            <span class="status-dot" id="statusDot"></span>
+            <span id="statusText">النظام في حالة توازن هندسي تام</span>
+          </div>
+          <div class="canvas-actions">
+            <button class="ctrl-btn primary" id="playPauseBtn">⏸ إيقاف مؤقت</button>
+            <button class="ctrl-btn" id="resetBtn">↺ إعادة ضبط</button>
+            <button class="ctrl-btn" id="gravityLensBtn" title="إظهار الفرق بين خطوط الجاذبية المتوازية عند أرشميدس ومركز الأرض الحقيقي">
+              🌍 ثغرة الجاذبية المركزية
+            </button>
+          </div>
+        </div>
 
-        const CONTENT = {
-            LEVER: {
-                title: "De Aequiponderantibus",
-                subtitle: "ON THE EQUILIBRIUM OF PLANES (1544)",
-                params: ["Magnitude A", "Magnitude B"],
-                steps: [
-                    { math: "A : B :: CD : CE", highlight: ['A', 'B', 'CD', 'CE'] },
-                    { math: "LE = CD, \\quad DK = CE", highlight: ['LE', 'DK'] },
-                    { math: "LC = LE + EC = CD + CE", highlight: ['LC'] },
-                    { math: "CK = CD + DK = CD + CE", highlight: ['CK'] },
-                    { math: "\\therefore LC = CK \\implies C \\text{ is midpoint of } LK", highlight: ['C', 'LK'] },
-                    { math: "A = \\sum_{i=1}^{2m} P_i, \\quad B = \\sum_{j=1}^{2n} P_j", highlight: ['P'] },
-                    { math: "\\text{Equilibrium at } C \\text{ by Symmetry}", highlight: ['C'] }
-                ]
-            },
-            BUOYANCY: {
-                title: "De Iis Quae In Humido Vehuntur",
-                subtitle: "ON FLOATING BODIES (1544)",
-                params: ["Solid Density", "Inner Radius R2"],
-                steps: [
-                    { math: "\\text{Surface } UVW \\text{ is spherical, center } O", highlight: ['O', 'UVW'] },
-                    { math: "\\text{Sector } OUV = \\text{Sector } OVW", highlight: ['OUV', 'OVW'] },
-                    { math: "P_{QR} = P_{RT} \\text{ (Hydrostatic Equilibrium)}", highlight: ['QR', 'RT'] },
-                    { math: "W_S + W_{F1} = W_{F_{eq}} + W_{F_{rem}}", highlight: ['S', 'F1'] },
-                    { math: "W_{F1} = W_{F_{rem}} \\text{ (Equal Volumes)}", highlight: ['F1', 'Frem'] },
-                    { math: "\\therefore W_S = W_{F_{eq}}", highlight: ['S', 'Feq'] }
-                ]
-            }
-        };
+        <div class="canvas-box">
+          <canvas id="simCanvas"></canvas>
+        </div>
 
-        function init() {
-            resize();
-            renderDerivation();
-            updateReadouts();
-            requestAnimationFrame(animate);
-        }
+        <!-- Live KaTeX Parameter Readouts -->
+        <div class="telemetry-grid" id="telemetryGrid">
+          <div class="telemetry-item">
+            <span class="telemetry-label" id="telLabel1">الأوزان المقسمة</span>
+            <div class="telemetry-math" id="telMath1"></div>
+          </div>
+          <div class="telemetry-item">
+            <span class="telemetry-label" id="telLabel2">شرط التوازن الهندسي</span>
+            <div class="telemetry-math" id="telMath2"></div>
+          </div>
+          <div class="telemetry-item">
+            <span class="telemetry-label" id="telLabel3">العدسة الحديثة (العزم / المركز)</span>
+            <div class="telemetry-math" id="telMath3"></div>
+          </div>
+        </div>
+      </div>
 
-        function resize() {
-            canvas.width = canvas.parentElement.clientWidth;
-            canvas.height = canvas.parentElement.clientHeight;
-        }
+      <!-- INTERACTIVE CONTROLS -->
+      <div class="controls-panel" id="controlsPanel">
+        <!-- Lever Controls -->
+        <div id="leverControls">
+          <div class="controls-header">
+            <span class="controls-title">متغيرات قانون الرافعة (توازن المستويات)</span>
+            <div class="preset-row">
+              <button class="preset-chip active" data-lever-preset="3,2,2,3">توازن 3×2 = 2×3</button>
+              <button class="preset-chip" data-lever-preset="4,3,1.5,2">توازن 4×1.5 = 3×2</button>
+              <button class="preset-chip" data-lever-preset="5,2,2,5">توازن 5×2 = 2×5</button>
+              <button class="preset-chip" data-lever-preset="4,2,2,2.5">اختلال التوازن</button>
+            </div>
+          </div>
 
-        window.addEventListener('resize', resize);
+          <div class="sliders-grid" style="margin-top: 0.65rem;">
+            <div class="slider-group">
+              <div class="slider-label-row">
+                <span class="slider-name">عدد وحدات اليسار ($n$ حيث $W_1 = n w$)</span>
+                <span class="slider-val" id="valN">3</span>
+              </div>
+              <input type="range" id="sliderN" min="1" max="7" step="1" value="3" />
+            </div>
+            <div class="slider-group">
+              <div class="slider-label-row">
+                <span class="slider-name">ذراع اليسار ($d_1$)</span>
+                <span class="slider-val" id="valD1">2.0</span>
+              </div>
+              <input type="range" id="sliderD1" min="1" max="5" step="0.5" value="2" />
+            </div>
+            <div class="slider-group">
+              <div class="slider-label-row">
+                <span class="slider-name">عدد وحدات اليمين ($m$ حيث $W_2 = m w$)</span>
+                <span class="slider-val" id="valM">2</span>
+              </div>
+              <input type="range" id="sliderM" min="1" max="7" step="1" value="2" />
+            </div>
+            <div class="slider-group">
+              <div class="slider-label-row">
+                <span class="slider-name">ذراع اليمين ($d_2$)</span>
+                <span class="slider-val" id="valD2">3.0</span>
+              </div>
+              <input type="range" id="sliderD2" min="1" max="5" step="0.5" value="3" />
+            </div>
+          </div>
 
-        // UI Listeners
-        document.getElementById('toggleMode').onclick = () => {
-            state.mode = state.mode === 'LEVER' ? 'BUOYANCY' : 'LEVER';
-            state.step = 0;
-            renderDerivation();
-            updateReadouts();
-        };
+          <div class="proof-stepper" style="margin-top: 0.75rem;">
+            <button class="step-pill active" data-proof-step="0">١. الوزن المجمع $W_1, W_2$</button>
+            <button class="step-pill" data-proof-step="1">٢. التجزئة لوحدات $w$</button>
+            <button class="step-pill" data-proof-step="2">٣. التوزيع على $2(d_1+d_2)$</button>
+            <button class="step-pill" data-proof-step="3">٤. تطابق مركز الثقل</button>
+          </div>
+        </div>
 
-        document.getElementById('param1').oninput = (e) => { state.param1 = e.target.value; updateReadouts(); };
-        document.getElementById('param2').oninput = (e) => { state.param2 = e.target.value; updateReadouts(); };
-        document.getElementById('btnNext').onclick = () => { state.step = Math.min(state.step + 1, CONTENT[state.mode].steps.length - 1); renderDerivation(); };
-        document.getElementById('btnPrev').onclick = () => { state.step = Math.max(state.step - 1, 0); renderDerivation(); };
-        document.getElementById('btnPlay').onclick = () => { state.playing = !state.playing; document.getElementById('btnPlay').innerText = state.playing ? 'Pause' : 'Play'; };
+        <!-- Buoyancy Controls -->
+        <div id="buoyancyControls" style="display: none;">
+          <div class="controls-header">
+            <span class="controls-title">تجربة التاج والهيدروستاتيكا (الأجسام العائمة)</span>
+            <div class="preset-row">
+              <button class="preset-chip active" data-rho="19.3">ذهب خالص (19.3)</button>
 
-        function updateReadouts() {
-            const config = CONTENT[state.mode];
-            document.getElementById('workTitle').innerText = config.title;
-            document.getElementById('workSubtitle').innerText = config.subtitle;
-            document.getElementById('label-param1').innerText = config.params[0];
-            document.getElementById('label-param2').innerText = config.params[1];
+              <button class="preset-chip" data-rho="14.2">تاج مغشوش (14.2)</button>
+              <button class="preset-chip" data-rho="10.5">فضة خالصة (10.5)</button>
+              <button class="preset-chip" data-rho="0.7">خشب طافٍ (0.7)</button>
+            </div>
+          </div>
 
-            if (state.mode === 'LEVER') {
-                katex.render(`A = ${state.param1}`, document.getElementById('readout-1'));
-                katex.render(`B = ${state.param2}`, document.getElementById('readout-2'));
-            } else {
-                katex.render(`\\rho_s = ${state.param1}`, document.getElementById('readout-1'));
-                katex.render(`R_2 = ${state.param2}`, document.getElementById('readout-2'));
-            }
-        }
+          <div class="sliders-grid" style="margin-top: 0.65rem;">
+            <div class="slider-group">
+              <div class="slider-label-row">
+                <span class="slider-name">كثافة المادة ($\rho$ جم/سم³)</span>
+                <span class="slider-val" id="valRho">19.3</span>
+              </div>
+              <input type="range" id="sliderRho" min="0.5" max="20" step="0.1" value="19.3" />
+            </div>
+            <div class="slider-group">
+              <div class="slider-label-row">
+                <span class="slider-name">نسبة الغمر في الماء (%)</span>
+                <span class="slider-val" id="valSub">100%</span>
+              </div>
+              <input type="range" id="sliderSub" min="0" max="100" step="1" value="100" />
+            </div>
+            <div class="slider-group">
+              <div class="slider-label-row">
+                <span class="slider-name">حجم التاج ($V$ سم³)</span>
+                <span class="slider-val" id="valVol">100</span>
+              </div>
+              <input type="range" id="sliderVol" min="50" max="200" step="10" value="100" />
+            </div>
+          </div>
+        </div>
 
-        function renderDerivation() {
-            const list = document.getElementById('derivationList');
-            list.innerHTML = '';
-            CONTENT[state.mode].steps.forEach((step, i) => {
-                const card = document.createElement('div');
-                card.className = `derivation-card p-4 rounded bg-slate-900/50 border border-slate-800 ${state.step === i ? 'active' : ''}`;
-                card.innerHTML = `<div id="step-math-${i}"></div>`;
-                card.onclick = () => { state.step = i; renderDerivation(); };
-                list.appendChild(card);
-                katex.render(step.math, document.getElementById(`step-math-${i}`));
-            });
-        }
+        <!-- Parabola Controls -->
+        <div id="parabolaControls" style="display: none;">
+          <div class="controls-header">
+            <span class="controls-title">تربيع القطع المكافئ (طريقة الاستنفاد الهندسي)</span>
+            <div class="preset-row">
+              <button class="preset-chip active" data-depth="0">المثلث الأساسي $T$</button>
+              <button class="preset-chip" data-depth="2">الخطوة 2</button>
+              <button class="preset-chip" data-depth="4">الخطوة 4</button>
+              <button class="preset-chip" data-depth="5">الحد الأقصى 5</button>
+            </div>
+          </div>
 
-        function drawLever() {
-            const cx = canvas.width / 2;
-            const cy = canvas.height / 2 + 50;
-            const scale = 5;
-            
-            const A = parseFloat(state.param1);
-            const B = parseFloat(state.param2);
-            
-            // Archimedean Proportion: A/B = CD/CE
-            // Let CD = A * scale, CE = B * scale
-            const CD = A * scale;
-            const CE = B * scale;
-            
-            const E = cx - CE;
-            const D = cx + CD;
-            const L = E - CD;
-            const K = D + CE;
-            const M = L + 2 * CD;
+          <div class="sliders-grid" style="margin-top: 0.65rem;">
+            <div class="slider-group">
+              <div class="slider-label-row">
+                <span class="slider-name">رتبة التقسيم التكراري ($k$)</span>
+                <span class="slider-val" id="valDepth">3</span>
+              </div>
+              <input type="range" id="sliderDepth" min="0" max="5" step="1" value="3" />
+            </div>
+            <div class="slider-group">
+              <div class="slider-label-row">
+                <span class="slider-name">ميل الوتر القاطع ($\alpha$)</span>
+                <span class="slider-val" id="valTilt">0.15</span>
+              </div>
+              <input type="range" id="sliderTilt" min="-0.45" max="0.45" step="0.05" value="0.15" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
 
-            // Draw Beam
-            ctx.strokeStyle = '#334155';
-            ctx.lineWidth = 2;
-            ctx.beginPath();
-            ctx.moveTo(L, cy);
-            ctx.lineTo(K, cy);
-            ctx.stroke();
+    <!-- RIGHT COLUMN: STEP-BY-STEP ARABIC PROOF CARDS -->
+    <aside class="proof-column" id="proofCards">
+      <!-- Card 1 -->
+      <article class="proof-card quote-card active" data-target-mode="lever" data-target-step="0">
+        <div class="card-header">
+          <span class="card-title">١. السياق التاريخي وصوت أرشميدس</span>
+          <span class="card-step-badge gold">1544 م</span>
+        </div>
+        <div class="card-body">
+          <p>
+            تمثل طبعة 1544 لأعمال أرشميدس استعادةً حاسمة للمنهج البرهاني الإقليدي في الفيزياء، في مواجهة الفيزياء المدرسية (السكولاستية) الأرسطية التي اكتفت بالوصف النوعي وعجزت عن تكميم القوى.
+          </p>
+          <div class="quote-text">
+            «أفترض أن الأوزان المتساوية المعلقة على مسافات متساوية من نقطة الارتكاز تكون في حالة توازن، وأن الأوزان المتساوية المعلقة على مسافات غير متساوية لا تتوازن، بل تميل جهة الوزن الذي يبعد المسافة الأكبر.»
+          </div>
+          <div class="card-hint">👆 اضغط لعرض التوازن الابتدائي على الرافعة</div>
+        </div>
+      </article>
 
-            // Fulcrum C
-            ctx.fillStyle = '#fbbf24';
-            ctx.beginPath();
-            ctx.moveTo(cx, cy);
-            ctx.lineTo(cx - 15, cy + 30);
-            ctx.lineTo(cx + 15, cy + 30);
-            ctx.fill();
-            drawLabel("C", cx, cy + 45, '#fbbf24');
+      <!-- Card 2 -->
+      <article class="proof-card" data-target-mode="lever" data-target-step="0">
+        <div class="card-header">
+          <span class="card-title">٢. الفروض والأسس الهندسية</span>
+          <span class="card-step-badge">المسلمات</span>
+        </div>
+        <div class="card-body">
+          <p>انطلق أرشميدس من فرضية أن الثقل خاصية قابلة للقياس الهندسي، وأن الرافعة تخضع لمسلمات التناظر:</p>
+          <p>• الأوزان المتساوية على أبعاد متساوية تتوازن.<br/>
+             • إذا أُضيف وزن إلى أحد كفتي ميزان متوازن، فإنه يميل جهة ذلك الوزن.<br/>
+             • الأشكال الهندسية المنتظمة لها مراكز ثقل تتحدد بتماثلها الهندسي.</p>
+        </div>
+      </article>
 
-            // Points
-            const points = [
-                {x: L, l: "L"}, {x: E, l: "E"}, {x: M, l: "M"}, {x: D, l: "D"}, {x: K, l: "K"}
-            ];
-            
-            points.forEach(p => {
-                ctx.fillStyle = '#64748b';
-                ctx.beginPath();
-                ctx.arc(p.x, cy, 4, 0, Math.PI*2);
-                ctx.fill();
-                drawLabel(p.l, p.x, cy - 15);
-            });
+      <!-- Card 3 -->
+      <article class="proof-card" data-target-mode="lever" data-target-step="1">
+        <div class="card-header">
+          <span class="card-title">٣. البرهان: التقسيم لوحدات مشتركة</span>
+          <span class="card-step-badge">الخطوة ١–٢</span>
+        </div>
+        <div class="card-body">
+          <p>
+            نفترض وجود وزنين $W_1$ و $W_2$ معلقين على مسافتين $d_1$ و $d_2$ من نقطة الارتكاز $O$، وأنهما قابلان للقياس المشترك عبر وحدة وزن صغرى $w$:
+          </p>
+          <div class="math-block">$$W_1 = n \cdot w \quad , \quad W_2 = m \cdot w$$</div>
+          <p>ينص القانون المطلوب إثباته أن التوازن يتحقق هندسياً عندما يتعادل الجداءان:</p>
+          <div class="math-block">$$\frac{W_1}{W_2} = \frac{d_2}{d_1} \iff n \cdot d_1 = m \cdot d_2$$</div>
+          <div class="card-hint">👆 اضغط لتفكيك الكتلتين إلى وحدات $w$ متساوية</div>
+        </div>
+      </article>
 
-            // Weights
-            drawWeight(E, cy, A, "A", '#ef4444');
-            drawWeight(D, cy, B, "B", '#3b82f6');
+      <!-- Card 4 -->
+      <article class="proof-card" data-target-mode="lever" data-target-step="2">
+        <div class="card-header">
+          <span class="card-title">٤. البرهان: التوزيع المنتظم على العارضة</span>
+          <span class="card-step-badge">الخطوة ٣–٤</span>
+        </div>
+        <div class="card-body">
+          <p>
+            نستبدل الوزن $W_1$ بـ $n$ وحدة من $w$ موزعة بانتظام حول موضع التعليق $-d_1$ على امتداد طوله $2 d_2$ (بحيث يظل مركز ثقلها عند $-d_1$)، ونستبدل $W_2$ بـ $m$ وحدة من $w$ موزعة بانتظام حول $+d_2$ على امتداد طوله $2 d_1$.
+          </p>
+          <p>
+            ينتج صفٌّ مستمر ومتجانس من $n + m$ وحدة وزن صغيرة $w$ بتباعد متساوٍ، ويمتد على طول كلي قدره:
+          </p>
+          <div class="math-block">$$L_{\text{total}} = 2(d_1 + d_2)$$</div>
+          <div class="card-hint">👆 اضغط لمشاهدة انزلاق الوحدات وتكوين الصف المنتظم</div>
+        </div>
+      </article>
 
-            // Step Highlights
-            const currentHighlights = CONTENT.LEVER.steps[state.step].highlight;
-            if (currentHighlights.includes('CD')) drawDim(cx, D, cy + 20, "CD", '#fbbf24');
-            if (currentHighlights.includes('CE')) drawDim(E, cx, cy + 20, "CE", '#fbbf24');
-            if (currentHighlights.includes('P')) {
-                const unit = 10;
-                for(let i=L; i<M; i+=unit) drawUnitWeight(i + unit/2, cy, '#ef4444');
-                for(let i=M; i<K; i+=unit) drawUnitWeight(i + unit/2, cy, '#3b82f6');
-            }
-        }
+      <!-- Card 5 -->
+      <article class="proof-card" data-target-mode="lever" data-target-step="3">
+        <div class="card-header">
+          <span class="card-title">٥. البرهان: تطابق مركز الثقل مع الارتكاز</span>
+          <span class="card-step-badge emerald">النتيجة</span>
+        </div>
+        <div class="card-body">
+          <p>
+            بما أن الوحدات $w$ متساوية وموزعة بانتظام، فإن مركز ثقل المجموعة الكلية يقع بالضرورة في منتصف الطول الكلي $2(d_1 + d_2)$، أي على بُعد $d_1 + d_2$ من كل طرف.
+          </p>
+          <p>
+            وهذا المنتصف ينطبق تماماً على نقطة الارتكاز الأصلية $O$، مما يثبت التوازن برهاناً هندسياً خالصاً دون الحاجة لمفهوم العزم المتجهي.
+          </p>
+          <div class="card-hint">👆 اضغط للتحقق من انطباق المنتصف الهندسي على $O$</div>
+        </div>
+      </article>
 
-        function drawBuoyancy() {
-            const ox = canvas.width / 2;
-            const oy = canvas.height / 2 - 100;
-            const R1 = 250;
-            const R2 = 100 + parseFloat(state.param2);
-            const theta = 0.4;
+      <!-- Card 6 -->
+      <article class="proof-card" data-target-mode="buoyancy">
+        <div class="card-header">
+          <span class="card-title">٦. الهيدروستاتيكا وتاج الملك (قوة الدفع)</span>
+          <span class="card-step-badge">الأجسام العائمة</span>
+        </div>
+        <div class="card-body">
+          <p>
+            إذا غمرنا تاجاً وزنه في الهواء $W_{\text{air}}$ في الماء فصار وزنه الظاهري $W_{\text{water}}$، فإن قوة الدفع $B$ تساوي وزن السائل المزاح:
+          </p>
+          <div class="math-block">$$B = W_{\text{air}} - W_{\text{water}} = W_{\text{displaced}}$$</div>
+          <p>
+            بهذا قارن أرشميدس كثافة التاج النوعية $\rho = W_{\text{air}} / B$ بكثافة الذهب الخالص ($19.3\text{ g/cm}^3$) ليكشف الغش بالفضة دون إتلاف التاج.
+          </p>
+          <div class="card-hint">👆 اضغط لتجربة غمر التاج وقياس الماء المزاح</div>
+        </div>
+      </article>
 
-            // Center O
-            ctx.fillStyle = '#fbbf24';
-            ctx.beginPath();
-            ctx.arc(ox, oy, 5, 0, Math.PI*2);
-            ctx.fill();
-            drawLabel("O (Earth Center)", ox, oy - 20, '#fbbf24');
+      <!-- Card 7 -->
+      <article class="proof-card" data-target-mode="parabola">
+        <div class="card-header">
+          <span class="card-title">٧. تربيع القطع المكافئ (المتسلسلة اللانهائية)</span>
+          <span class="card-step-badge">الاستنفاد</span>
+        </div>
+        <div class="card-body">
+          <p>
+            برهن أرشميدس أن مساحة القطعة المكافئية المحصورة بوتر تساوي أربعة أثلاث مساحة المثلث المحصور الأعظم $T$ عبر حشوها بمثلثات تتناقص مساحتها بنسبة الربع:
+          </p>
+          <div class="math-block">$$A = T \sum_{i=0}^{\infty} \frac{1}{4^i} = T \left(1 + \frac{1}{4} + \frac{1}{16} + \dots\right) = \frac{4}{3} T$$</div>
+          <div class="card-hint">👆 اضغط لمعاينة المثلثات المتداخلة واقترابها من $\frac{4}{3}T$</div>
+        </div>
+      </article>
 
-            // Arcs
-            ctx.strokeStyle = '#1e293b';
-            ctx.beginPath(); ctx.arc(ox, oy, R1, 0.5, Math.PI - 0.5); ctx.stroke();
-            ctx.beginPath(); ctx.arc(ox, oy, R2, 0.5, Math.PI - 0.5); ctx.stroke();
+      <!-- Card 8 -->
+      <article class="proof-card gap-card" data-target-mode="lever" data-target-step="3" data-toggle-gravity="true">
+        <div class="card-header">
+          <span class="card-title">٨. العدسة الحديثة والثغرة التاريخية</span>
+          <span class="card-step-badge violet">نقد تاريخي</span>
+        </div>
+        <div class="card-body">
+          <p>
+            <strong>العدسة الحديثة:</strong> توازن الرافعة هو انعدام مجموع العزوم ($\sum \tau = r \times F = 0$)، والطفو ينشأ من فرق الضغط الهيدروستاتيكي بين قاع الجسم وقمته.
+          </p>
+          <p>
+            <strong>الثغرة التي لم يرها أرشميدس:</strong> افترض أن خطوط الجاذبية متوازية تماماً («تقريب الأرض المسطحة»)، غافلاً عن تقاربها نحو مركز الأرض، وهو ما كشفه غويدوبالدو ديل مونتي وكوماندينو في القرن السادس عشر.
+          </p>
+          <p style="color: #fde68a; margin-top: 0.4rem;">
+            <strong>سؤال معلّق:</strong> كيف مهّد تحويل أرشميدس لعلم السكون إلى هندسة يقينية الطريق أمام تارتاليا وستيفين لكسر الفيزياء الأرسطية وتكميم «الحركة»؟
+          </p>
+          <div class="card-hint">👆 اضغط لتفعيل عرض خطوط الجاذبية المتقاربة نحو مركز الأرض</div>
+        </div>
+      </article>
+    </aside>
+  </main>
 
-            // Radial Lines
-            const angles = [Math.PI/2 - theta, Math.PI/2, Math.PI/2 + theta];
-            const labels = [['U','Q'], ['V','R'], ['W','T']];
-            
-            angles.forEach((a, i) => {
-                ctx.beginPath();
-                ctx.moveTo(ox + Math.cos(a)*R2, oy + Math.sin(a)*R2);
-                ctx.lineTo(ox + Math.cos(a)*R1, oy + Math.sin(a)*R1);
-                ctx.stroke();
-                drawLabel(labels[i][0], ox + Math.cos(a)*R1 * 1.05, oy + Math.sin(a)*R1 * 1.05);
-                drawLabel(labels[i][1], ox + Math.cos(a)*R2 * 0.9, oy + Math.sin(a)*R2 * 0.9);
-            });
+  <script>
+    (function () {
+      const canvas = document.getElementById('simCanvas');
+      const ctx = canvas.getContext('2d');
 
-            // Fluid
-            ctx.fillStyle = '#1e3a8a44';
-            ctx.beginPath();
-            ctx.arc(ox, oy, R1, Math.PI/2, Math.PI/2 + theta);
-            ctx.arc(ox, oy, R2, Math.PI/2 + theta, Math.PI/2, true);
-            ctx.fill();
+      // Application State
+      const state = {
+        mode: 'lever', // 'lever' | 'buoyancy' | 'parabola'
+        playing: true,
+        time: 0,
+        showGravityGap: false,
 
-            // Solid S
-            const sDensity = state.param1 / 100;
-            const sHeight = 80;
-            const sWidth = 60;
-            const submerged = sHeight * sDensity;
-            
-            ctx.save();
-            ctx.translate(ox - 60, oy + R1 - submerged);
-            ctx.fillStyle = '#92400e';
-            ctx.fillRect(-sWidth/2, - (sHeight - submerged), sWidth, sHeight);
-            ctx.strokeStyle = '#fbbf24';
-            ctx.strokeRect(-sWidth/2, - (sHeight - submerged), sWidth, sHeight);
-            drawLabel("S", 0, -20, '#fbbf24');
-            ctx.restore();
-        }
+        // Lever state
+        n: 3,
+        m: 2,
+        d1: 2.0,
+        d2: 3.0,
+        proofStep: 0, // 0: lumped, 1: split, 2: spread, 3: center-of-mass proof
+        spreadAnim: 0, // interpolated [0..1]
+        splitAnim: 0,  // interpolated [0..1]
+        angle: 0,      // radians
+        angVel: 0,
 
-        function drawWeight(x, y, mass, label, color) {
-            const h = mass * 0.8;
-            ctx.fillStyle = color + '44';
-            ctx.strokeStyle = color;
-            ctx.fillRect(x - 15, y, 30, h);
-            ctx.strokeRect(x - 15, y, 30, h);
-            drawLabel(label, x, y + h + 15, color);
-        }
+        // Buoyancy state
+        rho: 19.3,
+        subPct: 100,
+        vol: 100,
+        bobPhase: 0,
 
-        function drawUnitWeight(x, y, color) {
-            ctx.fillStyle = color;
-            ctx.beginPath();
-            ctx.arc(x, y, 2, 0, Math.PI*2);
-            ctx.fill();
-        }
+        // Parabola state
+        depth: 3,
+        tilt: 0.15
+      };
 
-        function drawDim(x1, x2, y, label, color) {
-            ctx.strokeStyle = color;
-            ctx.beginPath();
-            ctx.moveTo(x1, y); ctx.lineTo(x2, y);
-            ctx.moveTo(x1, y-5); ctx.lineTo(x1, y+5);
-            ctx.moveTo(x2, y-5); ctx.lineTo(x2, y+5);
-            ctx.stroke();
-            drawLabel(label, (x1+x2)/2, y + 15, color);
-        }
+      // DOM elements
+      const statusDot = document.getElementById('statusDot');
+      const statusText = document.getElementById('statusText');
+      const playPauseBtn = document.getElementById('playPauseBtn');
+      const resetBtn = document.getElementById('resetBtn');
+      const gravityLensBtn = document.getElementById('gravityLensBtn');
 
-        function drawLabel(txt, x, y, color = '#64748b') {
-            ctx.fillStyle = color;
-            ctx.font = 'italic 14px serif';
-            ctx.textAlign = 'center';
-            ctx.fillText(txt, x, y);
-        }
+      const telLabel1 = document.getElementById('telLabel1');
+      const telLabel2 = document.getElementById('telLabel2');
+      const telLabel3 = document.getElementById('telLabel3');
+      const telMath1 = document.getElementById('telMath1');
+      const telMath2 = document.getElementById('telMath2');
+      const telMath3 = document.getElementById('telMath3');
 
-        function animate(t) {
-            state.time = t;
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-            
-            if (state.mode === 'LEVER') drawLever();
-            else drawBuoyancy();
+      const leverControls = document.getElementById('leverControls');
+      const buoyancyControls = document.getElementById('buoyancyControls');
+      const parabolaControls = document.getElementById('parabolaControls');
 
-            if (state.playing) {
-                // Simple oscillation for visual life
-            }
+      // Sliders
+      const sliderN = document.getElementById('sliderN');
+      const sliderM = document.getElementById('sliderM');
+      const sliderD1 = document.getElementById('sliderD1');
+      const sliderD2 = document.getElementById('sliderD2');
+      const valN = document.getElementById('valN');
+      const valM = document.getElementById('valM');
+      const valD1 = document.getElementById('valD1');
+      const valD2 = document.getElementById('valD2');
 
-            requestAnimationFrame(animate);
-        }
+      const sliderRho = document.getElementById('sliderRho');
+      const sliderSub = document.getElementById('sliderSub');
+      const sliderVol = document.getElementById('sliderVol');
+      const valRho = document.getElementById('valRho');
+      const valSub = document.getElementById('valSub');
+      const valVol = document.getElementById('valVol');
 
-        init();
-    </script>
-</body>
-</html>
+      const sliderDepth = document.getElementById('sliderDepth');
+      const sliderTilt = document.getElementById('sliderTilt');
+      const valDepth = document.getElementById('valDepth');
+      const valTilt = document.getElementById('valTilt');
+
+      // Helper: render KaTeX into element safely
+      function renderTex
