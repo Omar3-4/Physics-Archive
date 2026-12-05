@@ -1,1009 +1,1153 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Tartaglia (1546) — Quesiti et inventioni diverse (Books I &amp; II)</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" />
-  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>نيكولو تارتاليا: مسار المقذوفات وميزان المدفعي (1546)</title>
+  
+  <!-- KaTeX CSS & JS -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"
+          onload="renderMathInBody()"></script>
+
   <style>
     :root {
-      color-scheme: dark;
+      --bg-dark: #090d16;
+      --panel-bg: #111726;
+      --card-bg: #172033;
+      --border-color: #26354f;
+      --accent-gold: #f59e0b;
+      --accent-cyan: #06b6d4;
+      --accent-rose: #f43f5e;
+      --accent-emerald: #10b981;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
     }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
     body {
-      background-color: #060a12;
-      color: #e2e8f0;
-      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
     }
+
+    header {
+      background: linear-gradient(180deg, #161f33 0%, #0d1322 100%);
+      border-bottom: 1px solid var(--border-color);
+      padding: 18px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 15px;
+    }
+
+    .title-group h1 {
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .title-group h1 span {
+      color: var(--accent-gold);
+    }
+
+    .title-group p {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .badge-bar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      color: var(--accent-gold);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .container {
+      display: flex;
+      flex: 1;
+      overflow: hidden;
+      height: calc(100vh - 80px);
+    }
+
+    @media (max-width: 1024px) {
+      .container {
+        flex-direction: column;
+        height: auto;
+      }
+    }
+
+    /* Left Side: Visualizer */
+    .left-panel {
+      flex: 1.35;
+      display: flex;
+      flex-direction: column;
+      background-color: var(--bg-dark);
+      position: relative;
+      border-left: 1px solid var(--border-color);
+    }
+
+    .canvas-container {
+      flex: 1;
+      position: relative;
+      width: 100%;
+      min-height: 480px;
+      background: radial-gradient(circle at 15% 75%, #141c2e 0%, #090d16 80%);
+      overflow: hidden;
+    }
+
     canvas {
-      background-color: #090d16;
-      touch-action: none;
+      display: block;
+      width: 100%;
+      height: 100%;
     }
-    .step-card {
+
+    .canvas-overlay {
+      position: absolute;
+      top: 15px;
+      left: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      pointer-events: none;
+    }
+
+    .overlay-card {
+      background: rgba(17, 23, 38, 0.85);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 0.8rem;
+      pointer-events: auto;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.4);
+    }
+
+    .legend-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 5px;
+      font-size: 0.8rem;
+    }
+
+    .legend-line {
+      width: 22px;
+      height: 3px;
+      border-radius: 2px;
+    }
+
+    .legend-line.tartaglia { background-color: var(--accent-gold); box-shadow: 0 0 8px var(--accent-gold); }
+    .legend-line.aristotle { background-color: var(--accent-rose); stroke-dasharray: 4; }
+    .legend-line.galileo { background-color: var(--accent-cyan); border-style: dashed; }
+
+    /* Interactive Controls */
+    .controls-strip {
+      background: var(--panel-bg);
+      border-top: 1px solid var(--border-color);
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .ctrl-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .ctrl-group label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .slider-container {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    input[type=range] {
+      appearance: none;
+      -webkit-appearance: none;
+      background: #222e47;
+      height: 6px;
+      border-radius: 3px;
+      outline: none;
+      width: 110px;
+    }
+
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--accent-gold);
+      cursor: pointer;
+      box-shadow: 0 0 6px rgba(245, 158, 11, 0.8);
+      transition: transform 0.15s;
+    }
+
+    input[type=range]::-webkit-slider-thumb:hover {
+      transform: scale(1.2);
+    }
+
+    .val-display {
+      font-size: 0.85rem;
+      font-weight: bold;
+      color: var(--accent-gold);
+      min-width: 45px;
+      direction: ltr;
+      display: inline-block;
+      text-align: right;
+    }
+
+    .btn {
+      background: #202b42;
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      padding: 7px 15px;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
       transition: all 0.2s ease;
     }
-    .step-card.active {
-      border-color: #f59e0b;
-      background-color: rgba(245, 158, 11, 0.08);
-      box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.35), 0 8px 24px -8px rgba(245, 158, 11, 0.25);
+
+    .btn:hover {
+      background: #2a3857;
+      border-color: var(--accent-gold);
     }
-    .katex {
-      font-size: 0.96em;
+
+    .btn.active {
+      background: var(--accent-gold);
+      color: #090d16;
+      border-color: var(--accent-gold);
+      font-weight: 700;
     }
-    .katex-display {
-      margin: 0.35rem 0;
+
+    .btn-group {
+      display: flex;
+      border-radius: 6px;
+      overflow: hidden;
+      border: 1px solid var(--border-color);
     }
-    input[type="range"] {
-      accent-color: #f59e0b;
+
+    .btn-group .btn {
+      border-radius: 0;
+      border: none;
+      border-left: 1px solid var(--border-color);
+      padding: 7px 11px;
     }
+
+    .btn-group .btn:last-child {
+      border-left: none;
+    }
+
+    /* Right Side: Step-by-Step Cards */
+    .right-panel {
+      flex: 1;
+      background: var(--panel-bg);
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      padding: 20px;
+      gap: 16px;
+    }
+
+    .proof-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 16px;
+      transition: border-color 0.2s ease, transform 0.2s ease;
+      position: relative;
+    }
+
+    .proof-card.active-step {
+      border-color: var(--accent-gold);
+      box-shadow: 0 0 15px rgba(245, 158, 11, 0.15);
+    }
+
+    .proof-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .step-num {
+      background: rgba(245, 158, 11, 0.15);
+      color: var(--accent-gold);
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.8rem;
+      font-weight: bold;
+    }
+
+    .step-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #fff;
+      flex: 1;
+      margin-right: 10px;
+    }
+
+    .step-desc {
+      font-size: 0.84rem;
+      line-height: 1.65;
+      color: #cbd5e1;
+    }
+
+    .quote-box {
+      background: rgba(0,0,0,0.25);
+      border-right: 3px solid var(--accent-gold);
+      padding: 10px 14px;
+      border-radius: 4px 0 0 4px;
+      margin: 10px 0;
+      font-style: italic;
+      color: #e2e8f0;
+      font-size: 0.82rem;
+      line-height: 1.6;
+    }
+
+    .math-callout {
+      background: #0f1523;
+      border-radius: 6px;
+      padding: 10px 12px;
+      margin-top: 10px;
+      border: 1px solid #1e293b;
+      font-size: 0.85rem;
+      color: var(--accent-cyan);
+      direction: ltr;
+      text-align: center;
+      overflow-x: auto;
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 0.78rem;
+      text-align: center;
+    }
+
+    .data-table th, .data-table td {
+      border: 1px solid var(--border-color);
+      padding: 6px 8px;
+    }
+
+    .data-table th {
+      background-color: #1b253b;
+      color: var(--text-muted);
+    }
+
+    .data-table tr.highlight {
+      background-color: rgba(245, 158, 11, 0.18);
+      color: var(--accent-gold);
+      font-weight: bold;
+    }
+
+    /* Scrollbar */
     ::-webkit-scrollbar {
       width: 6px;
       height: 6px;
     }
     ::-webkit-scrollbar-track {
-      background: #090d16;
+      background: var(--bg-dark);
     }
     ::-webkit-scrollbar-thumb {
-      background: #1e293b;
+      background: #2b3952;
       border-radius: 3px;
     }
     ::-webkit-scrollbar-thumb:hover {
-      background: #334155;
+      background: #3e5275;
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col overflow-x-hidden">
+<body>
 
-  <!-- Header -->
-  <header class="border-b border-slate-800/80 bg-[#080c15] px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
-    <div class="flex items-center gap-3">
-      <span class="px-2 py-0.5 text-xs font-mono font-semibold rounded bg-amber-500/15 text-amber-400 border border-amber-500/30">B1-003 · 1546</span>
-      <h1 class="text-sm sm:text-base font-semibold tracking-tight text-slate-100">
-        Niccolò Fontana Tartaglia · <span class="text-amber-400">Quesiti et inventioni diverse</span> (Lib. I–II)
+  <!-- Top Header -->
+  <header>
+    <div class="title-group">
+      <h1>
+        <span>أسئلة واختراعات متنوعة (1546)</span>
+        <small style="font-size: 0.8rem; font-weight: 400; color: var(--text-muted);">| نيكولو فونتانا تارتاليا</small>
       </h1>
+      <p>برهان الانحناء المتصل للمقذوف وحساب زاوية الرمي القصوى بميزان المدفعي (La Squadra)</p>
     </div>
-    <div class="flex items-center gap-2 text-xs font-mono text-slate-400">
-      <span class="px-2 py-0.5 rounded bg-slate-900 border border-slate-800">Euclid I–III</span>
-      <span class="px-2 py-0.5 rounded bg-slate-900 border border-slate-800">12-Pt Quadrant</span>
+    <div class="badge-bar">
+      <span class="badge">الكتاب الأول والثاني (Venezia, 1546)</span>
+      <span class="badge" style="color: var(--accent-cyan); border-color: rgba(6,182,212,0.4); background: rgba(6,182,212,0.1);">زاوية المدى الأقصى: 45°</span>
+      <span class="badge" style="color: var(--accent-emerald); border-color: rgba(16,185,129,0.4); background: rgba(16,185,129,0.1);">ميزان 12 نقطة هندسية</span>
     </div>
   </header>
 
-  <!-- Main Workspace -->
-  <main class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-3 p-3 max-w-[1800px] w-full mx-auto">
+  <!-- Main Body Content -->
+  <div class="container">
+    
+    <!-- Left Visualizer Canvas -->
+    <div class="left-panel">
+      <div class="canvas-container" id="canvas-wrapper">
+        <canvas id="tartagliaCanvas"></canvas>
+        
+        <!-- Overlay Stats / Quadrant Display -->
+        <div class="canvas-overlay">
+          <div class="overlay-card">
+            <div style="font-weight: 700; color: var(--accent-gold); margin-bottom: 4px;">ميزان المدفعي (La Squadra)</div>
+            <div>النقطة المختارة: <span id="punto-display" style="color:#fff; font-weight: bold;">النقطة 6 (45.0°)</span></div>
+            <div>المدى الأفقي المحسوب: <span id="range-display" style="color:var(--accent-cyan); font-weight: bold;">-- م</span></div>
+            <div>أقصى ارتفاع (الذروة): <span id="apex-display" style="color:#fff;">-- م</span></div>
+          </div>
 
-    <!-- Left Column: Live Readouts + Canvas + Controls -->
-    <section class="lg:col-span-7 xl:col-span-8 flex flex-col gap-2.5">
-
-      <!-- Live KaTeX Readouts -->
-      <div id="readout-bar" class="grid grid-cols-2 sm:grid-cols-5 gap-2 bg-[#0b101b] border border-slate-800/90 rounded-lg p-2">
-        <div class="bg-[#090d16] border border-slate-800/80 rounded px-2.5 py-1.5 flex items-center justify-center" id="ro-theta"></div>
-        <div class="bg-[#090d16] border border-slate-800/80 rounded px-2.5 py-1.5 flex items-center justify-center" id="ro-impetus"></div>
-        <div class="bg-[#090d16] border border-slate-800/80 rounded px-2.5 py-1.5 flex items-center justify-center" id="ro-components"></div>
-        <div class="bg-[#090d16] border border-slate-800/80 rounded px-2.5 py-1.5 flex items-center justify-center" id="ro-product"></div>
-        <div class="bg-[#090d16] border border-slate-800/80 rounded px-2.5 py-1.5 flex items-center justify-center col-span-2 sm:col-span-1" id="ro-range"></div>
-      </div>
-
-      <!-- Canvas Container -->
-      <div class="relative flex-1 min-h-[420px] sm:min-h-[500px] bg-[#090d16] border border-slate-800/90 rounded-lg overflow-hidden shadow-2xl">
-        <canvas id="simCanvas" class="w-full h-full block cursor-crosshair"></canvas>
-
-        <!-- Minimal Symbolic Legend Overlay -->
-        <div class="pointer-events-none absolute top-2.5 left-2.5 flex flex-wrap gap-1.5 text-[11px] font-mono">
-          <span class="px-2 py-0.5 rounded bg-slate-950/80 border border-amber-500/40 text-amber-300">1546: O→P→R</span>
-          <span class="px-2 py-0.5 rounded bg-slate-950/80 border border-rose-500/40 text-rose-400">1537: O→A→B→C′</span>
-          <span class="px-2 py-0.5 rounded bg-slate-950/80 border border-cyan-500/40 text-cyan-300">△OXM</span>
-          <span class="px-2 py-0.5 rounded bg-slate-950/80 border border-violet-500/40 text-violet-300">CD=L</span>
+          <div class="overlay-card">
+            <div class="legend-row">
+              <div class="legend-line tartaglia"></div>
+              <span>تارتاليا: انحناء مستمر وتلاشي الدافع</span>
+            </div>
+            <div class="legend-row">
+              <div class="legend-line aristotle"></div>
+              <span>أرسطو / السكولاستيون: مسار متكسر ثلاثي</span>
+            </div>
+            <div class="legend-row">
+              <div class="legend-line galileo"></div>
+              <span>غاليليو (1638): قطع مكافئ متناظر مثالي</span>
+            </div>
+          </div>
         </div>
       </div>
 
-      <!-- Interactive Controls -->
-      <div class="bg-[#0b101b] border border-slate-800/90 rounded-lg p-3 flex flex-col gap-3">
-        <!-- Sliders -->
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div class="flex flex-col gap-1">
-            <div class="flex items-center justify-between text-xs font-mono text-slate-300">
-              <span id="lbl-theta"></span>
-              <span id="val-theta" class="text-amber-400">45.0° (6.0 pt)</span>
-            </div>
-            <input id="slider-theta" type="range" min="0" max="90" step="0.5" value="45" class="w-full cursor-pointer" />
-          </div>
-
-          <div class="flex flex-col gap-1">
-            <div class="flex items-center justify-between text-xs font-mono text-slate-300">
-              <span id="lbl-L"></span>
-              <span id="val-L" class="text-cyan-400">100</span>
-            </div>
-            <input id="slider-L" type="range" min="50" max="100" step="1" value="100" class="w-full cursor-pointer" />
-          </div>
-
-          <div class="flex flex-col gap-1">
-            <div class="flex items-center justify-between text-xs font-mono text-slate-300">
-              <span id="lbl-t"></span>
-              <span id="val-t" class="text-emerald-400">0.55</span>
-            </div>
-            <input id="slider-t" type="range" min="0" max="1" step="0.005" value="0.55" class="w-full cursor-pointer" />
+      <!-- Control Bar -->
+      <div class="controls-strip">
+        <!-- Angle / Punto Control -->
+        <div class="ctrl-group">
+          <label for="angleSlider">زاوية الإطلاق ($\theta$):</label>
+          <div class="slider-container">
+            <input type="range" id="angleSlider" min="5" max="85" step="0.5" value="45">
+            <span class="val-display" id="angleVal">45.0°</span>
           </div>
         </div>
 
-        <!-- Playback & Quadrant Presets -->
-        <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-800/80">
-          <div class="flex items-center gap-1.5">
-            <button id="btn-play" class="px-3 py-1.5 rounded text-xs font-mono font-semibold bg-amber-500 text-slate-950 hover:bg-amber-400 transition">
-              Play
-            </button>
-            <button id="btn-prev" class="px-2.5 py-1.5 rounded text-xs font-mono bg-slate-800 text-slate-200 hover:bg-slate-700 border border-slate-700 transition">
-              Prev Step
-            </button>
-            <button id="btn-next" class="px-2.5 py-1.5 rounded text-xs font-mono bg-slate-800 text-slate-200 hover:bg-slate-700 border border-slate-700 transition">
-              Next Step
-            </button>
-            <button id="btn-reset" class="px-2.5 py-1.5 rounded text-xs font-mono bg-slate-900 text-slate-400 hover:text-slate-200 border border-slate-800 transition">
-              Reset
-            </button>
-          </div>
-
-          <!-- 12-Point Quadrant Quick Presets -->
-          <div class="flex items-center gap-1 flex-wrap font-mono text-[11px]">
-            <span class="text-slate-500 mr-1">n:</span>
-            <button data-pt="0" class="pt-btn px-2 py-1 rounded bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300">0 (0°)</button>
-            <button data-pt="2" class="pt-btn px-2 py-1 rounded bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300">2 (15°)</button>
-            <button data-pt="4" class="pt-btn px-2 py-1 rounded bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300">4 (30°)</button>
-            <button data-pt="6" class="pt-btn px-2 py-1 rounded bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/50 text-amber-300 font-semibold">6 (45°)</button>
-            <button data-pt="8" class="pt-btn px-2 py-1 rounded bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300">8 (60°)</button>
-            <button data-pt="10" class="pt-btn px-2 py-1 rounded bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300">10 (75°)</button>
-            <button data-pt="12" class="pt-btn px-2 py-1 rounded bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300">12 (90°)</button>
+        <!-- Punto Presets (1 to 12) -->
+        <div class="ctrl-group">
+          <label>نقاط تارتاليا:</label>
+          <div class="btn-group">
+            <button class="btn" onclick="setPunto(1)">نقطة 1 (7.5°)</button>
+            <button class="btn" onclick="setPunto(3)">نقطة 3 (22.5°)</button>
+            <button class="btn active" id="btn-p6" onclick="setPunto(6)">نقطة 6 (45°)</button>
+            <button class="btn" onclick="setPunto(9)">نقطة 9 (67.5°)</button>
           </div>
         </div>
-      </div>
-    </section>
 
-    <!-- Right Column: Pure Symbolic Derivation Cards -->
-    <aside class="lg:col-span-5 xl:col-span-4 flex flex-col bg-[#0b101b] border border-slate-800/90 rounded-lg overflow-hidden max-h-[calc(100vh-5.5rem)]">
-      <div class="px-3 py-2 border-b border-slate-800/90 flex items-center justify-between bg-[#080c15]">
-        <span id="derivation-header" class="text-xs font-mono text-slate-300"></span>
-        <span id="step-indicator" class="text-xs font-mono text-amber-400">1 / 8</span>
-      </div>
-      <div id="steps-container" class="flex-1 overflow-y-auto p-2.5 flex flex-col gap-2"></div>
-    </aside>
+        <!-- Comparison toggles -->
+        <div class="ctrl-group">
+          <label>النموذج المقارن:</label>
+          <div class="btn-group">
+            <button class="btn active" id="toggle-all" onclick="setComparisonMode('all')">الكل معاً</button>
+            <button class="btn" id="toggle-tartaglia" onclick="setComparisonMode('tartaglia')">تارتاليا</button>
+            <button class="btn" id="toggle-aristotle" onclick="setComparisonMode('aristotle')">أرسطو</button>
+            <button class="btn" id="toggle-galileo" onclick="setComparisonMode('galileo')">غاليليو</button>
+          </div>
+        </div>
 
-  </main>
+        <!-- Play / Reset Controls -->
+        <div class="ctrl-group">
+          <button class="btn active" id="playBtn" onclick="togglePlay()">
+            <span id="playIcon">⏸</span> <span id="playText">إيقاف مؤقت</span>
+          </button>
+          <button class="btn" onclick="resetSimulation()">🔄 إعادة</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Side Cards: Proof & Analysis -->
+    <div class="right-panel">
+      
+      <!-- Card 1: Philosophical Pivot -->
+      <div class="proof-card active-step" id="card-step1">
+        <div class="proof-card-header">
+          <span class="step-num">1</span>
+          <h2 class="step-title">كسر النموذج الأرسطي المتكسر</h2>
+        </div>
+        <p class="step-desc">
+          قسّم الفكر الإسكولاستي الأرسطي حركة القذيفة إلى ثلاث مراحل متعاقبة ومنفصلة: حركة قسرية مستقيمة عنيفة، يليها قوس دائري انتقالي وجيز، ثم حركة طبيعية عمودية تسقط فيها القذيفة شاقولياً نحو مركز الأرض عند فناء الدافع.
+        </p>
+        <div class="quote-box">
+          "لا يمكن لأي جسم ثقيل يُقذف في الهواء أن يسير في أي جزء من حركته في خط مستقيم تماماً؛ ذلك أن ثقله الطبيعي لا يفارقه لحظة واحدة، بل يواصل جذبه باستمرار نحو الأسفل."
+          <br><strong>— نيكولو تارتاليا، المسألة 1، الكتاب الأول (1546)</strong>
+        </div>
+        <p class="step-desc">
+          برهن تارتاليا هندسياً أن الجاذبية أو "الثقل الطبيعي" مستمر في التأثير منذ اللحظة الصفرية لخروج القذيفة، ما يجعل كل جزء من المسار منحنياً انحناءً متصلاً دون أي قطعة مستقيمة على الإطلاق.
+        </p>
+      </div>
+
+      <!-- Card 2: Gunner's Quadrant (La Squadra) -->
+      <div class="proof-card" id="card-step2">
+        <div class="proof-card-header">
+          <span class="step-num">2</span>
+          <h2 class="step-title">ميزان المدفعي (*La Squadra*) ونقاط التقسيم</h2>
+        </div>
+        <p class="step-desc">
+          اخترع تارتاليا ميزاناً خشبياً ومعدنياً على شكل زاوية قائمة يُوضع أحد ساقيه داخل فوهة المدفع، ويتحرك في زاويته شاقول حر يتدلى أمام قوس مدرج مقسم إلى 12 نقطة متساوية (*punti*).
+        </p>
+        <div class="math-callout">
+          $$\text{قيمة النقطة الواحدة} = \frac{90^\circ}{12} = 7.5^\circ$$
+        </div>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>النقطة (*Punto*)</th>
+              <th>الزاوية بالدرجات</th>
+              <th>المدى النسبي لملاحظة تارتاليا</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr id="row-p1">
+              <td>1</td>
+              <td>$7.5^\circ$</td>
+              <td>$0.35$</td>
+            </tr>
+            <tr id="row-p3">
+              <td>3</td>
+              <td>$22.5^\circ$</td>
+              <td>$0.82$</td>
+            </tr>
+            <tr id="row-p6" class="highlight">
+              <td>6 (الوسطى)</td>
+              <td>$45.0^\circ$</td>
+              <td>$1.00$ (أقصى مدى مطلق)</td>
+            </tr>
+            <tr id="row-p9">
+              <td>9</td>
+              <td>$67.5^\circ$</td>
+              <td>$0.74$</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Card 3: 45-degree proof -->
+      <div class="proof-card" id="card-step3">
+        <div class="proof-card-header">
+          <span class="step-num">3</span>
+          <h2 class="step-title">برهان زاوية المدى الأقصى ($45^\circ$)</h2>
+        </div>
+        <p class="step-desc">
+          استند برهان تارتاليا إلى مبدأ التناظر والاتزان بين دافعين متعارضين:
+        </p>
+        <ul style="font-size: 0.83rem; line-height: 1.6; margin-right: 20px; color: #cbd5e1; margin-top: 6px;">
+          <li>عند الزاوية $0^\circ$: المركبة الأفقية في حدها الأقصى لكن زمن البقاء في الهواء ينعدم فوراً بفعل جذب الأرض.</li>
+          <li>عند الزاوية $90^\circ$: زمن التحليق في حده الأقصى لكن التوجه الأفقي ينعدم كلياً فتسقط القذيفة مكان انطلاقها.</li>
+          <li>تتحقق النقطة المثلى بالتماثل الهندسي عند تنصيف الزاوية القائمة تماماً:</li>
+        </ul>
+        <div class="math-callout">
+          $$\theta_{\text{max}} = \frac{90^\circ}{2} = 45^\circ \quad \iff \quad \text{Punto } 6$$
+        </div>
+        <p class="step-desc" style="margin-top: 8px;">
+          وهي النقطة التي تحقق المزيج المتوازن تماماً بين سرعة التقدم الأفقي وزمن المكث في الهواء.
+        </p>
+      </div>
+
+      <!-- Card 4: Modern lens & Galileo's critique -->
+      <div class="proof-card" id="card-step4">
+        <div class="proof-card-header">
+          <span class="step-num">4</span>
+          <h2 class="step-title">العدسة الحديثة ونقد غاليليو</h2>
+        </div>
+        <p class="step-desc">
+          في الفيزياء الحديثة، يُصاغ مسار القذيفة بدون مقاومة بمعادلة قطع مكافئ منتظم يؤكد دوام الانحناء:
+        </p>
+        <div class="math-callout">
+          $$\frac{d^2 y}{dx^2} = -\frac{g}{v_0^2 \cos^2\theta} \neq 0, \quad R = \frac{v_0^2 \sin(2\theta)}{g}$$
+        </div>
+        <p class="step-desc" style="margin-top: 6px;">
+          <strong>ثغرة تارتاليا:</strong> مع عبقريته، ظن تارتاليا أن القذيفة تنهي حركتها بانحدار شبه شاقولي حاد بسبب نفاد قوة الدافع الذاتي (*impeto*). أوضح غاليليو (1638) أن هذا الانحدار الحاد واللاتماثل في العالم الواقعي يعودان إلى مقاومة الهواء وممانعته، وليس إلى استهلاك قوة قسرية باطنية.
+        </p>
+      </div>
+
+    </div>
+  </div>
 
   <script>
-    const STEPS = [
-      {
-        id: 1,
-        tag: "I · 1546",
-        badge: "O, OH, OV, OM",
-        tex: [
-          "\\angle VOH = 90^\\circ, \\qquad OM = L",
-          "\\theta = \\angle MOH = n \\cdot 7.5^\\circ \\quad (0 \\le n \\le 12)",
-          "n = 6 \\implies \\theta = 45^\\circ"
-        ],
-        highlight: ["axes", "quadrant", "om"]
-      },
-      {
-        id: 2,
-        tag: "II · Reductio",
-        badge: "1537 ⊥",
-        tex: [
-          "\\text{Hyp. (1537): } \\overline{OA} \\subset OM \\implies \\Delta y_{\\text{grav}}(OA) = 0",
-          "\\text{Axiom I: } \\forall t > 0,\\; g_{\\text{nat}} \\neq 0 \\parallel OV",
-          "\\theta < 90^\\circ \\implies OM \\not\\parallel OV \\implies \\perp",
-          "\\therefore \\overline{OA} \\to \\widehat{AB} \\to \\overline{BC'} \\;\\;\\text{falsified}"
-        ],
-        highlight: ["refuted", "gravity", "om"]
-      },
-      {
-        id: 3,
-        tag: "III · 1546",
-        badge: "O → P → R",
-        tex: [
-          "\\widehat{OPR} \\cap OM = \\{O\\}",
-          "t \\to 0^+ \\implies \\delta_{\\text{dev}} \\ll L",
-          "t > t_P \\implies \\text{Impetus} \\downarrow \\;\\implies\\; \\text{Curvature} \\uparrow"
-        ],
-        highlight: ["tartaglia", "om", "gravity", "apex"]
-      },
-      {
-        id: 4,
-        tag: "IV · Limits",
-        badge: "0° < θ < 90°",
-        tex: [
-          "\\theta = 0^\\circ \\;(n=0) \\implies XM = 0 \\implies R \\to 0",
-          "\\theta = 90^\\circ \\;(n=12) \\implies OX = 0 \\implies R = 0",
-          "0^\\circ < \\theta < 90^\\circ \\implies \\exists\\,\\theta^* : R(\\theta^*) = R_{\\max}"
-        ],
-        highlight: ["ghosts", "axes", "quadrant", "tartaglia"]
-      },
-      {
-        id: 5,
-        tag: "V · Euclid I.47",
-        badge: "△OXM",
-        tex: [
-          "M \\perp OH \\implies X \\in OH, \\quad \\angle OXM = 90^\\circ",
-          "OX \\parallel OH, \\qquad XM \\parallel OV",
-          "OX^2 + XM^2 = OM^2 = L^2"
-        ],
-        highlight: ["triangle", "om", "euclid_inset"]
-      },
-      {
-        id: 6,
-        tag: "VI · Euclid III.31",
-        badge: "CD = L",
-        tex: [
-          "\\widehat{CD}:\\; CD = L, \\quad Q \\in \\widehat{CD} \\implies \\angle CQD = 90^\\circ",
-          "\\triangle CQD \\cong \\triangle OXM \\implies CQ = OX,\\; QD = XM",
-          "OX \\cdot XM = L \\cdot QY = 2\\,\\text{Area}(\\triangle OXM) \\propto R"
-        ],
-        highlight: ["semicircle", "triangle", "euclid_inset"]
-      },
-      {
-        id: 7,
-        tag: "VII · Euclid II.4–5",
-        badge: "max(OX·XM)",
-        tex: [
-          "(OX - XM)^2 = OX^2 + XM^2 - 2\\,OX \\cdot XM",
-          "2\\,OX \\cdot XM = L^2 - (OX - XM)^2",
-          "OX \\cdot XM = \\frac{L^2 - (OX - XM)^2}{2}",
-          "(OX - XM)^2 \\ge 0 \\implies \\max(OX\\cdot XM) \\iff OX = XM"
-        ],
-        highlight: ["triangle", "euclid_inset", "semicircle"]
-      },
-      {
-        id: 8,
-        tag: "VIII · Opt. 45°",
-        badge: "Euclid I.5, I.32",
-        tex: [
-          "OX = XM \\implies \\triangle OXM \\text{ isosceles}",
-          "\\theta + \\theta + 90^\\circ = 180^\\circ \\implies \\theta = 45^\\circ \\;(n = 6)",
-          "R(45^\\circ) = R_{\\max} = 1200",
-          "R(30^\\circ), R(60^\\circ) \\approx 1040; \\quad R(15^\\circ), R(75^\\circ) \\approx 600"
-        ],
-        highlight: ["tartaglia", "ghosts", "triangle", "range_markers", "quadrant"]
-      }
-    ];
-
-    const state = {
-      thetaDeg: 45,
-      L: 100,
-      t: 0.55,
-      playing: true,
-      stepIdx: 0,
-      dragging: false
-    };
-
-    const canvas = document.getElementById("simCanvas");
-    const ctx = canvas.getContext("2d");
-
-    const sliderTheta = document.getElementById("slider-theta");
-    const sliderL = document.getElementById("slider-L");
-    const sliderT = document.getElementById("slider-t");
-    const btnPlay = document.getElementById("btn-play");
-    const btnPrev = document.getElementById("btn-prev");
-    const btnNext = document.getElementById("btn-next");
-    const btnReset = document.getElementById("btn-reset");
-    const stepsContainer = document.getElementById("steps-container");
-    const stepIndicator = document.getElementById("step-indicator");
-
-    function renderTex(el, tex, displayMode = false) {
-      if (typeof katex !== "undefined") {
-        katex.render(tex, el, { throwOnError: false, displayMode });
-      } else {
-        el.textContent = tex;
-      }
-    }
-
-    function initStaticKaTeX() {
-      renderTex(document.getElementById("lbl-theta"), "\\theta");
-      renderTex(document.getElementById("lbl-L"), "L");
-      renderTex(document.getElementById("lbl-t"), "t");
-      renderTex(document.getElementById("derivation-header"), "\\text{Euclid I–III } \\vdash \\; \\theta^* = 45^\\circ");
-
-      stepsContainer.innerHTML = "";
-      STEPS.forEach((step, idx) => {
-        const card = document.createElement("button");
-        card.type = "button";
-        card.className = "step-card text-left w-full rounded-lg border border-slate-800/90 bg-[#090d16] p-2.5 hover:border-slate-700 focus:outline-none";
-        card.dataset.index = idx;
-
-        const header = document.createElement("div");
-        header.className = "flex items-center justify-between mb-1.5";
-        header.innerHTML = `<span class="text-[11px] font-mono font-semibold text-amber-400">${step.tag}</span>
-                            <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-900 border border-slate-800 text-slate-400">${step.badge}</span>`;
-        card.appendChild(header);
-
-        const mathWrap = document.createElement("div");
-        mathWrap.className = "text-slate-200 overflow-x-auto";
-        step.tex.forEach((line) => {
-          const lineDiv = document.createElement("div");
-          renderTex(lineDiv, line, true);
-          mathWrap.appendChild(lineDiv);
+    // KaTeX Helper
+    function renderMathInBody() {
+      if (window.renderMathInElement) {
+        renderMathInElement(document.body, {
+          delimiters: [
+            { left: "$$", right: "$$", display: true },
+            { left: "$", right: "$", display: false }
+          ],
+          throwOnError: false
         });
-        card.appendChild(mathWrap);
-
-        card.addEventListener("click", () => {
-          setStep(idx);
-        });
-        stepsContainer.appendChild(card);
-      });
-      updateStepUI();
-    }
-
-    function setStep(idx) {
-      state.stepIdx = Math.max(0, Math.min(STEPS.length - 1, idx));
-      updateStepUI();
-      const activeCard = stepsContainer.children[state.stepIdx];
-      if (activeCard) {
-        activeCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
       }
     }
 
-    function updateStepUI() {
-      stepIndicator.textContent = `${state.stepIdx + 1} / ${STEPS.length}`;
-      Array.from(stepsContainer.children).forEach((card, i) => {
-        card.classList.toggle("active", i === state.stepIdx);
-      });
-    }
+    // Simulation Parameters
+    const canvas = document.getElementById('tartagliaCanvas');
+    const ctx = canvas.getContext('2d');
 
-    function updateReadouts() {
-      const rad = (state.thetaDeg * Math.PI) / 180;
-      const pts = state.thetaDeg / 7.5;
-      const OX = state.L * Math.cos(rad);
-      const XM = state.L * Math.sin(rad);
-      const prod = OX * XM;
-      const maxProd = (state.L * state.L) / 2;
-      const range = 1200 * Math.pow(state.L / 100, 2) * Math.sin(2 * rad);
+    let currentAngleDeg = 45;
+    let initialSpeed = 75; // m/s scale
+    const gravity = 9.81;
+    let comparisonMode = 'all'; // 'all', 'tartaglia', 'aristotle', 'galileo'
+    let isPlaying = true;
+    let simTime = 0;
+    const timeStep = 0.035;
 
-      document.getElementById("val-theta").textContent = `${state.thetaDeg.toFixed(1)}° (${pts.toFixed(1)} pt)`;
-      document.getElementById("val-L").textContent = `${state.L}`;
-      document.getElementById("val-t").textContent = `${state.t.toFixed(2)}`;
+    // Elements
+    const angleSlider = document.getElementById('angleSlider');
+    const angleVal = document.getElementById('angleVal');
+    const puntoDisplay = document.getElementById('punto-display');
+    const rangeDisplay = document.getElementById('range-display');
+    const apexDisplay = document.getElementById('apex-display');
+    const playBtn = document.getElementById('playBtn');
+    const playIcon = document.getElementById('playIcon');
+    const playText = document.getElementById('playText');
 
-      renderTex(document.getElementById("ro-theta"), `\\theta = ${state.thetaDeg.toFixed(1)}^\\circ \\;(${pts.toFixed(1)}\\text{ pt})`);
-      renderTex(document.getElementById("ro-impetus"), `L = ${state.L}`);
-      renderTex(document.getElementById("ro-components"), `OX=${OX.toFixed(1)},\\; XM=${XM.toFixed(1)}`);
-      renderTex(document.getElementById("ro-product"), `OX\\cdot XM = ${prod.toFixed(0)} \\;(\\le ${maxProd.toFixed(0)})`);
-      renderTex(document.getElementById("ro-range"), `R = ${Math.max(0, range).toFixed(0)}`);
-    }
-
-    // Geometry helper
-    function getGeom(W, H) {
-      const ox = 72;
-      const oy = H - 62;
-      const pxPerPace = Math.min((W - ox - 45) / 1200, (oy - 48) / 760);
-      const L_px = (state.L / 100) * Math.min(540 * pxPerPace, (oy - 60) * 0.78);
-      const rad = (state.thetaDeg * Math.PI) / 180;
-      return { ox, oy, pxPerPace, L_px, rad };
-    }
-
-    function tartagliaPoint(thetaRad, L, pxPerPace, s) {
-      const c = 0.55;
-      const denom = 1 - Math.exp(-c);
-      const u = (1 - Math.exp(-c * s)) / denom;
-      const R_paces = 1200 * Math.pow(L / 100, 2) * Math.sin(2 * thetaRad);
-      const R_px = R_paces * pxPerPace;
-      const x = R_px * u;
-      // R * tan(theta) = 2400 * (L/100)^2 * sin^2(theta)
-      const H_scale = 2400 * Math.pow(L / 100, 2) * Math.pow(Math.sin(thetaRad), 2) * pxPerPace;
-      const y = H_scale * u * (1 - s);
-      return { x, y, R_px, R_paces };
-    }
-
-    function refutedPathData(thetaRad, L_px) {
-      const d1 = 0.48 * L_px;
-      const Ax = d1 * Math.cos(thetaRad);
-      const Ay = d1 * Math.sin(thetaRad);
-
-      if (thetaRad <= 0.008) {
-        return {
-          mode: "flat",
-          Ax, Ay, Bx: Ax, By: 0, Cx: Ax,
-          sample(s) { return { x: Ax * s, y: 0 }; }
-        };
-      }
-      if (thetaRad >= Math.PI / 2 - 0.008) {
-        return {
-          mode: "vert",
-          Ax: 0, Ay: d1, Bx: 0, By: d1, Cx: 0,
-          sample(s) {
-            if (s < 0.5) return { x: 0, y: d1 * (s * 2) };
-            return { x: 0, y: d1 * (1 - (s - 0.5) * 2) };
-          }
-        };
-      }
-
-      const rc = Math.min(0.28 * L_px, (0.72 * Ay) / Math.cos(thetaRad));
-      const Ocx = Ax + rc * Math.sin(thetaRad);
-      const Ocy = Ay - rc * Math.cos(thetaRad);
-      const Bx = Ocx + rc;
-      const By = Ocy;
-      const Cx = Bx;
-
-      const l1 = d1;
-      const l2 = rc * (thetaRad + Math.PI / 2);
-      const l3 = By;
-      const total = l1 + l2 + l3;
-
-      return {
-        mode: "3stage",
-        Ax, Ay, Ocx, Ocy, rc, Bx, By, Cx,
-        sample(s) {
-          const dist = s * total;
-          if (dist <= l1) {
-            const u = dist / l1;
-            return { x: Ax * u, y: Ay * u };
-          } else if (dist <= l1 + l2) {
-            const u = (dist - l1) / l2;
-            const phi = (thetaRad + Math.PI / 2) * (1 - u);
-            return {
-              x: Ocx + rc * Math.cos(phi),
-              y: Ocy + rc * Math.sin(phi)
-            };
-          } else {
-            const u = (dist - l1 - l2) / Math.max(1e-6, l3);
-            return { x: Bx, y: By * (1 - u) };
-          }
-        }
-      };
-    }
-
-    function drawArrow(x1, y1, x2, y2, color, lw = 1.5, head = 7) {
-      const dx = x2 - x1;
-      const dy = y2 - y1;
-      const len = Math.hypot(dx, dy);
-      if (len < 2) return;
-      const ang = Math.atan2(dy, dx);
-      ctx.save();
-      ctx.strokeStyle = color;
-      ctx.fillStyle = color;
-      ctx.lineWidth = lw;
-      ctx.beginPath();
-      ctx.moveTo(x1, y1);
-      ctx.lineTo(x2, y2);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.moveTo(x2, y2);
-      ctx.lineTo(x2 - head * Math.cos(ang - 0.42), y2 - head * Math.sin(ang - 0.42));
-      ctx.lineTo(x2 - head * Math.cos(ang + 0.42), y2 - head * Math.sin(ang + 0.42));
-      ctx.closePath();
-      ctx.fill();
-      ctx.restore();
-    }
-
-    function drawDot(x, y, label, color = "#e2e8f0", r = 4, dx = 6, dy = -6) {
-      ctx.save();
-      ctx.fillStyle = color;
-      ctx.beginPath();
-      ctx.arc(x, y, r, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = "#090d16";
-      ctx.lineWidth = 1.5;
-      ctx.stroke();
-      if (label) {
-        ctx.font = "600 12px ui-monospace, SFMono-Regular, Menlo, monospace";
-        ctx.fillStyle = color;
-        ctx.fillText(label, x + dx, y + dy);
-      }
-      ctx.restore();
-    }
-
-    function draw() {
+    // High-DPI Canvas Resizing
+    function resizeCanvas() {
+      const rect = canvas.parentElement.getBoundingClientRect();
       const dpr = window.devicePixelRatio || 1;
-      const rect = canvas.getBoundingClientRect();
-      const W = rect.width;
-      const H = rect.height;
-      if (W === 0 || H === 0) return;
-
-      if (canvas.width !== Math.round(W * dpr) || canvas.height !== Math.round(H * dpr)) {
-        canvas.width = Math.round(W * dpr);
-        canvas.height = Math.round(H * dpr);
-      }
-
-      ctx.save();
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      ctx.resetTransform();
       ctx.scale(dpr, dpr);
-      ctx.clearRect(0, 0, W, H);
+    }
 
-      const activeH = new Set(STEPS[state.stepIdx].highlight);
-      const { ox, oy, pxPerPace, L_px, rad } = getGeom(W, H);
-      const toX = (x) => ox + x;
-      const toY = (y) => oy - y;
+    window.addEventListener('resize', resizeCanvas);
 
-      // 1. Subtle Blueprint Grid
+    // Controls Handling
+    angleSlider.addEventListener('input', (e) => {
+      currentAngleDeg = parseFloat(e.target.value);
+      updateAngleDisplay();
+      simTime = 0;
+    });
+
+    function setPunto(puntoNum) {
+      currentAngleDeg = puntoNum * 7.5;
+      angleSlider.value = currentAngleDeg;
+      updateAngleDisplay();
+      simTime = 0;
+
+      // Update button styles
+      document.querySelectorAll('.btn-group .btn').forEach(b => {
+        if (b.innerText.includes(`نقطة ${puntoNum}`)) {
+          b.classList.add('active');
+        } else if (b.innerText.includes('نقطة')) {
+          b.classList.remove('active');
+        }
+      });
+    }
+
+    function setComparisonMode(mode) {
+      comparisonMode = mode;
+      const modes = ['all', 'tartaglia', 'aristotle', 'galileo'];
+      modes.forEach(m => {
+        const btn = document.getElementById(`toggle-${m}`);
+        if (btn) {
+          if (m === mode) btn.classList.add('active');
+          else btn.classList.remove('active');
+        }
+      });
+      simTime = 0;
+    }
+
+    function togglePlay() {
+      isPlaying = !isPlaying;
+      if (isPlaying) {
+        playIcon.textContent = '⏸';
+        playText.textContent = 'إيقاف مؤقت';
+      } else {
+        playIcon.textContent = '▶';
+        playText.textContent = 'تشغيل';
+      }
+    }
+
+    function resetSimulation() {
+      simTime = 0;
+    }
+
+    function updateAngleDisplay() {
+      angleVal.textContent = currentAngleDeg.toFixed(1) + '°';
+      const punto = (currentAngleDeg / 7.5).toFixed(1);
+      puntoDisplay.textContent = `النقطة ${punto} (${currentAngleDeg.toFixed(1)}°)`;
+
+      // Highlight table rows if matching
+      [1, 3, 6, 9].forEach(p => {
+        const row = document.getElementById(`row-p${p}`);
+        if (row) {
+          if (Math.abs(currentAngleDeg - p * 7.5) < 0.5) {
+            row.classList.add('highlight');
+          } else if (p !== 6) {
+            row.classList.remove('highlight');
+          }
+        }
+      });
+
+      // Update step active cards
+      document.querySelectorAll('.proof-card').forEach(c => c.classList.remove('active-step'));
+      if (Math.abs(currentAngleDeg - 45) < 1) {
+        document.getElementById('card-step3').classList.add('active-step');
+      } else if (currentAngleDeg <= 22.5) {
+        document.getElementById('card-step2').classList.add('active-step');
+      } else {
+        document.getElementById('card-step1').classList.add('active-step');
+      }
+    }
+
+    // Trajectory Computations
+    // 1. Galileo: Ideal Parabola
+    function getGalileoPath(thetaRad, v0, g) {
+      const points = [];
+      const totalTime = (2 * v0 * Math.sin(thetaRad)) / g;
+      const steps = 140;
+      for (let i = 0; i <= steps; i++) {
+        const t = (i / steps) * totalTime;
+        const x = v0 * Math.cos(thetaRad) * t;
+        const y = v0 * Math.sin(thetaRad) * t - 0.5 * g * t * t;
+        points.push({ x, y, t });
+      }
+      return { points, totalTime, maxRange: (v0 * v0 * Math.sin(2 * thetaRad)) / g };
+    }
+
+    // 2. Tartaglia: Continuous Curvature + Fading Impetus (Linear aerodynamic resistance)
+    function getTartagliaPath(thetaRad, v0, g) {
+      const points = [];
+      const k = 0.038; // drag factor causing impetus decay and steep descent
+      let dt = 0.04;
+      let t = 0;
+      let x = 0;
+      let y = 0;
+      let vx = v0 * Math.cos(thetaRad);
+      let vy = v0 * Math.sin(thetaRad);
+
+      points.push({ x, y, t, vx, vy });
+      while (y >= 0 && t < 25) {
+        x += vx * dt;
+        y += vy * dt;
+        vx -= k * vx * dt;
+        vy -= (g + k * vy) * dt;
+        t += dt;
+        if (y >= 0) {
+          points.push({ x, y, t, vx, vy });
+        }
+      }
+      const maxRange = points[points.length - 1].x;
+      return { points, totalTime: t, maxRange };
+    }
+
+    // 3. Aristotle / Scholastic: Straight violent segment + Circular arc + Vertical drop
+    function getAristotlePath(thetaRad, v0, g) {
+      const points = [];
+      // Straight violent segment along barrel axis AB
+      const straightDist = (v0 * v0) / (2.2 * g);
+      const xStraight = straightDist * Math.cos(thetaRad);
+      const yStraight = straightDist * Math.sin(thetaRad);
+      
+      const stepsLine = 40;
+      for (let i = 0; i <= stepsLine; i++) {
+        const ratio = i / stepsLine;
+        points.push({ x: ratio * xStraight, y: ratio * yStraight });
+      }
+
+      // Circular bending transition
+      const arcRadius = straightDist * 0.35;
+      const arcCenter = {
+        x: xStraight - arcRadius * Math.sin(thetaRad),
+        y: yStraight - arcRadius * (1 - Math.cos(thetaRad))
+      };
+      
+      const stepsArc = 30;
+      const startAngle = thetaRad - Math.PI / 2;
+      const endAngle = -Math.PI / 2;
+      for (let i = 1; i <= stepsArc; i++) {
+        const a = startAngle + (endAngle - startAngle) * (i / stepsArc);
+        const px = arcCenter.x + arcRadius * Math.cos(a);
+        const py = arcCenter.y + arcRadius * Math.sin(a);
+        if (py >= 0) points.push({ x: px, y: py });
+      }
+
+      // Vertical descent straight to ground
+      const lastPt = points[points.length - 1];
+      const stepsDown = 30;
+      for (let i = 1; i <= stepsDown; i++) {
+        const py = lastPt.y * (1 - i / stepsDown);
+        points.push({ x: lastPt.x, y: py });
+      }
+
+      return { points, maxRange: lastPt.x };
+    }
+
+    // Drawing Functions
+    function drawGrid(originX, originY, scale) {
       ctx.save();
-      ctx.strokeStyle = "rgba(30, 41, 59, 0.45)";
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.04)';
       ctx.lineWidth = 1;
-      const stepPx = 200 * pxPerPace;
-      if (stepPx > 25) {
-        for (let p = 0; p <= 1200; p += 200) {
-          const gx = ox + p * pxPerPace;
-          ctx.beginPath();
-          ctx.moveTo(gx, 25);
-          ctx.lineTo(gx, oy);
-          ctx.stroke();
-        }
-        for (let y = oy - stepPx; y > 25; y -= stepPx) {
-          ctx.beginPath();
-          ctx.moveTo(ox, y);
-          ctx.lineTo(W - 25, y);
-          ctx.stroke();
-        }
-      }
-      ctx.restore();
 
-      // 2. Horizon OH & Vertical OV
-      const axisGlow = activeH.has("axes");
-      ctx.save();
-      ctx.strokeStyle = axisGlow ? "#94a3b8" : "#475569";
-      ctx.lineWidth = axisGlow ? 2 : 1.5;
-
-      // OH
-      ctx.beginPath();
-      ctx.moveTo(ox - 12, oy);
-      ctx.lineTo(W - 24, oy);
-      ctx.stroke();
-      // OV
-      ctx.beginPath();
-      ctx.moveTo(ox, oy + 12);
-      ctx.lineTo(ox, 28);
-      ctx.stroke();
-
-      // Right angle at O
-      ctx.strokeStyle = axisGlow ? "#f59e0b" : "#475569";
-      ctx.strokeRect(ox, oy - 12, 12, 12);
-
-      ctx.fillStyle = "#94a3b8";
-      ctx.font = "600 12px ui-monospace, SFMono-Regular, Menlo, monospace";
-      ctx.fillText("H", W - 34, oy + 16);
-      ctx.fillText("V", ox - 16, 36);
-      ctx.restore();
-
-      // Scale ticks along OH (paces)
-      ctx.save();
-      ctx.font = "10px ui-monospace, SFMono-Regular, Menlo, monospace";
-      ctx.fillStyle = "#64748b";
-      for (let p = 200; p <= 1200; p += 200) {
-        const tx = ox + p * pxPerPace;
-        ctx.strokeStyle = "#334155";
+      for (let x = originX; x < canvas.width; x += 40 * scale) {
         ctx.beginPath();
-        ctx.moveTo(tx, oy - 3);
-        ctx.lineTo(tx, oy + 4);
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, canvas.height);
         ctx.stroke();
-        ctx.fillText(String(p), tx - 10, oy + 16);
+      }
+      for (let y = originY; y > 0; y -= 40 * scale) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(canvas.width, y);
+        ctx.stroke();
       }
       ctx.restore();
+    }
 
-      // 3. Ghost Comparison Trajectories (Steps 4 & 8)
-      if (activeH.has("ghosts")) {
-        const presetPts = [2, 4, 6, 8, 10];
-        presetPts.forEach((pt) => {
-          const deg = pt * 7.5;
-          const r = (deg * Math.PI) / 180;
-          const isOpt = pt === 6;
-          ctx.save();
-          ctx.strokeStyle = isOpt ? "rgba(245, 158, 11, 0.55)" : "rgba(100, 116, 139, 0.35)";
-          ctx.lineWidth = isOpt ? 1.8 : 1.1;
-          ctx.setLineDash(isOpt ? [6, 4] : [3, 4]);
-          ctx.beginPath();
-          for (let i = 0; i <= 60; i++) {
-            const s = i / 60;
-            const p = tartagliaPoint(r, state.L, pxPerPace, s);
-            const px = toX(p.x), py = toY(p.y);
-            if (i === 0) ctx.moveTo(px, py);
-            else ctx.lineTo(px, py);
-          }
-          ctx.stroke();
-
-          if (activeH.has("range_markers")) {
-            const end = tartagliaPoint(r, state.L, pxPerPace, 1);
-            ctx.setLineDash([]);
-            ctx.fillStyle = isOpt ? "#fbbf24" : "#94a3b8";
-            ctx.beginPath();
-            ctx.arc(toX(end.x), oy, isOpt ? 4.5 : 3, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.font = "10px ui-monospace, SFMono-Regular, Menlo, monospace";
-            const yOff = pt === 8 ? 27 : pt === 10 ? 27 : -8;
-            ctx.fillText(`${deg}° (${Math.round(end.R_paces)})`, toX(end.x) - 22, oy + yOff);
-          }
-          ctx.restore();
-        });
-      }
-
-      // 4. 12-Point Gunner's Quadrant
-      const qRadius = Math.min(96, L_px * 0.45);
-      const qGlow = activeH.has("quadrant");
+    function drawGround(originX, originY) {
       ctx.save();
-      ctx.strokeStyle = qGlow ? "rgba(251, 191, 36, 0.85)" : "rgba(148, 163, 184, 0.35)";
-      ctx.lineWidth = qGlow ? 2 : 1.2;
+      // Ground line
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 2.5;
       ctx.beginPath();
-      ctx.arc(ox, oy, qRadius, -Math.PI / 2, 0);
+      ctx.moveTo(0, originY);
+      ctx.lineTo(canvas.width, originY);
       ctx.stroke();
 
-      // Angle sector fill
-      ctx.fillStyle = "rgba(245, 158, 11, 0.10)";
+      // Earth gradient below ground
+      const groundGrad = ctx.createLinearGradient(0, originY, 0, canvas.height);
+      groundGrad.addColorStop(0, 'rgba(15, 23, 42, 0.9)');
+      groundGrad.addColorStop(1, 'rgba(9, 13, 22, 1)');
+      ctx.fillStyle = groundGrad;
+      ctx.fillRect(0, originY, canvas.width, canvas.height - originY);
+      ctx.restore();
+    }
+
+    function drawCannon(x, y, angleRad) {
+      ctx.save();
+      ctx.translate(x, y);
+
+      // Cannon Mount / Carriage
+      ctx.fillStyle = '#475569';
       ctx.beginPath();
-      ctx.moveTo(ox, oy);
-      ctx.arc(ox, oy, qRadius * 0.72, -rad, 0);
-      ctx.closePath();
+      ctx.arc(0, 0, 16, Math.PI, 0);
       ctx.fill();
 
-      for (let n = 0; n <= 12; n++) {
-        const a = (n * 7.5 * Math.PI) / 180;
-        const rIn = n % 2 === 0 ? qRadius - 7 : qRadius - 4;
-        const rOut = qRadius + (n === 6 ? 4 : 2);
-        ctx.strokeStyle = n === 6 ? "#fbbf24" : (qGlow ? "#cbd5e1" : "#64748b");
-        ctx.lineWidth = n === 6 ? 2 : 1;
-        ctx.beginPath();
-        ctx.moveTo(ox + rIn * Math.cos(a), oy - rIn * Math.sin(a));
-        ctx.lineTo(ox + rOut * Math.cos(a), oy - rOut * Math.sin(a));
-        ctx.stroke();
-        if (n % 2 === 0 && qRadius > 55) {
-          ctx.fillStyle = n === 6 ? "#fbbf24" : "#64748b";
-          ctx.font = "9px ui-monospace, SFMono-Regular, Menlo, monospace";
-          const lx = ox + (qRadius + 12) * Math.cos(a) - 4;
-          const ly = oy - (qRadius + 12) * Math.sin(a) + 3;
-          ctx.fillText(String(n), lx, ly);
-        }
-      }
-      ctx.fillStyle = "#fbbf24";
-      ctx.font = "600 11px ui-monospace, SFMono-Regular, Menlo, monospace";
-      ctx.fillText("θ", ox + (qRadius * 0.48) * Math.cos(rad / 2), oy - (qRadius * 0.48) * Math.sin(rad / 2) + 4);
-      ctx.restore();
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(-18, 0, 36, 12);
 
-      // 5. Semicircle CD = L (Euclid III.31)
-      const showSemi = activeH.has("semicircle");
-      if (showSemi || state.stepIdx >= 4) {
-        const alpha = showSemi ? 1 : 0.25;
-        const Cx = ox;
-        const Dx = ox + L_px;
-        const midX = ox + L_px / 2;
-        const radSemi = L_px / 2;
-        const Qx = ox + L_px * Math.cos(rad) * Math.cos(rad);
-        const Qy = L_px * Math.cos(rad) * Math.sin(rad);
+      // Cannon Barrel
+      ctx.rotate(-angleRad);
+      const barrelGrad = ctx.createLinearGradient(0, -8, 55, 8);
+      barrelGrad.addColorStop(0, '#64748b');
+      barrelGrad.addColorStop(0.5, '#cbd5e1');
+      barrelGrad.addColorStop(1, '#475569');
 
-        ctx.save();
-        ctx.globalAlpha = alpha;
-        ctx.strokeStyle = "#a78bfa";
-        ctx.lineWidth = showSemi ? 2 : 1.2;
-        ctx.beginPath();
-        ctx.arc(midX, oy, radSemi, Math.PI, 0);
-        ctx.stroke();
+      ctx.fillStyle = barrelGrad;
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 1.5;
 
-        // Triangle CQD and altitude QY
-        ctx.strokeStyle = "#c4b5fd";
-        ctx.lineWidth = 1.4;
-        ctx.beginPath();
-        ctx.moveTo(Cx, oy);
-        ctx.lineTo(toX(Qx), toY(Qy));
-        ctx.lineTo(Dx, oy);
-        ctx.stroke();
-
-        // Altitude QY
-        ctx.setLineDash([4, 3]);
-        ctx.strokeStyle = "#34d399";
-        ctx.beginPath();
-        ctx.moveTo(toX(Qx), toY(Qy));
-        ctx.lineTo(toX(Qx), oy);
-        ctx.stroke();
-        ctx.setLineDash([]);
-
-        if (showSemi) {
-          drawDot(Cx, oy + 0.1, "C", "#a78bfa", 3.5, -14, 15);
-          drawDot(Dx, oy, "D", "#a78bfa", 4, 4, 15);
-          drawDot(toX(Qx), toY(Qy), "Q", "#c4b5fd", 4, 5, -6);
-          drawDot(toX(Qx), oy, "Y", "#34d399", 3, -4, 14);
-        }
-        ctx.restore();
-      }
-
-      // 6. Triangle OXM & Line of Sight OM = L
-      const Mx = L_px * Math.cos(rad);
-      const My = L_px * Math.sin(rad);
-      const triGlow = activeH.has("triangle");
-      const omGlow = activeH.has("om");
-
-      ctx.save();
-      if (triGlow || state.stepIdx >= 4) {
-        ctx.fillStyle = triGlow ? "rgba(34, 211, 238, 0.10)" : "rgba(34, 211, 238, 0.04)";
-        ctx.beginPath();
-        ctx.moveTo(ox, oy);
-        ctx.lineTo(toX(Mx), oy);
-        ctx.lineTo(toX(Mx), toY(My));
-        ctx.closePath();
-        ctx.fill();
-
-        // OX
-        ctx.strokeStyle = triGlow ? "#22d3ee" : "rgba(34, 211, 238, 0.45)";
-        ctx.lineWidth = triGlow ? 3 : 1.5;
-        ctx.beginPath();
-        ctx.moveTo(ox, oy);
-        ctx.lineTo(toX(Mx), oy);
-        ctx.stroke();
-
-        // XM
-        ctx.strokeStyle = triGlow ? "#34d399" : "rgba(52, 211, 153, 0.45)";
-        ctx.lineWidth = triGlow ? 3 : 1.5;
-        ctx.beginPath();
-        ctx.moveTo(toX(Mx), oy);
-        ctx.lineTo(toX(Mx), toY(My));
-        ctx.stroke();
-
-        // Right angle at X
-        if (Mx > 12 && My > 12) {
-          ctx.strokeStyle = "#94a3b8";
-          ctx.lineWidth = 1.2;
-          ctx.strokeRect(toX(Mx) - 10, oy - 10, 10, 10);
-        }
-
-        if (triGlow) {
-          ctx.font = "600 11px ui-monospace, SFMono-Regular, Menlo, monospace";
-          ctx.fillStyle = "#22d3ee";
-          ctx.fillText("OX", ox + Mx / 2 - 8, oy + 16);
-          ctx.fillStyle = "#34d399";
-          ctx.fillText("XM", toX(Mx) + 6, oy - My / 2 + 4);
-          drawDot(toX(Mx), oy, "X", "#22d3ee", 4, -4, 15);
-        }
-      }
-
-      // Ray OM (Line of sight / tangent)
-      ctx.strokeStyle = omGlow ? "#38bdf8" : "rgba(56, 189, 248, 0.55)";
-      ctx.lineWidth = omGlow ? 2.4 : 1.5;
-      ctx.setLineDash([7, 4]);
       ctx.beginPath();
-      ctx.moveTo(ox, oy);
-      ctx.lineTo(toX(Mx), toY(My));
+      ctx.moveTo(0, -8);
+      ctx.lineTo(48, -6);
+      ctx.lineTo(52, -7.5);
+      ctx.lineTo(52, 7.5);
+      ctx.lineTo(48, 6);
+      ctx.lineTo(0, 8);
+      ctx.closePath();
+      ctx.fill();
       ctx.stroke();
-      ctx.setLineDash([]);
-      drawDot(toX(Mx), toY(My), "M (L)", "#38bdf8", 4, 6, -6);
-      ctx.restore();
 
-      // 7. Refuted 3-Stage Path (1537)
-      const refData = refutedPathData(rad, L_px);
-      const refGlow = activeH.has("refuted");
-      if (refGlow || state.stepIdx <= 2) {
+      // Muzzle rim
+      ctx.strokeRect(48, -7.5, 5, 15);
+
+      ctx.restore();
+    }
+
+    // Draw Tartaglia's Squadra (Quadrant) beside cannon
+    function drawGunnerQuadrant(x, y, angleRad) {
+      ctx.save();
+      ctx.translate(x, y);
+
+      const size = 52;
+      // Fixed outer square quadrant frame
+      ctx.strokeStyle = '#d97706';
+      ctx.fillStyle = 'rgba(217, 119, 6, 0.08)';
+      ctx.lineWidth = 1.8;
+
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(size, 0);
+      ctx.lineTo(size * Math.cos(Math.PI / 4), size * Math.sin(Math.PI / 4));
+      ctx.arc(0, 0, size, 0, Math.PI / 2);
+      ctx.closePath();
+      ctx.stroke();
+      ctx.fill();
+
+      // Draw 12 punto graduation ticks
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = '#f59e0b';
+      for (let i = 1; i <= 12; i++) {
+        const rad = (i * 7.5 * Math.PI) / 180;
+        const x1 = Math.cos(rad) * (size - 6);
+        const y1 = Math.sin(rad) * (size - 6);
+        const x2 = Math.cos(rad) * size;
+        const y2 = Math.sin(rad) * size;
+
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+
+        if (i === 6) {
+          // Highlight punto 6
+          ctx.fillStyle = '#ef4444';
+          ctx.beginPath();
+          ctx.arc(x2, y2, 2.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // Plumb line (hanging straight vertical down to earth's gravity)
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      const plumbLen = size + 10;
+      ctx.lineTo(0, plumbLen);
+      ctx.stroke();
+
+      // Plumb bob weight
+      ctx.fillStyle = '#0284c7';
+      ctx.beginPath();
+      ctx.arc(0, plumbLen + 4, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Label
+      ctx.fillStyle = '#fbbf24';
+      ctx.font = '10px sans-serif';
+      ctx.textAlign = 'right';
+      ctx.fillText('La Squadra (الميزان)', size + 4, -8);
+
+      ctx.restore();
+    }
+
+    // Main Draw Function
+    function render() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      const width = canvas.width / (window.devicePixelRatio || 1);
+      const height = canvas.height / (window.devicePixelRatio || 1);
+
+      const originX = 70;
+      const originY = height - 60;
+      const scale = width / 780; // dynamic scaling
+
+      const thetaRad = (currentAngleDeg * Math.PI) / 180;
+      const v0 = initialSpeed;
+
+      // Draw background grid & ground
+      drawGrid(originX, originY, scale);
+      drawGround(originX, originY);
+
+      // Trajectories computation
+      const tartaglia = getTartagliaPath(thetaRad, v0, gravity);
+      const galileo = getGalileoPath(thetaRad, v0, gravity);
+      const aristotle = getAristotlePath(thetaRad, v0, gravity);
+
+      // Readout stats
+      rangeDisplay.textContent = tartaglia.maxRange.toFixed(1) + ' م';
+      const maxY = Math.max(...tartaglia.points.map(p => p.y));
+      apexDisplay.textContent = maxY.toFixed(1) + ' م';
+
+      // 1. Aristotle Model (Broken Line)
+      if (comparisonMode === 'all' || comparisonMode === 'aristotle') {
         ctx.save();
-        ctx.strokeStyle = refGlow ? "#fb7185" : "rgba(251, 113, 133, 0.35)";
-        ctx.lineWidth = refGlow ? 2.5 : 1.4;
+        ctx.strokeStyle = '#f43f5e';
+        ctx.lineWidth = 2.2;
         ctx.setLineDash([5, 4]);
         ctx.beginPath();
-        for (let i = 0; i <= 80; i++) {
-          const p = refData.sample(i / 80);
-          const px = toX(p.x), py = toY(p.y);
-          if (i === 0) ctx.moveTo(px, py);
+        aristotle.points.forEach((pt, idx) => {
+          const px = originX + pt.x * scale;
+          const py = originY - pt.y * scale;
+          if (idx === 0) ctx.moveTo(px, py);
           else ctx.lineTo(px, py);
-        }
-        ctx.stroke();
-        ctx.setLineDash([]);
-
-        if (refGlow && refData.mode === "3stage") {
-          drawDot(toX(refData.Ax), toY(refData.Ay), "A", "#fb7185", 4, -4, -9);
-          drawDot(toX(refData.Bx), toY(refData.By), "B", "#fb7185", 4, 6, -4);
-          drawDot(toX(refData.Cx), oy, "C′", "#fb7185", 4, 5, 14);
-        }
-        ctx.restore();
-      }
-
-      // 8. Gravity Vectors along OA / near O (Steps 2 & 3)
-      if (activeH.has("gravity")) {
-        [0.14, 0.28, 0.42].forEach((f) => {
-          const gx = toX(L_px * f * Math.cos(rad));
-          const gy = toY(L_px * f * Math.sin(rad));
-          drawArrow(gx, gy, gx, gy + 26, "#f43f5e", 1.6, 6);
         });
-        ctx.save();
-        ctx.fillStyle = "#fb7185";
-        ctx.font = "600 11px ui-monospace, SFMono-Regular, Menlo, monospace";
-        const gLabelX = toX(L_px * 0.28 * Math.cos(rad)) + 6;
-        const gLabelY = toY(L_px * 0.28 * Math.sin(rad)) + 22;
-        ctx.fillText("g_nat", gLabelX, gLabelY);
+        ctx.stroke();
         ctx.restore();
       }
 
-      // 9. Tartaglia Continuous Trajectory (1546)
-      const tartGlow = activeH.has("tartaglia");
-      ctx.save();
-      ctx.strokeStyle = tartGlow ? "#fbbf24" : "rgba(251, 191, 36, 0.72)";
-      ctx.lineWidth = tartGlow ? 3.2 : 2.2;
-      if (tartGlow) {
-        ctx.shadowColor = "rgba(245, 158, 11, 0.45)";
-        ctx.shadowBlur = 10;
-      }
-      ctx.beginPath();
-      let apex = { x: 0, y: -1 };
-      for (let i = 0; i <= 100; i++) {
-        const s = i / 100;
-        const p = tartagliaPoint(rad, state.L, pxPerPace, s);
-        if (p.y > apex.y) apex = { x: p.x, y: p.y };
-        const px = toX(p.x), py = toY(p.y);
-        if (i === 0) ctx.moveTo(px, py);
-        else ctx.lineTo(px, py);
-      }
-      ctx.stroke();
-      ctx.restore();
+      // 2. Galileo Parabola (Ideal)
+      if (comparisonMode === 'all' || comparisonMode === 'galileo') {
+        ctx.save();
+        ctx.strokeStyle = '#06b6d4';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        galileo.points.forEach((pt, idx) => {
+          const px = originX + pt.x * scale;
+          const py = originY - pt.y * scale;
+          if (idx === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        });
+        ctx.stroke();
 
-      const landPt = tartagliaPoint(rad, state.L, pxPerPace, 1);
-      if (apex.y > 8) {
-        drawDot(toX(apex.x), toY(apex.y), "P", "#fbbf24", 4, -4, -9);
-      }
-      drawDot(toX(landPt.x), oy, "R", "#fbbf24", 4.5, 6, 15);
-
-      // 10. Animated Projectile(s) at time t
-      const proj = tartagliaPoint(rad, state.L, pxPerPace, state.t);
-      drawDot(toX(proj.x), toY(proj.y), "", "#fef08a", 6);
-      if (refGlow) {
-        const rProj = refData.sample(state.t);
-        drawDot(toX(rProj.x), toY(rProj.y), "", "#fda4af", 5);
+        // Parabola apex marker
+        const apexPt = galileo.points.reduce((max, p) => p.y > max.y ? p : max, galileo.points[0]);
+        ctx.fillStyle = '#06b6d4';
+        ctx.beginPath();
+        ctx.arc(originX + apexPt.x * scale, originY - apexPt.y * scale, 3, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
       }
 
-      // 11. Cannon Barrel at O
-      ctx.save();
-      ctx.translate(ox, oy);
-      ctx.rotate(-rad);
-      ctx.fillStyle = "#334155";
-      ctx.strokeStyle = "#94a3b8";
-      ctx.lineWidth = 1.4;
-      ctx.beginPath();
-      ctx.roundRect(-6, -5, 34, 10, 3);
-      ctx.fill();
-      ctx.stroke();
-      ctx.restore();
-      drawDot(ox, oy, "O", "#f8fafc", 4.5, -16, 15);
+      // 3. Tartaglia Model (Continuous Curvature + Fading Impetus)
+      if (comparisonMode === 'all' || comparisonMode === 'tartaglia') {
+        ctx.save();
+        ctx.strokeStyle = '#f59e0b';
+        ctx.lineWidth = 3.2;
+        ctx.shadowColor = 'rgba(245, 158, 11, 0.4)';
+        ctx.shadowBlur = 8;
+        ctx.beginPath();
+        tartaglia.points.forEach((pt, idx) => {
+          const px = originX + pt.x * scale;
+          const py = originY - pt.y * scale;
+          if (idx === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        });
+        ctx.stroke();
+        ctx.restore();
 
-      // 12. Top-Right Euclidean Area & Square Diagram (Euclid I.47, II.4-5, III.31)
-      if (activeH.has("euclid_inset") || state.stepIdx >= 4) {
-        const boxW = 148;
-        const boxH = 128;
-        const bx = W - boxW - 14;
-        const by = 14;
-        if (bx > ox + 180) {
-          ctx.save();
-          ctx.fillStyle = "rgba(11, 16, 27, 0.86)";
-          ctx.strokeStyle = activeH.has("euclid_inset") ? "rgba(245, 158, 11, 0.65)" : "rgba(51, 65, 85, 0.7)";
-          ctx.lineWidth = 1.2;
-          ctx.beginPath();
-          ctx.roundRect(bx, by, boxW, boxH, 8);
-          ctx.fill();
-          ctx.stroke();
+        // Tangent Launch line AB demonstrating deviation (Tartaglia's continuous curvature proof)
+        ctx.save();
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.25)';
+        ctx.lineWidth = 1.2;
+        ctx.setLineDash([3, 4]);
+        ctx.beginPath();
+        const lineLen = 180 * scale;
+        ctx.moveTo(originX, originY);
+        ctx.lineTo(originX + lineLen * Math.cos(thetaRad), originY - lineLen * Math.sin(thetaRad));
+        ctx.stroke();
 
-          const scaleS = 84;
-          const x0 = bx + 32;
-          const y0 = by + 24;
-          const oxN = Math.cos(rad) * scaleS;
-          const xmN = Math.sin(rad) * scaleS;
+        // Draw gravity pull arrows showing continuous deviation towards Center C
+        for (let i = 25; i < tartaglia.points.length; i += 35) {
+          const pt = tartaglia.points[i];
+          const px = originX + pt.x * scale;
+          const py = originY - pt.y * scale;
 
-          // L^2 / 2 reference outline
-          ctx.strokeStyle = "rgba(148, 163, 184, 0.25)";
-          ctx.strokeRect(x0, y0, scaleS / Math.SQRT2, scaleS / Math.SQRT2);
-
-          // Rectangle OX * XM
-          ctx.fillStyle = "rgba(52, 211, 153, 0.22)";
-          ctx.strokeStyle = "#34d399";
+          // Downward gravity arrow
+          ctx.strokeStyle = '#ef4444';
+          ctx.fillStyle = '#ef4444';
           ctx.lineWidth = 1.5;
-          ctx.fillRect(x0, y0, oxN, xmN);
-          ctx.strokeRect(x0, y0, oxN, xmN);
+          ctx.setLineDash([]);
+          ctx.beginPath();
+          ctx.moveTo(px, py);
+          ctx.lineTo(px, py + 22);
+          ctx.stroke();
+          
+          // Arrow head
+          ctx.beginPath();
+          ctx.moveTo(px - 3, py + 18);
+          ctx.lineTo(px + 3, py + 18);
+          ctx.lineTo(px, py + 23);
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.restore();
+      }
 
-          // Difference square (OX - XM)^2
-          const diff = Math.abs(oxN - xmN);
-          if (diff > 1.5) {
-            ctx.fillStyle = "rgba(251, 113, 133, 0.25)";
-            ctx.strokeStyle = "#fb7185";
-            ctx.fillRect(x0 + Math.min(oxN, xmN), y0 + Math.min(oxN, xmN), diff, diff);
-            ctx.strokeRect(x0 + Math.min(oxN, xmN), y0 + Math.min(oxN, xmN), diff, diff);
-          }
+      // Animated Flying Projectile along Tartaglia path
+      if (tartaglia.points.length > 0) {
+        const animIndex = Math.floor((simTime / tartaglia.totalTime) * (tartaglia.points.length - 1)) % tartaglia.points.length;
+        const curPt = tartaglia.points[animIndex];
+        const ballX = originX + curPt.x * scale;
+        const ballY = originY - curPt.y * scale;
 
-          ctx.font = "600 10px ui-monospace, SFMono-Regular, Menlo, monospace";
-          ctx.fillStyle = "#22d3ee";
-          ctx.fillText("OX", x0 + oxN / 2 - 6, y0 - 6);
-          ctx.fillStyle = "#34d399";
-          ctx.fillText("XM", x0 - 20, y0 + xmN / 2 + 3);
-          ctx.fillStyle = "#cbd5e1";
-          const pct = Math.round(Math.sin(2 * rad) * 100);
-          ctx.fillText(`OX·XM: ${pct}%`, bx + 12, by + boxH - 10);
-          ctx.restore();
+        // Cannonball Glow
+        ctx.save();
+        ctx.shadowColor = '#f59e0b';
+        ctx.shadowBlur = 12;
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(ballX, ballY, 6, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Velocity & Impetus Vector
+        if (curPt.vx !== undefined) {
+          ctx.strokeStyle = '#fbbf24';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(ballX, ballY);
+          ctx.lineTo(ballX + curPt.vx * 0.35 * scale, ballY - curPt.vy * 0.35 * scale);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // Cannon & Squadra
+      drawCannon(originX, originY, thetaRad);
+      drawGunnerQuadrant(originX - 10, originY - 100, thetaRad);
+
+      // Max Range Envelope at 45° comparison visual
+      if (comparisonMode === 'all') {
+        ctx.save();
+        ctx.fillStyle = 'rgba(245, 158, 11, 0.7)';
+        ctx.font = '11px sans-serif';
+        const r45 = getTartagliaPath(Math.PI / 4, v0, gravity).maxRange;
+        const markX = originX + r45 * scale;
+        ctx.beginPath();
+        ctx.arc(markX, originY, 4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillText('أقصى مدى (45°)', markX - 25, originY + 18);
+        ctx.restore();
+      }
+
+      // Advance Time
+      if (isPlaying) {
+        simTime += timeStep;
+        if (simTime > tartaglia.totalTime + 0.5) {
+          simTime = 0;
         }
       }
 
-      ctx.restore();
+      requestAnimationFrame(render);
     }
 
-    // Animation Loop
-    let lastTs = 0;
-    function tick(ts) {
-      if (!lastTs) lastTs = ts;
-      const dt = Math.min(0.05, (ts - lastTs) / 1000);
-      lastTs = ts;
-
-      if (state.playing) {
-        state.t += dt * 0.36;
-        if (state.t > 1) state.t = 0;
-        sliderT.value = state.t.toFixed(3);
-        document.getElementById("val-t").textContent = state.t.toFixed(2);
-      }
-
-      draw();
-      requestAnimationFrame(tick);
-    }
-
-    // Event Listeners
-    sliderTheta.addEventListener("input", (e) => {
-      state.thetaDeg = parseFloat(e.target.value);
-      updateReadouts();
-    });
-
-    sliderL.addEventListener("input", (e) => {
-      state.L = parseFloat(e.target.value);
-      updateReadouts();
-    });
-
-    sliderT.addEventListener("input", (e) => {
-      state.t = parseFloat(e.target.value);
-      state.playing = false;
-      btnPlay.textContent = "Play";
-      updateReadouts();
-    });
-
-    btnPlay.addEventListener("click", () => {
-      state.playing = !state.playing;
-      btnPlay.textContent = state.playing ? "Pause" : "Play";
-    });
-
-    btnPrev.addEventListener("click", () => setStep(state.stepIdx - 1));
-    btnNext.addEventListener("click", () => setStep(state.stepIdx + 1));
-
-    btnReset.addEventListener("click", () => {
-      state.thetaDeg = 45;
-      state.L = 100;
-      state.t = 0;
-      state.playing = true;
-      sliderTheta.value = 45;
-      sliderL.value = 100;
-      sliderT.value = 0;
-      btnPlay.textContent = "Pause";
-      setStep(0);
-      updateReadouts();
-    });
-
-    document.querySelectorAll(".pt-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const pt = parseFloat(btn.dataset.pt);
-        state.thetaDeg = pt * 7.5;
-        sliderTheta.value = state.thetaDeg;
-        updateReadouts();
-      });
-    });
-
-    // Canvas Drag for Angle θ
-    function pointerToTheta(clientX, clientY) {
-      const rect = canvas.getBoundingClientRect();
-      const { ox, oy } = getGeom(rect.width, rect.height);
-      const dx = clientX - rect.left - ox;
-      const dy = oy - (clientY - rect.top);
-      let deg = (Math.atan2(Math.max(0, dy), Math.max(0.001, dx)) * 180) / Math.PI;
-      deg = Math.max(0, Math.min(90, Math.round(deg * 2) / 2));
-      state.thetaDeg = deg;
-      sliderTheta.value = deg;
-      updateReadouts();
-    }
-
-    canvas.addEventListener("pointerdown", (e) => {
-      state.dragging = true;
-      canvas.setPointerCapture(e.pointerId);
-      pointerToTheta(e.clientX, e.clientY);
-    });
-    canvas.addEventListener("pointermove", (e) => {
-      if (state.dragging) pointerToTheta(e.clientX, e.clientY);
-    });
-    canvas.addEventListener("pointerup", () => {
-      state.dragging = false;
-    });
-    canvas.addEventListener("pointercancel", () => {
-      state.dragging = false;
-    });
-
-    window.addEventListener("load", () => {
-      btnPlay.textContent = state.playing ? "Pause" : "Play";
-      initStaticKaTeX();
-      updateReadouts();
-      requestAnimationFrame(tick);
+    // Initialization
+    window.addEventListener('load', () => {
+      resizeCanvas();
+      updateAngleDisplay();
+      requestAnimationFrame(render);
     });
   </script>
 </body>
