@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الجداول البروسية (1551) - إيرازموس رينهولد</title>
+    
+    <!-- KaTeX for Mathematical Rendering -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body);"></script>
+
+    <style>
+        :root {
+            --bg-color: #090d16;
+            --card-bg: #161b22;
+            --text-color: #e6edf3;
+            --accent-color: #58a6ff;
+            --gold: #d4af37;
+            --earth-blue: #2b6cb0;
+            --mars-red: #c53030;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Left Side: Canvas Area */
+        #canvas-container {
+            flex: 1;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            border-left: 1px solid #30363d;
+        }
+
+        canvas {
+            flex: 1;
+            background-color: var(--bg-color);
+            cursor: crosshair;
+        }
+
+        .controls {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            background: rgba(22, 27, 34, 0.9);
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #30363d;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            min-width: 250px;
+            z-index: 10;
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            font-size: 0.85rem;
+            margin-bottom: 5px;
+            color: var(--accent-color);
+        }
+
+        input[type="range"] {
+            width: 100%;
+            accent-color: var(--accent-color);
+        }
+
+        /* Right Side: Info Panel */
+        #info-panel {
+            width: 450px;
+            background-color: var(--card-bg);
+            padding: 20px;
+            overflow-y: auto;
+            border-right: 1px solid #30363d;
+            box-shadow: -5px 0 15px rgba(0,0,0,0.5);
+        }
+
+        .step-card {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-right: 4px solid var(--accent-color);
+            transition: transform 0.2s;
+        }
+
+        .step-card:hover {
+            transform: scale(1.02);
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        h1 { font-size: 1.5rem; color: var(--gold); margin-top: 0; }
+        h2 { font-size: 1.1rem; color: var(--accent-color); margin-bottom: 10px; }
+        p { font-size: 0.95rem; line-height: 1.6; margin: 5px 0; }
+
+        .math-block {
+            background: #000;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+            overflow-x: auto;
+        }
+
+        .legend {
+            display: flex;
+            gap: 10px;
+            font-size: 0.8rem;
+            margin-top: 10px;
+        }
+
+        .legend-item { display: flex; align-items: center; gap: 5px; }
+        .dot { width: 10px; height: 10px; border-radius: 50%; }
+
+        button {
+            background: var(--accent-color);
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        button:hover { opacity: 0.9; }
+
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: var(--bg-color); }
+        ::-webkit-scrollbar-thumb { background: #30363d; border-radius: 10px; }
+    </style>
+</head>
+<body>
+
+    <!-- Info Panel -->
+    <div id="info-panel">
+        <h1>الجداول البروسية (1551)</h1>
+        <p style="font-style: italic; color: #8b949e;">إيرازموس رينهولد - تحويل الكوبرنيكية إلى أداة حسابية.</p>
+
+        <div class="step-card">
+            <h2>1. سياق الإصلاح</h2>
+            <p>بحلول عام 1551، كانت "الجداول الألفونسية" القديمة تعاني من أخطاء فادحة. قام رينهولد باستخدام رياضيات كوبرنيكوس لإلغاء <b>نقطة معدل المسار (Equant)</b> التي اعتبرها خرقاً لمبدأ الحركة الدائرية المنتظمة.</p>
+        </div>
+
+        <div class="step-card">
+            <h2>2. الحركة المتوسطة</h2>
+            <p>يتم حساب الموضع المتوسط $\bar{\lambda}$ بفرض حركة دائرية مثالية حول المركز:</p>
+            <div class="math-block">
+                $$\bar{\lambda} = \lambda_0 + \bar{n} (t - t_0)$$
+            </div>
+            <p>حيث $\bar{n}$ هي السرعة الزاوية اليومية الثابتة.</p>
+        </div>
+
+        <div class="step-card">
+            <h2>3. التعديل الأول (إلغاء المعدل)</h2>
+            <p>بدلاً من "معدل المسار"، استخدم رينهولد <b>فلك تدوير صغير (Epicyclet)</b>. يدور هذا الفلك بسرعة ضعف السرعة المتوسطة وفي اتجاه معاكس، مما يولد مساراً بيضاوياً يحاكي السرعة المتغيرة:</p>
+            <div class="math-block">
+                $$c_1 \approx \frac{2e}{R} \sin(\bar{M})$$
+            </div>
+            <p>هذا التعديل يصحح موضع الكوكب بالنسبة لمركز مداره.</p>
+        </div>
+
+        <div class="step-card">
+            <h2>4. التعديل الثاني (اختلاف المنظر)</h2>
+            <p>بما أننا نرصد من أرض متحركة، يجب إضافة "تعديل المنظر" الناتج عن مدار الأرض $r_{\oplus}$:</p>
+            <div class="math-block">
+                $$\tan(c_2) = \frac{r_{\oplus} \sin(\kappa)}{\rho_1 + r_{\oplus} \cos(\kappa)}$$
+            </div>
+            <p>هذا هو الجوهر الكوبرنيكي الذي جعل الجداول البروسية أكثر دقة في التنبؤ بالاقترانات.</p>
+        </div>
+
+        <div class="legend">
+            <div class="legend-item"><span class="dot" style="background: var(--gold);"></span> الشمس</div>
+            <div class="legend-item"><span class="dot" style="background: var(--earth-blue);"></span> الأرض</div>
+            <div class="legend-item"><span class="dot" style="background: var(--mars-red);"></span> الكوكب</div>
+        </div>
+    </div>
+
+    <!-- Canvas Container -->
+    <div id="canvas-container">
+        <canvas id="reinholdCanvas"></canvas>
+        
+        <div class="controls">
+            <div class="control-group">
+                <label>السرعة الزمنية (التحريك)</label>
+                <input type="range" id="timeSlider" min="0" max="0.05" step="0.001" value="0.01">
+            </div>
+            <div class="control-group">
+                <label>اللامركزية ($e$)</label>
+                <input type="range" id="eccSlider" min="0" max="50" step="1" value="25">
+            </div>
+            <div class="control-group">
+                <label>نصف قطر مدار الأرض ($r_{\oplus}$)</label>
+                <input type="range" id="earthRadSlider" min="20" max="150" step="1" value="80">
+            </div>
+            <button id="playPauseBtn">إيقاف مؤقت</button>
+            <div id="readout" style="font-family: monospace; font-size: 0.8rem; color: var(--accent-color); margin-top: 5px;">
+                M: 0.00° | c1: 0.00°
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('reinholdCanvas');
+        const ctx = canvas.getContext('2d');
+        const timeSlider = document.getElementById('timeSlider');
+        const eccSlider = document.getElementById('eccSlider');
+        const earthRadSlider = document.getElementById('earthRadSlider');
+        const playPauseBtn = document.getElementById('playPauseBtn');
+        const readout = document.getElementById('readout');
+
+        let width, height;
+        let time = 0;
+        let isPaused = false;
+
+        // Constants for the simulation
+        const R = 180; // Main deferent radius
+        let e = 25;    // Eccentricity
+        let rEarth = 80;
+
+        function resize() {
+            width = canvas.width = canvas.clientWidth;
+            height = canvas.height = canvas.clientHeight;
+        }
+
+        window.addEventListener('resize', resize);
+        resize();
+
+        playPauseBtn.addEventListener('click', () => {
+            isPaused = !isPaused;
+            playPauseBtn.textContent = isPaused ? "تشغيل" : "إيقاف مؤقت";
+        });
+
+        function draw() {
+            ctx.clearRect(0, 0, width, height);
+            const centerX = width / 2;
+            const centerY = height / 2;
+
+            // Update parameters from sliders
+            const speed = parseFloat(timeSlider.value);
+            e = parseFloat(eccSlider.value);
+            rEarth = parseFloat(earthRadSlider.value);
+
+            if (!isPaused) time += speed;
+
+            // 1. Draw Sun (Center of Universe in Copernican context)
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, 6, 0, Math.PI * 2);
+            ctx.fillStyle = '#d4af37';
+            ctx.shadowBlur = 15;
+            ctx.shadowColor = '#d4af37';
+            ctx.fill();
+            ctx.shadowBlur = 0;
+
+            // 2. Draw Earth's Orbit
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, rEarth, 0, Math.PI * 2);
+            ctx.strokeStyle = 'rgba(43, 108, 176, 0.3)';
+            ctx.setLineDash([5, 5]);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // Earth Position
+            const earthAngle = time * 1.5; // Earth moves faster
+            const ex = centerX + rEarth * Math.cos(earthAngle);
+            const ey = centerY + rEarth * Math.sin(earthAngle);
+            ctx.beginPath();
+            ctx.arc(ex, ey, 5, 0, Math.PI * 2);
+            ctx.fillStyle = '#2b6cb0';
+            ctx.fill();
+
+            // 3. Reinhold's Geometry (Planet)
+            // Center of the deferent is offset by e1 = 1.5e
+            const e1 = 1.5 * e;
+            const r2 = 0.5 * e; // Radius of the small epicyclet
+            const defCenterX = centerX + e1;
+            const defCenterY = centerY;
+
+            // Draw Deferent
+            ctx.beginPath();
+            ctx.arc(defCenterX, defCenterY, R, 0, Math.PI * 2);
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.1)';
+            ctx.stroke();
+
+            // Mean Anomaly (M)
+            const M = time;
+            
+            // Center of Epicyclet (on the deferent)
+            const epicycletCenterX = defCenterX + R * Math.cos(M);
+            const epicycletCenterY = defCenterY + R * Math.sin(M);
+
+            // Draw Epicyclet
+            ctx.beginPath();
+            ctx.arc(epicycletCenterX, epicycletCenterY, r2, 0, Math.PI * 2);
+            ctx.strokeStyle = 'rgba(197, 48, 48, 0.4)';
+            ctx.stroke();
+
+            // Planet Position (P)
+            // Epicyclet rotates at 2M in opposite direction relative to apogee
+            const px = epicycletCenterX - r2 * Math.cos(2 * M);
+            const py = epicycletCenterY - r2 * Math.sin(2 * M);
+
+            // Draw Planet
+            ctx.beginPath();
+            ctx.arc(px, py, 6, 0, Math.PI * 2);
+            ctx.fillStyle = '#c53030';
+            ctx.fill();
+
+            // 4. Visualizing the Lines of Sight
+            // Line from Sun to Planet (True Heliocentric)
+            ctx.beginPath();
+            ctx.moveTo(centerX, centerY);
+            ctx.lineTo(px, py);
+            ctx.strokeStyle = 'rgba(212, 175, 55, 0.2)';
+            ctx.stroke();
+
+            // Line from Earth to Planet (Apparent Geocentric)
+            ctx.beginPath();
+            ctx.moveTo(ex, ey);
+            ctx.lineTo(px, py);
+            ctx.strokeStyle = 'rgba(88, 166, 255, 0.5)';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            ctx.lineWidth = 1;
+
+            // 5. Annotations
+            ctx.fillStyle = 'white';
+            ctx.font = '12px Arial';
+            ctx.fillText("المدار الحامل (Deferent)", defCenterX - 50, defCenterY - R - 10);
+            ctx.fillText("فلك التدوير الصغير", epicycletCenterX + 10, epicycletCenterY - 10);
+
+            // Update Readout
+            const mDeg = ((M * 180 / Math.PI) % 360).toFixed(1);
+            const c1 = (Math.atan2(py - centerY, px - centerX) * 180 / Math.PI - mDeg).toFixed(2);
+            readout.innerHTML = `الخاصة المتوسطة (M): ${mDeg}° | تعديل المركز (c1): ${c1}°`;
+
+            requestAnimationFrame(draw);
+        }
+
+        draw();
+    </script>
+</body>
+</html>
