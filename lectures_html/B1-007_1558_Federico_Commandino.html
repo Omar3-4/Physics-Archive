@@ -1,0 +1,1155 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>فيديريكو كوماندينو: مركز ثقل الأجسام الصلبة (1558)</title>
+  
+  <!-- KaTeX CSS & JS -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
+
+  <style>
+    :root {
+      --bg-dark: #090d16;
+      --panel-bg: rgba(18, 24, 38, 0.92);
+      --panel-border: #1e293b;
+      --accent: #38bdf8;
+      --accent-gold: #f59e0b;
+      --accent-green: #10b981;
+      --accent-red: #ef4444;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans Arabic", sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      overflow-x: hidden;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      padding: 14px 24px;
+      background: rgba(13, 19, 33, 0.95);
+      border-bottom: 1px solid var(--panel-border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      z-index: 10;
+    }
+
+    .title-group h1 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .title-group h1 span {
+      color: var(--accent);
+      font-size: 0.95rem;
+      font-weight: 400;
+    }
+
+    .title-group p {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .author-badge {
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      padding: 6px 14px;
+      border-radius: 9999px;
+      font-size: 0.82rem;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .main-layout {
+      display: flex;
+      flex: 1;
+      height: calc(100vh - 65px);
+      overflow: hidden;
+    }
+
+    /* Left Visualizer */
+    .viewport-container {
+      flex: 1.25;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-dark);
+      border-left: 1px solid var(--panel-border);
+    }
+
+    #renderCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
+    }
+
+    #renderCanvas:active {
+      cursor: grabbing;
+    }
+
+    .canvas-hud {
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      background: rgba(13, 19, 33, 0.85);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      padding: 12px 16px;
+      font-size: 0.85rem;
+      color: #e2e8f0;
+      pointer-events: none;
+      direction: ltr;
+      text-align: left;
+    }
+
+    .hud-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 4px;
+    }
+    .hud-row:last-child { margin-bottom: 0; }
+    .hud-val {
+      font-weight: 600;
+      color: var(--accent);
+    }
+    .hud-gold { color: var(--accent-gold); }
+
+    .canvas-controls-overlay {
+      position: absolute;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.9);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--panel-border);
+      border-radius: 12px;
+      padding: 10px 18px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      z-index: 5;
+      max-width: 95%;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .control-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+    }
+
+    .control-item label {
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    select, input[type="range"], button {
+      background: #1e293b;
+      color: var(--text-main);
+      border: 1px solid #334155;
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 0.82rem;
+      cursor: pointer;
+      outline: none;
+      transition: all 0.2s;
+    }
+
+    select:hover, button:hover {
+      border-color: var(--accent);
+    }
+
+    button.active {
+      background: #0284c7;
+      border-color: var(--accent);
+      color: white;
+    }
+
+    input[type="range"] {
+      padding: 0;
+      height: 6px;
+      accent-color: var(--accent);
+      cursor: pointer;
+      width: 90px;
+    }
+
+    /* Right Explanation Sidebar */
+    .sidebar {
+      flex: 1;
+      background: var(--panel-bg);
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      border-right: 1px solid var(--panel-border);
+      scroll-behavior: smooth;
+    }
+
+    .sidebar-header {
+      padding: 18px 24px 12px;
+      border-bottom: 1px solid var(--panel-border);
+    }
+
+    .sidebar-header h2 {
+      font-size: 1.15rem;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sidebar-header p {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+      line-height: 1.5;
+    }
+
+    .steps-container {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .step-card {
+      background: rgba(30, 41, 59, 0.5);
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 16px;
+      transition: all 0.25s ease;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .step-card:hover {
+      background: rgba(30, 41, 59, 0.8);
+      border-color: rgba(56, 189, 248, 0.4);
+    }
+
+    .step-card.active {
+      border-color: var(--accent);
+      background: rgba(14, 116, 144, 0.15);
+      box-shadow: 0 0 15px rgba(56, 189, 248, 0.15);
+    }
+
+    .step-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .step-number {
+      font-size: 0.75rem;
+      font-weight: 700;
+      background: #0369a1;
+      color: #fff;
+      padding: 2px 8px;
+      border-radius: 12px;
+    }
+
+    .step-title {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #f8fafc;
+    }
+
+    .step-body {
+      font-size: 0.84rem;
+      line-height: 1.6;
+      color: #cbd5e1;
+    }
+
+    .math-block {
+      direction: ltr;
+      text-align: center;
+      margin: 10px 0 6px;
+      padding: 8px;
+      background: rgba(15, 23, 42, 0.7);
+      border-radius: 6px;
+      border-left: 3px solid var(--accent);
+    }
+
+    .historical-quote {
+      margin: 16px 20px;
+      padding: 14px 16px;
+      background: rgba(245, 158, 11, 0.08);
+      border-right: 4px solid var(--accent-gold);
+      border-radius: 6px;
+      font-size: 0.84rem;
+      line-height: 1.6;
+      color: #fde68a;
+      font-style: italic;
+    }
+
+    .quote-author {
+      text-align: left;
+      font-size: 0.75rem;
+      color: var(--accent-gold);
+      margin-top: 6px;
+      font-style: normal;
+      font-weight: 600;
+    }
+
+    .modern-insight {
+      margin: 0 20px 20px;
+      padding: 14px 16px;
+      background: rgba(16, 185, 129, 0.08);
+      border-right: 4px solid var(--accent-green);
+      border-radius: 6px;
+      font-size: 0.84rem;
+      line-height: 1.6;
+      color: #a7f3d0;
+    }
+
+    .modern-title {
+      font-weight: 700;
+      color: var(--accent-green);
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    @media (max-width: 1024px) {
+      .main-layout {
+        flex-direction: column;
+        height: auto;
+      }
+      .viewport-container {
+        height: 55vh;
+        min-height: 380px;
+      }
+      .sidebar {
+        height: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <div class="title-group">
+      <h1>كتاب في مركز ثقل الأجسام الصلبة <span>(1558)</span></h1>
+      <p>Liber de centro gravitatis solidorum — البرهان الهندسي التاريخي للمجسمات ثلاثية الأبعاد</p>
+    </div>
+    <div class="author-badge">
+      <span>فيديريكو كوماندينو (1509–1575)</span>
+    </div>
+  </header>
+
+  <!-- Main Workstation Layout -->
+  <div class="main-layout">
+    
+    <!-- Left: Canvas Visualizer -->
+    <div class="viewport-container">
+      <canvas id="renderCanvas"></canvas>
+
+      <!-- HUD Telemetry -->
+      <div class="canvas-hud">
+        <div class="hud-row">
+          <span>Solid Model:</span>
+          <span class="hud-val" id="hudSolid">Pyramid</span>
+        </div>
+        <div class="hud-row">
+          <span>Height (H):</span>
+          <span class="hud-val" id="hudHeight">12.0 units</span>
+        </div>
+        <div class="hud-row">
+          <span>Slices (Exhaustion):</span>
+          <span class="hud-val" id="hudSlices">16</span>
+        </div>
+        <div class="hud-row">
+          <span>CG from Apex (Z):</span>
+          <span class="hud-gold" id="hudApexZ">9.00 units (3/4 H)</span>
+        </div>
+        <div class="hud-row">
+          <span>CG from Base (d):</span>
+          <span class="hud-val" id="hudBaseZ">3.00 units (1/4 H)</span>
+        </div>
+        <div class="hud-row">
+          <span>Equilibrium State:</span>
+          <span class="hud-val" id="hudEquil">Stable Suspension</span>
+        </div>
+      </div>
+
+      <!-- Controls Bottom Overlay -->
+      <div class="canvas-controls-overlay">
+        <div class="control-item">
+          <label for="shapeSelect">المجسم:</label>
+          <select id="shapeSelect">
+            <option value="pyramid">هرم رباعي منتظم (Pyramid)</option>
+            <option value="cone">مخروط دائري قائم (Cone)</option>
+            <option value="paraboloid">قطع مكافئ دوراني (Paraboloid)</option>
+          </select>
+        </div>
+
+        <div class="control-item">
+          <label for="sliceSlider">الشرائح ($N$):</label>
+          <input type="range" id="sliceSlider" min="2" max="32" value="12" step="1">
+          <span id="sliceVal" style="font-family: monospace; width: 20px;">12</span>
+        </div>
+
+        <div class="control-item">
+          <label for="heightSlider">الارتفاع ($H$):</label>
+          <input type="range" id="heightSlider" min="6" max="18" value="12" step="1">
+          <span id="heightVal" style="font-family: monospace; width: 20px;">12</span>
+        </div>
+
+        <div class="control-item">
+          <button id="toggleBalanceBtn" title="اختبار التعليق والتوازن عند مركز الثقل">
+            ⚖️ اختبار التوازن
+          </button>
+          <button id="autoRotateBtn" class="active" title="دوران تلقائي">
+            🔄 تدوير
+          </button>
+          <button id="resetViewBtn" title="إعادة ضبط زاوية الرؤية">
+            ↺ إعادة ضبط
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Step-by-Step Proof Guide -->
+    <div class="sidebar">
+      <div class="sidebar-header">
+        <h2>
+          <span>📜</span>
+          <span>منهج الاستنفاد الهندسي وتوازن العزوم</span>
+        </h2>
+        <p>تتبع خطوات البرهان التاريخي الصارم الذي وضعه كوماندينو لتحديد مراكز ثقل الأجسام ثلاثية الأبعاد.</p>
+      </div>
+
+      <!-- Historical Quote -->
+      <div class="historical-quote">
+        "بما أن مركز الثقل هو تلك النقطة داخل الجسم التي إذا عُلق منها ظل في حالة اتزان وسكون، فإننا نهدف إلى مد نطاق مبادئ الأقدمين من الأشكال المستوية إلى الأجسام الصلبة ببراهين يقينية."
+        <div class="quote-author">— فيديريكو كوماندينو (1558)</div>
+      </div>
+
+      <!-- Proof Step Cards -->
+      <div class="steps-container">
+        
+        <!-- Step 1 -->
+        <div class="step-card active" data-step="1">
+          <div class="step-card-header">
+            <span class="step-title">1. فرضية التماثل والمحور الرأسي</span>
+            <span class="step-number">خطوة 1</span>
+          </div>
+          <div class="step-body">
+            انطلق كوماندينو من مبدأ أرشميدس للرافعة وافتراض تجانس الكثافة. يقع مركز الثقل $G$ حتماً على المحور التناظري الرابط بين رأس المجسم $V$ ومركز ثقل قاعدته $C$.
+            <div class="math-block">
+              $$ G \in \overline{VC} $$
+            </div>
+            حيث يقسم هذا المحور المجسم إلى أنصاف متطابقة هندسياً ومتكافئة وزناً.
+          </div>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="step-card" data-step="2">
+          <div class="step-card-header">
+            <span class="step-title">2. تقطيع المجسم إلى شرائح متوازية</span>
+            <span class="step-number">خطوة 2</span>
+          </div>
+          <div class="step-body">
+            باستخدام طريقة الاستنفاد، قُسّم المجسم إلى $N$ شريحة موازية للقاعدة. تماثل كل شريحة شكل القاعدة ومساحتها $A(y)$ تتناسب مع بُعدها $y$ عن الرأس:
+            <div class="math-block">
+              $$ A(y) = B \cdot \left(\frac{y}{H}\right)^2 $$
+            </div>
+            حيث $B$ هي مساحة القاعدة الكلية و$H$ هو الارتفاع الكامل للمجسم.
+          </div>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="step-card" data-step="3">
+          <div class="step-card-header">
+            <span class="step-title">3. عزم كل شريحة حول نقطة الرأس</span>
+            <span class="step-number">خطوة 3</span>
+          </div>
+          <div class="step-body">
+            حجم الشريحة اللامتناهية في الصغر $dV = A(y) \, dy$. وعزم القصور السكوني للشريحة حول القمة $V$ هو حاصل ضرب حجمها في ذراع بعدها $y$:
+            <div class="math-block">
+              $$ dM = y \cdot dV = \frac{B}{H^2} \, y^3 \, dy $$
+            </div>
+            تراكم هذه العزوم يحدد ميل المجسم الكلي حول محور رأسه.
+          </div>
+        </div>
+
+        <!-- Step 4 -->
+        <div class="step-card" data-step="4">
+          <div class="step-card-header">
+            <span class="step-title">4. نسبة مجموع العزوم إلى الحجم الكلي</span>
+            <span class="step-number">خطوة 4</span>
+          </div>
+          <div class="step-body">
+            برهن كوماندينو هندسياً أن مجموع العزوم يتبع تناسب القوة الرابعة للارتفاع، بينما الحجم الكلي يتبع القوة الثالثة:
+            <div class="math-block">
+              $$ Z = \frac{\int_0^H y^3 \, dy}{\int_0^H y^2 \, dy} = \frac{\frac{1}{4} H^4}{\frac{1}{3} H^3} = \frac{3}{4} H $$
+            </div>
+            إذن يبعد مركز الثقل مسافة $\frac{3}{4}H$ عن الرأس، أي $\frac{1}{4}H$ عن القاعدة.
+          </div>
+        </div>
+
+        <!-- Step 5 -->
+        <div class="step-card" data-step="5">
+          <div class="step-card-header">
+            <span class="step-title">5. تطبيق القطع المكافئ الدوراني</span>
+            <span class="step-number">خطوة 5</span>
+          </div>
+          <div class="step-body">
+            في القطع المكافئ الدوراني، تتناسب مساحة المقطع خطياً مع المسافة من الرأس $A(y) \propto y$. ومن ثم تصبح النسبة الهندسية:
+            <div class="math-block">
+              $$ Z_{paraboloid} = \frac{\int_0^H y^2 \, dy}{\int_0^H y \, dy} = \frac{\frac{1}{3} H^3}{\frac{1}{2} H^2} = \frac{2}{3} H $$
+            </div>
+            مما يضع مركز الثقل عند $\frac{1}{3}H$ فوق مركز القاعدة مباشرة.
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Modern Insight -->
+      <div class="modern-insight">
+        <div class="modern-title">
+          <span>🔍</span>
+          <span>الرؤية الرياضية الحديثة</span>
+        </div>
+        تُصاغ نتائج كوماندينو اليوم بحساب التكامل الحجمي:
+        $$ \bar{z} = \frac{\iiint z \, dV}{\iiint dV} $$
+        أثبت كوماندينو هذه النتائج دون علم بحساب التفاضل والتكامل، فقط عبر الإنشاءات الإقليدية وأفكار أرشميدس، مما جعله المعبر الحقيقي الذي انطلق منه غاليليو وغيدوبالدو ديل مونتي.
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // --- Application State ---
+    const state = {
+      shape: 'pyramid', // 'pyramid', 'cone', 'paraboloid'
+      height: 12,
+      baseRadius: 6,
+      slices: 12,
+      isBalancing: false,
+      autoRotate: true,
+      currentStep: 1,
+      // 3D camera angles
+      yaw: -0.6,
+      pitch: 0.35,
+      zoom: 26,
+      // Balance tilt simulation
+      tiltAngle: 0,
+      targetTilt: 0,
+      balancePoint: 'G' // 'G' or 'offset'
+    };
+
+    // --- DOM Elements ---
+    const canvas = document.getElementById('renderCanvas');
+    const ctx = canvas.getContext('2d');
+    const shapeSelect = document.getElementById('shapeSelect');
+    const sliceSlider = document.getElementById('sliceSlider');
+    const sliceVal = document.getElementById('sliceVal');
+    const heightSlider = document.getElementById('heightSlider');
+    const heightVal = document.getElementById('heightVal');
+    const toggleBalanceBtn = document.getElementById('toggleBalanceBtn');
+    const autoRotateBtn = document.getElementById('autoRotateBtn');
+    const resetViewBtn = document.getElementById('resetViewBtn');
+
+    // HUD Elements
+    const hudSolid = document.getElementById('hudSolid');
+    const hudHeight = document.getElementById('hudHeight');
+    const hudSlices = document.getElementById('hudSlices');
+    const hudApexZ = document.getElementById('hudApexZ');
+    const hudBaseZ = document.getElementById('hudBaseZ');
+    const hudEquil = document.getElementById('hudEquil');
+
+    // Step cards
+    const stepCards = document.querySelectorAll('.step-card');
+
+    // --- Resize Canvas ---
+    function resizeCanvas() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      ctx.scale(dpr, dpr);
+    }
+    window.addEventListener('resize', resizeCanvas);
+
+    // --- Event Listeners ---
+    shapeSelect.addEventListener('change', (e) => {
+      state.shape = e.target.value;
+      updateHUD();
+      highlightStepForShape(state.shape);
+    });
+
+    sliceSlider.addEventListener('input', (e) => {
+      state.slices = parseInt(e.target.value, 10);
+      sliceVal.textContent = state.slices;
+      hudSlices.textContent = state.slices;
+    });
+
+    heightSlider.addEventListener('input', (e) => {
+      state.height = parseFloat(e.target.value);
+      heightVal.textContent = state.height;
+      updateHUD();
+    });
+
+    toggleBalanceBtn.addEventListener('click', () => {
+      state.isBalancing = !state.isBalancing;
+      toggleBalanceBtn.classList.toggle('active', state.isBalancing);
+      if (state.isBalancing) {
+        state.targetTilt = 0; // Neutral horizontal stability at CG
+        hudEquil.textContent = "Neutral Equilibrium (Pivot @ G)";
+        hudEquil.style.color = "#10b981";
+      } else {
+        hudEquil.textContent = "Free Fixed Orientation";
+        hudEquil.style.color = "#38bdf8";
+      }
+    });
+
+    autoRotateBtn.addEventListener('click', () => {
+      state.autoRotate = !state.autoRotate;
+      autoRotateBtn.classList.toggle('active', state.autoRotate);
+    });
+
+    resetViewBtn.addEventListener('click', () => {
+      state.yaw = -0.6;
+      state.pitch = 0.35;
+      state.zoom = 26;
+      state.tiltAngle = 0;
+    });
+
+    stepCards.forEach(card => {
+      card.addEventListener('click', () => {
+        stepCards.forEach(c => c.classList.remove('active'));
+        card.classList.add('active');
+        const s = parseInt(card.dataset.step, 10);
+        state.currentStep = s;
+        if (s === 5) {
+          state.shape = 'paraboloid';
+          shapeSelect.value = 'paraboloid';
+        } else if (s === 2 || s === 3) {
+          if (state.slices < 8) {
+            state.slices = 12;
+            sliceSlider.value = 12;
+            sliceVal.textContent = 12;
+          }
+        }
+        updateHUD();
+      });
+    });
+
+    function highlightStepForShape(shape) {
+      if (shape === 'paraboloid') {
+        stepCards.forEach(c => c.classList.remove('active'));
+        const pCard = document.querySelector('.step-card[data-step="5"]');
+        if (pCard) pCard.classList.add('active');
+      } else {
+        const pCard = document.querySelector('.step-card[data-step="5"]');
+        if (pCard && pCard.classList.contains('active')) {
+          pCard.classList.remove('active');
+          document.querySelector('.step-card[data-step="4"]').classList.add('active');
+        }
+      }
+    }
+
+    // --- Interactive Mouse Drag for 3D Orbit ---
+    let isDragging = false;
+    let prevMouseX = 0;
+    let prevMouseY = 0;
+
+    canvas.addEventListener('mousedown', (e) => {
+      isDragging = true;
+      prevMouseX = e.clientX;
+      prevMouseY = e.clientY;
+    });
+
+    window.addEventListener('mouseup', () => {
+      isDragging = false;
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (!isDragging) return;
+      const dx = e.clientX - prevMouseX;
+      const dy = e.clientY - prevMouseY;
+      state.yaw += dx * 0.008;
+      state.pitch += dy * 0.008;
+      // Clamp pitch to avoid inversion flip
+      state.pitch = Math.max(-1.4, Math.min(1.4, state.pitch));
+      prevMouseX = e.clientX;
+      prevMouseY = e.clientY;
+    });
+
+    // Touch Support
+    canvas.addEventListener('touchstart', (e) => {
+      if (e.touches.length === 1) {
+        isDragging = true;
+        prevMouseX = e.touches[0].clientX;
+        prevMouseY = e.touches[0].clientY;
+      }
+    });
+    window.addEventListener('touchend', () => { isDragging = false; });
+    window.addEventListener('touchmove', (e) => {
+      if (!isDragging || e.touches.length !== 1) return;
+      const dx = e.touches[0].clientX - prevMouseX;
+      const dy = e.touches[0].clientY - prevMouseY;
+      state.yaw += dx * 0.008;
+      state.pitch += dy * 0.008;
+      state.pitch = Math.max(-1.4, Math.min(1.4, state.pitch));
+      prevMouseX = e.touches[0].clientX;
+      prevMouseY = e.touches[0].clientY;
+    });
+
+    // --- Mathematical Helpers & 3D Projection ---
+    function getCGHeightRatio() {
+      // Return ratio from apex (0 = apex, 1 = base)
+      if (state.shape === 'paraboloid') {
+        return 2 / 3; // 2/3 from apex -> 1/3 from base
+      }
+      return 3 / 4; // Pyramid / Cone: 3/4 from apex -> 1/4 from base
+    }
+
+    function updateHUD() {
+      const H = state.height;
+      const ratioApex = getCGHeightRatio();
+      const zApex = (ratioApex * H).toFixed(2);
+      const zBase = ((1 - ratioApex) * H).toFixed(2);
+
+      let shapeName = "هرم (Pyramid)";
+      let fractionApex = "3/4";
+      let fractionBase = "1/4";
+      if (state.shape === 'cone') {
+        shapeName = "مخروط (Cone)";
+      } else if (state.shape === 'paraboloid') {
+        shapeName = "قطع مكافئ دوراني (Paraboloid)";
+        fractionApex = "2/3";
+        fractionBase = "1/3";
+      }
+
+      hudSolid.textContent = shapeName;
+      hudHeight.textContent = H.toFixed(1) + " units";
+      hudApexZ.textContent = `${zApex} units (${fractionApex} H)`;
+      hudBaseZ.textContent = `${zBase} units (${fractionBase} H)`;
+    }
+
+    // 3D vector transformations
+    function project3D(x, y, z, originOffset, tiltAngle = 0) {
+      // y is along the vertical axis of the solid (0 at apex, H at base)
+      // center the pivot around the Center of Gravity
+      const H = state.height;
+      const cgY = getCGHeightRatio() * H;
+
+      let py = y - cgY;
+      let px = x;
+      let pz = z;
+
+      // If balancing test is active, apply tilt oscillation around Z axis
+      if (state.isBalancing && tiltAngle !== 0) {
+        const cosT = Math.cos(tiltAngle);
+        const sinT = Math.sin(tiltAngle);
+        const rx = px * cosT - py * sinT;
+        const ry = px * sinT + py * cosT;
+        px = rx;
+        py = ry;
+      }
+
+      // Restore vertical position with pivot at CG
+      py += cgY;
+
+      // Orbit camera rotation: Yaw around Y, Pitch around X
+      const cosY = Math.cos(state.yaw);
+      const sinY = Math.sin(state.yaw);
+      const x1 = px * cosY - pz * sinY;
+      const z1 = px * sinY + pz * cosY;
+
+      const cosP = Math.cos(state.pitch);
+      const sinP = Math.sin(state.pitch);
+      const y2 = (py - H * 0.5) * cosP - z1 * sinP;
+      const z2 = (py - H * 0.5) * sinP + z1 * cosP;
+
+      // Perspective projection
+      const cameraDistance = 35;
+      const fov = 480;
+      const depth = cameraDistance + z2;
+      const scale = depth > 1 ? fov / depth : 1;
+
+      const canvasW = canvas.parentElement.clientWidth;
+      const canvasH = canvas.parentElement.clientHeight;
+
+      const screenX = canvasW * 0.5 + x1 * scale;
+      // Invert Y so up is negative screen Y
+      const screenY = canvasH * 0.52 - y2 * scale;
+
+      return { x: screenX, y: screenY, z: z2, scale: scale };
+    }
+
+    // --- Render Slices & Geometry ---
+    function renderSolid() {
+      const H = state.height;
+      const R = state.baseRadius;
+      const N = state.slices;
+      const cgFromApex = getCGHeightRatio() * H;
+
+      // Calculate slice parameters
+      const sliceHeight = H / N;
+
+      // Draw slices from bottom to top or top to bottom depending on camera pitch
+      // Sort slices for proper painter's algorithm
+      const sliceIndices = [];
+      for (let i = 0; i < N; i++) sliceIndices.push(i);
+
+      // Draw wireframe coordinate floor / reference base
+      drawReferenceGrid();
+
+      // Draw individual Commandino slices
+      for (let i = 0; i < N; i++) {
+        const yTop = i * sliceHeight;
+        const yBottom = (i + 1) * sliceHeight;
+        const yMid = (yTop + yBottom) * 0.5;
+
+        // Radius or half-width at slice based on solid profile
+        let rTop, rBottom;
+        if (state.shape === 'pyramid' || state.shape === 'cone') {
+          // linear taper
+          rTop = (yTop / H) * R;
+          rBottom = (yBottom / H) * R;
+        } else if (state.shape === 'paraboloid') {
+          // quadratic curve: r^2 proportional to y => r = R * sqrt(y/H)
+          rTop = R * Math.sqrt(Math.max(0, yTop / H));
+          rBottom = R * Math.sqrt(Math.max(0, yBottom / H));
+        }
+
+        drawSlice(yTop, yBottom, rTop, rBottom, i, N);
+      }
+
+      // Draw Central Symmetry Axis (Commandino's first postulate)
+      drawAxis(H);
+
+      // Draw Center of Gravity G
+      drawCenterOfGravity(H, cgFromApex);
+
+      // If balancing mode: draw string and fulcrum point
+      if (state.isBalancing) {
+        drawSuspensionFulcrum(H, cgFromApex);
+      }
+    }
+
+    function drawReferenceGrid() {
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.04)";
+      ctx.lineWidth = 1;
+      const gridSize = 14;
+      const step = 2.5;
+      const baseY = state.height;
+
+      for (let i = -gridSize; i <= gridSize; i += step) {
+        const p1 = project3D(i, baseY, -gridSize, 0, state.tiltAngle);
+        const p2 = project3D(i, baseY, gridSize, 0, state.tiltAngle);
+        ctx.beginPath();
+        ctx.moveTo(p1.x, p1.y);
+        ctx.lineTo(p2.x, p2.y);
+        ctx.stroke();
+
+        const p3 = project3D(-gridSize, baseY, i, 0, state.tiltAngle);
+        const p4 = project3D(gridSize, baseY, i, 0, state.tiltAngle);
+        ctx.beginPath();
+        ctx.moveTo(p3.x, p3.y);
+        ctx.lineTo(p4.x, p4.y);
+        ctx.stroke();
+      }
+    }
+
+    function drawSlice(yTop, yBottom, rTop, rBottom, sliceIdx, totalSlices) {
+      const alpha = 0.25 + (sliceIdx / totalSlices) * 0.45;
+      const strokeColor = `rgba(56, 189, 248, ${0.4 + (sliceIdx / totalSlices) * 0.5})`;
+      const fillColor = `rgba(14, 116, 144, ${alpha * 0.35})`;
+
+      if (state.shape === 'pyramid') {
+        drawPyramidFrustum(yTop, yBottom, rTop, rBottom, fillColor, strokeColor);
+      } else {
+        // Cone or Paraboloid: cylindrical/circular frustum
+        drawConeFrustum(yTop, yBottom, rTop, rBottom, fillColor, strokeColor);
+      }
+    }
+
+    function drawPyramidFrustum(yT, yB, rT, rB, fill, stroke) {
+      // 4 corners at top and bottom
+      const topPts = [
+        project3D(-rT, yT, -rT, 0, state.tiltAngle),
+        project3D( rT, yT, -rT, 0, state.tiltAngle),
+        project3D( rT, yT,  rT, 0, state.tiltAngle),
+        project3D(-rT, yT,  rT, 0, state.tiltAngle)
+      ];
+
+      const btmPts = [
+        project3D(-rB, yB, -rB, 0, state.tiltAngle),
+        project3D( rB, yB, -rB, 0, state.tiltAngle),
+        project3D( rB, yB,  rB, 0, state.tiltAngle),
+        project3D(-rB, yB,  rB, 0, state.tiltAngle)
+      ];
+
+      // Draw top face
+      ctx.fillStyle = fill;
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = 1;
+
+      ctx.beginPath();
+      ctx.moveTo(topPts[0].x, topPts[0].y);
+      for (let i = 1; i < 4; i++) ctx.lineTo(topPts[i].x, topPts[i].y);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Draw 4 lateral faces
+      for (let i = 0; i < 4; i++) {
+        const next = (i + 1) % 4;
+        ctx.beginPath();
+        ctx.moveTo(topPts[i].x, topPts[i].y);
+        ctx.lineTo(topPts[next].x, topPts[next].y);
+        ctx.lineTo(btmPts[next].x, btmPts[next].y);
+        ctx.lineTo(btmPts[i].x, btmPts[i].y);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      }
+    }
+
+    function drawConeFrustum(yT, yB, rT, rB, fill, stroke) {
+      const segments = 24;
+      const topPts = [];
+      const btmPts = [];
+
+      for (let i = 0; i <= segments; i++) {
+        const angle = (i / segments) * Math.PI * 2;
+        const cosA = Math.cos(angle);
+        const sinA = Math.sin(angle);
+        topPts.push(project3D(rT * cosA, yT, rT * sinA, 0, state.tiltAngle));
+        btmPts.push(project3D(rB * cosA, yB, rB * sinA, 0, state.tiltAngle));
+      }
+
+      // Fill & stroke lateral surface ribbons
+      ctx.fillStyle = fill;
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = 0.8;
+
+      for (let i = 0; i < segments; i++) {
+        ctx.beginPath();
+        ctx.moveTo(topPts[i].x, topPts[i].y);
+        ctx.lineTo(topPts[i + 1].x, topPts[i + 1].y);
+        ctx.lineTo(btmPts[i + 1].x, btmPts[i + 1].y);
+        ctx.lineTo(btmPts[i].x, btmPts[i].y);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      }
+
+      // Draw top ring outline
+      ctx.beginPath();
+      ctx.moveTo(topPts[0].x, topPts[0].y);
+      for (let i = 1; i <= segments; i++) ctx.lineTo(topPts[i].x, topPts[i].y);
+      ctx.stroke();
+    }
+
+    function drawAxis(H) {
+      const apexP = project3D(0, 0, 0, 0, state.tiltAngle);
+      const baseCenterP = project3D(0, H, 0, 0, state.tiltAngle);
+
+      // Dash line for internal axis
+      ctx.strokeStyle = "rgba(245, 158, 11, 0.75)";
+      ctx.lineWidth = 1.8;
+      ctx.setLineDash([5, 5]);
+      ctx.beginPath();
+      ctx.moveTo(apexP.x, apexP.y);
+      ctx.lineTo(baseCenterP.x, baseCenterP.y);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Apex point marker (V)
+      ctx.fillStyle = "#f59e0b";
+      ctx.beginPath();
+      ctx.arc(apexP.x, apexP.y, 4, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.font = "bold 12px sans-serif";
+      ctx.fillStyle = "#fde68a";
+      ctx.fillText("V (القمة)", apexP.x + 8, apexP.y - 4);
+
+      // Base Center point marker (C)
+      ctx.fillStyle = "#38bdf8";
+      ctx.beginPath();
+      ctx.arc(baseCenterP.x, baseCenterP.y, 4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillText("C (مركز القاعدة)", baseCenterP.x + 8, baseCenterP.y + 14);
+    }
+
+    function drawCenterOfGravity(H, cgFromApex) {
+      const cgP = project3D(0, cgFromApex, 0, 0, state.tiltAngle);
+
+      // Radiant pulse effect around Center of Gravity
+      const pulse = Math.sin(Date.now() * 0.005) * 2;
+      const radius = 6 + pulse;
+
+      // Glow Halo
+      const grad = ctx.createRadialGradient(cgP.x, cgP.y, 2, cgP.x, cgP.y, radius + 10);
+      grad.addColorStop(0, "rgba(245, 158, 11, 0.8)");
+      grad.addColorStop(0.5, "rgba(239, 68, 68, 0.35)");
+      grad.addColorStop(1, "rgba(239, 68, 68, 0)");
+
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(cgP.x, cgP.y, radius + 10, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Solid center dot
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.arc(cgP.x, cgP.y, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = "#f59e0b";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(cgP.x, cgP.y, 7, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Label indicator
+      ctx.font = "bold 13px sans-serif";
+      ctx.fillStyle = "#fbbf24";
+      const ratioLabel = state.shape === 'paraboloid' ? '2/3 H' : '3/4 H';
+      ctx.fillText(`G مركز الثقل (${ratioLabel})`, cgP.x + 14, cgP.y + 4);
+
+      // Dimension brackets
+      drawHeightBrackets(H, cgFromApex, cgP);
+    }
+
+    function drawHeightBrackets(H, cgFromApex, cgP) {
+      const apexP = project3D(0, 0, 0, 0, state.tiltAngle);
+      const baseCenterP = project3D(0, H, 0, 0, state.tiltAngle);
+
+      // Offscreen side annotation line
+      const offsetX = -75;
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.4)";
+      ctx.lineWidth = 1;
+
+      // Apex to CG indicator
+      ctx.beginPath();
+      ctx.moveTo(apexP.x + offsetX, apexP.y);
+      ctx.lineTo(apexP.x + offsetX + 15, apexP.y);
+      ctx.moveTo(cgP.x + offsetX, cgP.y);
+      ctx.lineTo(cgP.x + offsetX + 15, cgP.y);
+      ctx.moveTo(baseCenterP.x + offsetX, baseCenterP.y);
+      ctx.lineTo(baseCenterP.x + offsetX + 15, baseCenterP.y);
+      ctx.moveTo(apexP.x + offsetX + 8, apexP.y);
+      ctx.lineTo(baseCenterP.x + offsetX + 8, baseCenterP.y);
+      ctx.stroke();
+
+      ctx.font = "10px sans-serif";
+      ctx.fillStyle = "#94a3b8";
+      ctx.fillText(`Z = ${cgFromApex.toFixed(1)}`, apexP.x + offsetX - 55, (apexP.y + cgP.y) * 0.5);
+      ctx.fillText(`d = ${(H - cgFromApex).toFixed(1)}`, apexP.x + offsetX - 55, (cgP.y + baseCenterP.y) * 0.5);
+    }
+
+    function drawSuspensionFulcrum(H, cgFromApex) {
+      const cgP = project3D(0, cgFromApex, 0, 0, state.tiltAngle);
+
+      // Suspension plumb line extending from top
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.7)";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(cgP.x, 20);
+      ctx.lineTo(cgP.x, cgP.y);
+      ctx.stroke();
+
+      // Suspension ring anchor at top
+      ctx.fillStyle = "#94a3b8";
+      ctx.beginPath();
+      ctx.arc(cgP.x, 20, 5, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Hook at G
+      ctx.strokeStyle = "#f59e0b";
+      ctx.beginPath();
+      ctx.arc(cgP.x, cgP.y, 9, 0, Math.PI, false);
+      ctx.stroke();
+
+      ctx.fillStyle = "#38bdf8";
+      ctx.font = "bold 11px sans-serif";
+      ctx.fillText("نقطة التعليق والاتزان (Fulcrum at G)", cgP.x + 12, 35);
+    }
+
+    // --- Main Animation Loop ---
+    let lastTime = performance.now();
+
+    function animate(currentTime) {
+      const dt = (currentTime - lastTime) * 0.001;
+      lastTime = currentTime;
+
+      // Auto rotation
+      if (state.autoRotate && !isDragging) {
+        state.yaw += 0.45 * dt;
+      }
+
+      // Smooth balance tilt damping
+      if (state.isBalancing) {
+        // slight equilibrium oscillation that damps out
+        state.targetTilt = Math.sin(currentTime * 0.002) * 0.04;
+        state.tiltAngle += (state.targetTilt - state.tiltAngle) * 0.05;
+      } else {
+        state.tiltAngle += (0 - state.tiltAngle) * 0.1;
+      }
+
+      // Clear Canvas
+      ctx.fillStyle = "#090d16";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Render 3D Scene
+      renderSolid();
+
+      requestAnimationFrame(animate);
+    }
+
+    // --- Initial Setup on Window Load ---
+    window.addEventListener('load', () => {
+      resizeCanvas();
+      updateHUD();
+      // Render initial math formulas in steps panel
+      if (window.renderMathInElement) {
+        renderMathInElement(document.body, {
+          delimiters: [
+            { left: "$$", right: "$$", display: true },
+            { left: "$", right: "$", display: false }
+          ],
+          throwOnError: false
+        });
+      }
+      requestAnimationFrame(animate);
+    });
+  </script>
+</body>
+</html>
