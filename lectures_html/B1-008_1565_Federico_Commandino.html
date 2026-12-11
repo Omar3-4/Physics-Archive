@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>أرخميدس وكوماندينو: اتزان الأجسام الطافية</title>
+    
+    <!-- KaTeX for Mathematical Rendering -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body);"></script>
+
+    <style>
+        :root {
+            --bg-color: #090d16;
+            --panel-color: #121826;
+            --accent-color: #4f46e5;
+            --text-color: #e2e8f0;
+            --gold: #fbbf24;
+            --water: #3b82f6;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        header {
+            padding: 1rem 2rem;
+            background: var(--panel-color);
+            border-bottom: 1px solid #2d3748;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 1.2rem;
+            color: var(--gold);
+        }
+
+        .main-container {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        /* Left Side: Canvas and Controls */
+        .canvas-section {
+            flex: 2;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            padding: 1rem;
+            border-left: 1px solid #2d3748;
+        }
+
+        canvas {
+            background: #05070a;
+            border-radius: 8px;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.5);
+            cursor: crosshair;
+            width: 100%;
+            height: 100%;
+        }
+
+        .controls {
+            position: absolute;
+            bottom: 2rem;
+            left: 2rem;
+            background: rgba(18, 24, 38, 0.85);
+            padding: 1rem;
+            border-radius: 8px;
+            backdrop-filter: blur(4px);
+            border: 1px solid #2d3748;
+            width: 280px;
+        }
+
+        .control-group {
+            margin-bottom: 1rem;
+        }
+
+        .control-group label {
+            display: block;
+            font-size: 0.8rem;
+            margin-bottom: 0.5rem;
+            color: #94a3b8;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            accent-color: var(--accent-color);
+        }
+
+        /* Right Side: Proof Steps */
+        .info-section {
+            flex: 1;
+            padding: 1.5rem;
+            overflow-y: auto;
+            background: var(--panel-color);
+        }
+
+        .step-card {
+            background: #1e293b;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+            border-right: 4px solid var(--accent-color);
+            transition: transform 0.2s;
+        }
+
+        .step-card:hover {
+            transform: translateX(-5px);
+        }
+
+        .step-card h3 {
+            margin-top: 0;
+            font-size: 1rem;
+            color: var(--gold);
+        }
+
+        .step-card p {
+            font-size: 0.9rem;
+            line-height: 1.6;
+            color: #cbd5e1;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-weight: bold;
+            font-size: 0.8rem;
+            margin-top: 0.5rem;
+        }
+
+        .stable { background: #065f46; color: #34d399; }
+        .unstable { background: #991b1b; color: #f87171; }
+
+        .math-block {
+            background: #0f172a;
+            padding: 0.5rem;
+            border-radius: 4px;
+            margin: 0.5rem 0;
+            text-align: center;
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div>
+        <h1>أرخميدس: في الأجسام الطافية (تحقيق كوماندينو 1565)</h1>
+        <small style="color: #64748b;">Archimedis De iis quae vehuntur in aqua libri duo</small>
+    </div>
+    <div id="stability-indicator">
+        <!-- Dynamic Stability Status -->
+    </div>
+</header>
+
+<div class="main-container">
+    <!-- Canvas Area -->
+    <div class="canvas-section">
+        <canvas id="physicsCanvas"></canvas>
+        
+        <div class="controls">
+            <div class="control-group">
+                <label>زاوية الإمالة ($\theta$): <span id="val-theta">0</span>°</label>
+                <input type="range" id="slider-theta" min="-45" max="45" step="0.5" value="10">
+            </div>
+            <div class="control-group">
+                <label>طول المحور ($h$): <span id="val-h">6.0</span></label>
+                <input type="range" id="slider-h" min="4" max="10" step="0.1" value="6">
+            </div>
+            <div class="control-group">
+                <label>المعامل الهندسي ($p$): <span id="val-p">8.0</span></label>
+                <input type="range" id="slider-p" min="2" max="12" step="0.1" value="8">
+            </div>
+            <div class="control-group">
+                <label>نسبة الكثافة ($s$): <span id="val-s">0.5</span></label>
+                <input type="range" id="slider-s" min="0.1" max="0.9" step="0.01" value="0.5">
+            </div>
+            <button id="btn-reset" style="width: 100%; padding: 0.5rem; background: var(--accent-color); border: none; color: white; border-radius: 4px; cursor: pointer;">إعادة ضبط</button>
+        </div>
+    </div>
+
+    <!-- Info Area -->
+    <div class="info-section">
+        <div class="step-card">
+            <h3>1. هندسة القطع المكافئ</h3>
+            <p>
+                يُعرّف كوماندينو المجسم كقطع مكافئ دوراني معادلته $r^2 = p \cdot x$. 
+                مركز الثقل $G$ يقع دائماً عند ثلثي المحور من الرأس:
+            </p>
+            <div class="math-block">
+                $$AG = \frac{2}{3} h$$
+            </div>
+        </div>
+
+        <div class="step-card">
+            <h3>2. حالة الاستقامة (الطفو الرأسي)</h3>
+            <p>
+                عندما يكون المحور عمودياً، يغوص الجسم لعمق $h_1$ بحيث يتزن وزنه مع وزن السائل المزاح.
+                مركز الطفو $B$ يقع عند:
+            </p>
+            <div class="math-block">
+                $$AB = \frac{2}{3} h_1, \quad h_1 = h\sqrt{s}$$
+            </div>
+        </div>
+
+        <div class="step-card">
+            <h3>3. الإزاحة والميتاسنتر ($M^*$)</h3>
+            <p>
+                عند الإمالة، ينتقل مركز الطفو إلى $B'$. الخط الشاقولي الصاعد من $B'$ يقطع المحور الأصلي في النقطة $M^*$.
+                في القطع المكافئ، المسافة $BM^*$ ثابتة وتساوي نصف المعامل الهندسي:
+            </p>
+            <div class="math-block">
+                $$BM^* = \frac{p}{2}$$
+            </div>
+        </div>
+
+        <div class="step-card">
+            <h3>4. شرط الاستقرار الأرخميدي</h3>
+            <p>
+                يكون الجسم مستقراً إذا وقعت $M^*$ فوق $G$. برهن كوماندينو أن هذا يتحقق إذا كان:
+            </p>
+            <div class="math-block">
+                $$h - h_1 < \frac{3}{4} p$$
+            </div>
+            <div id="calc-result"></div>
+        </div>
+
+        <div class="step-card" style="border-right-color: #64748b;">
+            <h3>ملاحظة تاريخية</h3>
+            <p>
+                أعاد كوماندينو بناء هذه البراهين في القرن السادس عشر ليثبت أن الرياضيات الإقليدية كافية لتفسير استقرار السفن، ممهداً الطريق للميكانيكا الحديثة.
+            </p>
+        </div>
+    </div>
+</div>
+
+<script>
+    const canvas = document.getElementById('physicsCanvas');
+    const ctx = canvas.getContext('2d');
+    
+    // State variables
+    let params = {
+        theta: 10,
+        h: 6,
+        p: 8,
+        s: 0.5
+    };
+
+    const scale = 40; // Pixels per unit
+
+    // UI Elements
+    const sliders = {
+        theta: document.getElementById('slider-theta'),
+        h: document.getElementById('slider-h'),
+        p: document.getElementById('slider-p'),
+        s: document.getElementById('slider-s')
+    };
+
+    const vals = {
+        theta: document.getElementById('val-theta'),
+        h: document.getElementById('val-h'),
+        p: document.getElementById('val-p'),
+        s: document.getElementById('val-s')
+    };
+
+    function updateParams() {
+        params.theta = parseFloat(sliders.theta.value);
+        params.h = parseFloat(sliders.h.value);
+        params.p = parseFloat(sliders.p.value);
+        params.s = parseFloat(sliders.s.value);
+
+        vals.theta.innerText = params.theta;
+        vals.h.innerText = params.h.toFixed(1);
+        vals.p.innerText = params.p.toFixed(1);
+        vals.s.innerText = params.s.toFixed(2);
+        
+        draw();
+    }
+
+    Object.values(sliders).forEach(slider => {
+        slider.addEventListener('input', updateParams);
+    });
+
+    document.getElementById('btn-reset').addEventListener('click', () => {
+        sliders.theta.value = 0;
+        sliders.h.value = 6;
+        sliders.p.value = 8;
+        sliders.s.value = 0.5;
+        updateParams();
+    });
+
+    function resize() {
+        canvas.width = canvas.clientWidth;
+        canvas.height = canvas.clientHeight;
+        draw();
+    }
+
+    window.addEventListener('resize', resize);
+    setTimeout(resize, 100);
+
+    function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        
+        const centerX = canvas.width / 2;
+        const centerY = canvas.height / 2 - 50;
+        const rad = params.theta * Math.PI / 180;
+
+        // Physics Calculations
+        const h1 = params.h * Math.sqrt(params.s);
+        const AG = (2/3) * params.h;
+        const AB = (2/3) * h1;
+        const BM_star = params.p / 2;
+        const AM_star = AB + BM_star;
+        
+        const leftSide = params.h - h1;
+        const rightSide = 0.75 * params.p;
+        const isStable = leftSide < rightSide;
+
+        // Update UI Status
+        const indicator = document.getElementById('stability-indicator');
+        indicator.innerHTML = isStable 
+            ? '<span class="status-badge stable">اتزان مستقر ✓</span>' 
+            : '<span class="status-badge unstable">اتزان غير مستقر ✗</span>';
+
+        const calcResult = document.getElementById('calc-result');
+        calcResult.innerHTML = `
+            <div style="font-size:0.85rem; color:#94a3b8; margin-top:10px;">
+                الحساب الحالي:<br>
+                $h - h_1 = ${leftSide.toFixed(3)}$<br>
+                $\frac{3}{4} p = ${rightSide.toFixed(3)}$
+            </div>
+        `;
+        if (window.renderMathInElement) renderMathInElement(calcResult);
+
+        // --- Drawing ---
+
+        // 1. Draw Water
+        ctx.fillStyle = '#1e3a8a';
+        ctx.globalAlpha = 0.4;
+        const waterLevelY = centerY + (h1 - params.h/2) * scale;
+        ctx.fillRect(0, waterLevelY, canvas.width, canvas.height - waterLevelY);
+        ctx.globalAlpha = 1.0;
+        ctx.beginPath();
+        ctx.moveTo(0, waterLevelY);
+        ctx.lineTo(canvas.width, waterLevelY);
+        ctx.strokeStyle = '#3b82f6';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // 2. Transform for Paraboloid
+        ctx.save();
+        ctx.translate(centerX, centerY);
+        ctx.rotate(rad);
+
+        // Draw Paraboloid Shape
+        ctx.beginPath();
+        const p_val = params.p;
+        const h_val = params.h;
+        
+        // Vertex is at (0, -h/2 * scale) in local coords
+        const vY = - (h_val/2) * scale;
+        
+        ctx.moveTo(0, vY);
+        for (let y_coord = 0; y_coord <= h_val; y_coord += 0.1) {
+            let r = Math.sqrt(p_val * y_coord);
+            ctx.lineTo(r * scale, vY + y_coord * scale);
+        }
+        for (let y_coord = h_val; y_coord >= 0; y_coord -= 0.1) {
+            let r = Math.sqrt(p_val * y_coord);
+            ctx.lineTo(-r * scale, vY + y_coord * scale);
+        }
+        ctx.closePath();
+        ctx.fillStyle = '#334155';
+        ctx.fill();
+        ctx.strokeStyle = '#fbbf24';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Draw Axis
+        ctx.beginPath();
+        ctx.setLineDash([5, 5]);
+        ctx.moveTo(0, vY);
+        ctx.lineTo(0, vY + h_val * scale);
+        ctx.strokeStyle = '#64748b';
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Points G and B
+        const gY = vY + AG * scale;
+        const bY = vY + AB * scale;
+        const mY = vY + AM_star * scale;
+
+        // Center of Gravity G
+        drawPoint(0, gY, '#ef4444', 'G');
+        
+        // Center of Buoyancy B (Upright)
+        // drawPoint(0, bY, '#10b981', 'B');
+
+        // Metacenter M*
+        drawPoint(0, mY, '#a855f7', 'M*');
+
+        ctx.restore();
+
+        // 3. Forces (Global coordinates)
+        // Weight Vector at G
+        const gGlobal = rotatePoint(0, gY, rad);
+        drawArrow(centerX + gGlobal.x, centerY + gGlobal.y, 0, 60, '#ef4444', 'W (الوزن)');
+
+        // Buoyancy Vector at B'
+        // Simplified: B' moves such that the vertical through it passes through M*
+        const mGlobal = rotatePoint(0, mY, rad);
+        drawArrow(centerX + mGlobal.x, centerY + mGlobal.y, Math.PI, 60, '#10b981', 'F_b (الدفع)');
+
+        // Stability Torque Indicator
+        if (Math.abs(params.theta) > 0.1) {
+            const isRestoring = isStable;
+            const arrowColor = isRestoring ? '#34d399' : '#f87171';
+            ctx.beginPath();
+            ctx.arc(centerX, centerY - 100, 30, 0, rad, rad < 0);
+            ctx.strokeStyle = arrowColor;
+            ctx.lineWidth = 3;
+            ctx.stroke();
+            ctx.fillStyle = arrowColor;
+            ctx.fillText(isRestoring ? "عزم إرجاع" : "عزم انقلاب", centerX - 30, centerY - 110);
+        }
+    }
+
+    function drawPoint(x, y, color, label) {
+        ctx.beginPath();
+        ctx.arc(x, y, 5, 0, Math.PI * 2);
+        ctx.fillStyle = color;
+        ctx.fill();
+        ctx.fillStyle = 'white';
+        ctx.font = 'bold 12px Arial';
+        ctx.fillText(label, x + 8, y + 4);
+    }
+
+    function drawArrow(x, y, angle, length, color, label) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(angle);
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(0, length);
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 3;
+        ctx.stroke();
+        
+        // Arrowhead
+        ctx.beginPath();
+        ctx.moveTo(-5, length - 10);
+        ctx.lineTo(0, length);
+        ctx.lineTo(5, length - 10);
+        ctx.fillStyle = color;
+        ctx.fill();
+        
+        ctx.rotate(-angle);
+        ctx.fillStyle = color;
+        ctx.fillText(label, 10, length/2);
+        ctx.restore();
+    }
+
+    function rotatePoint(x, y, angle) {
+        return {
+            x: x * Math.cos(angle) - y * Math.sin(angle),
+            y: x * Math.sin(angle) + y * Math.cos(angle)
+        };
+    }
+
+    // Initial Draw
+    updateParams();
+</script>
+
+</body>
+</html>
