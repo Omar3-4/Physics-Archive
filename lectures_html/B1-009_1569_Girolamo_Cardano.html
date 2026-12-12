@@ -1,0 +1,1185 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>كاردانو (1569) - ديناميكا السطح المائل ونظرية النسب</title>
+  
+  <!-- KaTeX CSS & JS -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
+
+  <style>
+    :root {
+      --bg-main: #060911;
+      --bg-panel: #0d1322;
+      --bg-card: #141c30;
+      --bg-card-hover: #1b2642;
+      --border: #233152;
+      --border-accent: #3b82f6;
+      --text: #e2e8f0;
+      --text-muted: #94a3b8;
+      --gold: #fbbf24;
+      --cyan: #38bdf8;
+      --emerald: #10b981;
+      --rose: #f43f5e;
+      --indigo: #818cf8;
+      --amber: #f59e0b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Cairo", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      background-color: var(--bg-main);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    header {
+      background: linear-gradient(180deg, rgba(13,19,34,0.95) 0%, rgba(6,9,17,0.9) 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 1rem 1.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(10px);
+    }
+
+    .title-group h1 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .title-group h1 span.badge {
+      font-size: 0.75rem;
+      font-weight: 600;
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--cyan);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      padding: 0.15rem 0.6rem;
+      border-radius: 9999px;
+    }
+
+    .title-group p {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-top: 0.2rem;
+    }
+
+    .header-links a {
+      color: var(--gold);
+      font-size: 0.85rem;
+      text-decoration: none;
+      border: 1px solid rgba(251, 191, 36, 0.3);
+      padding: 0.35rem 0.85rem;
+      border-radius: 6px;
+      transition: all 0.2s;
+    }
+
+    .header-links a:hover {
+      background: rgba(251, 191, 36, 0.15);
+    }
+
+    /* Main Container Split */
+    .app-container {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      flex: 1;
+      height: calc(100vh - 75px);
+      overflow: hidden;
+    }
+
+    @media (max-width: 1024px) {
+      .app-container {
+        grid-template-columns: 1fr;
+        height: auto;
+        overflow: visible;
+      }
+    }
+
+    /* Left Panel: Visualization */
+    .visualizer-pane {
+      display: flex;
+      flex-direction: column;
+      border-left: 1px solid var(--border);
+      background: #090d16;
+      position: relative;
+      overflow-y: auto;
+    }
+
+    .canvas-wrapper {
+      position: relative;
+      flex: 1;
+      min-height: 480px;
+      width: 100%;
+      background: #090d16;
+    }
+
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Overlay HUD */
+    .hud-overlay {
+      position: absolute;
+      top: 1rem;
+      left: 1rem;
+      background: rgba(13, 19, 34, 0.85);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.75rem 1rem;
+      font-size: 0.8rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+      z-index: 10;
+      direction: ltr;
+    }
+
+    .hud-item {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .hud-label {
+      color: var(--text-muted);
+      width: 90px;
+    }
+
+    .hud-val {
+      font-family: monospace;
+      font-weight: 600;
+    }
+
+    /* Controls Bar */
+    .controls-panel {
+      background: var(--bg-panel);
+      border-top: 1px solid var(--border);
+      padding: 1rem 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+      z-index: 20;
+    }
+
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 0.85rem;
+    }
+
+    .control-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.5rem 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .control-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      font-weight: 500;
+    }
+
+    .control-header span.val {
+      color: var(--cyan);
+      font-family: monospace;
+      direction: ltr;
+    }
+
+    input[type=range] {
+      width: 100%;
+      accent-color: var(--cyan);
+      background: #090d16;
+      height: 5px;
+      border-radius: 3px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding-top: 0.25rem;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    button.btn {
+      background: var(--bg-card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 0.45rem 1rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      border-radius: 6px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: all 0.2s;
+    }
+
+    button.btn:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--cyan);
+      color: #fff;
+    }
+
+    button.btn.btn-primary {
+      background: rgba(56, 189, 248, 0.15);
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+
+    button.btn.btn-primary:hover {
+      background: var(--cyan);
+      color: #060911;
+    }
+
+    .preset-group {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.8rem;
+    }
+
+    .toggle-label {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.8rem;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    /* Right Panel: Theory & Derivations */
+    .theory-pane {
+      background: var(--bg-panel);
+      overflow-y: auto;
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+      scroll-behavior: smooth;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.15rem;
+      transition: border-color 0.2s;
+    }
+
+    .card:hover {
+      border-color: rgba(56, 189, 248, 0.4);
+    }
+
+    .card-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--gold);
+      margin-bottom: 0.65rem;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .card p, .card li {
+      font-size: 0.875rem;
+      color: #cbd5e1;
+      line-height: 1.65;
+      margin-bottom: 0.5rem;
+    }
+
+    .card ul, .card ol {
+      padding-right: 1.25rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .quote-box {
+      border-right: 3px solid var(--gold);
+      background: rgba(251, 191, 36, 0.05);
+      padding: 0.75rem 1rem;
+      font-style: italic;
+      color: #fef3c7;
+      border-radius: 4px;
+      margin: 0.75rem 0;
+      font-size: 0.88rem;
+      line-height: 1.7;
+    }
+
+    .math-block {
+      direction: ltr;
+      background: rgba(9, 13, 22, 0.7);
+      border: 1px solid rgba(255,255,255,0.06);
+      padding: 0.75rem 0.5rem;
+      border-radius: 6px;
+      margin: 0.6rem 0;
+      text-align: center;
+      overflow-x: auto;
+    }
+
+    .comparison-badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: bold;
+      padding: 0.15rem 0.45rem;
+      border-radius: 4px;
+      margin-left: 0.4rem;
+    }
+    .badge-cardano { background: rgba(245, 158, 11, 0.2); color: var(--amber); border: 1px solid var(--amber); }
+    .badge-modern { background: rgba(56, 189, 248, 0.2); color: var(--cyan); border: 1px solid var(--cyan); }
+    .badge-stevin { background: rgba(16, 185, 129, 0.2); color: var(--emerald); border: 1px solid var(--emerald); }
+
+    /* Custom Scrollbars */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #090d16;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--border);
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #3b82f6;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navigation / Header -->
+  <header>
+    <div class="title-group">
+      <h1>
+        كاردانو: السطح المائل والنسب الهندسية (1569)
+        <span class="badge">Opus Novum</span>
+      </h1>
+      <p>محاكاة بصرية تفاعلية لنظرية جيرولامو كاردانو في نسب الأثقال والحركات على السطوح المائلة</p>
+    </div>
+    <div class="header-links">
+      <a href="https://doi.org/10.3931/e-rara-9135" target="_blank" rel="noopener">
+        الوثيقة الأرشيفية (B1-009) ↗
+      </a>
+    </div>
+  </header>
+
+  <!-- Interactive Container -->
+  <div class="app-container">
+
+    <!-- Left: Canvas Visualizer -->
+    <div class="visualizer-pane">
+      <div class="canvas-wrapper" id="canvasContainer">
+        <canvas id="simCanvas"></canvas>
+        
+        <!-- Live HUD metrics (English notations as customary in physics UI) -->
+        <div class="hud-overlay">
+          <div class="hud-item">
+            <span class="hud-label">Angle ($\alpha$):</span>
+            <span class="hud-val" id="hudAngle" style="color:var(--cyan)">30.0°</span>
+          </div>
+          <div class="hud-item">
+            <span class="hud-label">Ratio ($\alpha/90^\circ$):</span>
+            <span class="hud-val" id="hudRatio" style="color:var(--gold)">0.333</span>
+          </div>
+          <div class="hud-item">
+            <span class="hud-label">Cardano $R_{\text{eff}}$:</span>
+            <span class="hud-val" id="hudReff" style="color:var(--amber)">60.0 lb</span>
+          </div>
+          <div class="hud-item">
+            <span class="hud-label">Modern $W\sin\alpha$:</span>
+            <span class="hud-val" id="hudModernReff" style="color:var(--rose)">90.0 lb</span>
+          </div>
+          <div class="hud-item">
+            <span class="hud-label">Discrepancy:</span>
+            <span class="hud-val" id="hudError" style="color:var(--rose)">-33.3%</span>
+          </div>
+          <div class="hud-item">
+            <span class="hud-label">Ascent Speed $v$:</span>
+            <span class="hud-val" id="hudVelocity" style="color:var(--emerald)">1.00 ft/s</span>
+          </div>
+          <div class="hud-item">
+            <span class="hud-label">State:</span>
+            <span class="hud-val" id="hudState" style="color:#fff">صعود نشط</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Parameter Sliders -->
+      <div class="controls-panel">
+        <div class="controls-grid">
+          
+          <div class="control-box">
+            <div class="control-header">
+              <span>زاوية الميل ($\alpha$)</span>
+              <span class="val" id="lblAngle">30°</span>
+            </div>
+            <input type="range" id="slAngle" min="5" max="85" step="1" value="30">
+          </div>
+
+          <div class="control-box">
+            <div class="control-header">
+              <span>الثقل الكلي ($W$)</span>
+              <span class="val" id="lblWeight">180 lb</span>
+            </div>
+            <input type="range" id="slWeight" min="60" max="360" step="10" value="180">
+          </div>
+
+          <div class="control-box">
+            <div class="control-header">
+              <span>القوة المحركة ($P$)</span>
+              <span class="val" id="lblForce">90 lb</span>
+            </div>
+            <input type="range" id="slForce" min="0" max="250" step="5" value="90">
+          </div>
+
+          <div class="control-box">
+            <div class="control-header">
+              <span>السرعة المرجعية ($v_0$)</span>
+              <span class="val" id="lblV0">2.0 ft/s</span>
+            </div>
+            <input type="range" id="slV0" min="0.5" max="5.0" step="0.1" value="2.0">
+          </div>
+
+        </div>
+
+        <div class="actions-row">
+          <div class="btn-group">
+            <button class="btn btn-primary" id="btnPlayPause">
+              <span id="playIcon">⏸</span> إيقاف مؤقت
+            </button>
+            <button class="btn" id="btnReset">إعادة تعيين ↺</button>
+          </div>
+
+          <div class="preset-group">
+            <span style="color:var(--text-muted);">أمثلة النص:</span>
+            <button class="btn" id="btnCase1">مثال 1 ($\alpha=30^\circ$)</button>
+            <button class="btn" id="btnCase2">حد التوقف ($\alpha=45^\circ$)</button>
+          </div>
+
+          <label class="toggle-label">
+            <input type="checkbox" id="chkModern" checked>
+            <span>إظهار متجهات التحليل الحديث ($\sin\alpha$)</span>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Theoretical Text & Cardano's Proof -->
+    <div class="theory-pane" id="theoryPane">
+
+      <!-- Context Card -->
+      <div class="card">
+        <div class="card-title">
+          <span>📜</span> هوية العمل وسياقه التاريخي (بازل، 1569)
+        </div>
+        <p>
+          نشر الطبيب والرياضياتي الإيطالي <strong>جيرولامو كاردانو</strong> (1501–1576) مؤلفه الضخم
+          <em>Opus novum de proportionibus numerorum, motuum, ponderum, sonorum</em>
+          (العمل الجديد في نسب الأعداد والحركات والأثقال والأصوات) في مدينة بازل.
+        </p>
+        <p>
+          <strong>المعضلة التاريخية:</strong> كانت الميكانيكا الأرسطية تعامل الآلات البسيطة بوصفها حالات كيفية معزولة. كما عجزت قواعد القرون الوسطى (مثل قاعدة برادواردين الأسية) عن تقديم حسابات عملية للفائدة الميكانيكية للسطح المائل.
+          <strong>الحل الرائد:</strong> نقل كاردانو المسألة مباشرة إلى رحاب نظرية التناسب الإقليدي، محولاً حركة الأثقال ومقاومة السطح إلى نسب هندسية كمية دقيقة.
+        </p>
+      </div>
+
+      <!-- Author's Voice -->
+      <div class="card">
+        <div class="card-title">
+          <span>🗣</span> صوت المؤلف (الترجمة الأمينة للنص اللاتيني)
+        </div>
+        <div class="quote-box">
+          "إن القوة اللازمة لحفظ ثقلٍ على سطحٍ مائلٍ أو تحريكه عليه تتناسب مع الثقل الكلي كنسبة زاوية ميل السطح إلى الزاوية القائمة؛ وكما أن الحركة لا تنشأ إلا بفضل زيادة القوة المحركة على المقاومة القائمة، فإن سرعة الحركة والاندفاع تتبع نسبة هذا الفائض إلى مقدار تلك المقاومة."
+        </div>
+        <p>
+          بهذا المبدأ، ربط كاردانو لأول مرة بين <em>السكون</em> (حفظ التوازن) و<em>الديناميكا</em> (السرعة الناتجة عن فائض القوة) بموجب قانون تناسب موحد.
+        </p>
+      </div>
+
+      <!-- Geometric Proof: Step 1 & 2 -->
+      <div class="card">
+        <div class="card-title">
+          <span>📐</span> الخطوة 1 و 2: المقاومة الفعالة والفائدة الميكانيكية
+        </div>
+        <p>
+          انطلق كاردانو من الاستقراء الحدي للهندسة الدائرية: إذا كان السطح أفقياً ($\alpha = 0^\circ$) انعدمت المقاومة الأفقية للثقل ($R_{\text{eff}} = 0$). وإذا كان السطح رأسياً قائماً ($\alpha = 90^\circ$)، فإن المقاومة تعادل كامل الوزن الثقيل ($W$).
+        </p>
+        <p>
+          افترض كاردانو أن المقاومة الفعالة $R_{\text{eff}}$ تتدرج خطياً مع قوس الزاوية:
+        </p>
+        <div class="math-block">
+          $$R_{\text{eff}} : W = \alpha : 90^\circ \implies R_{\text{eff}} = P_0 = W \cdot \frac{\alpha}{90^\circ}$$
+        </div>
+        <p>
+          وتكون <strong>الفائدة الميكانيكية السكونية</strong> $M$ للسطح المائل هي مقلوب نسبة الزاوية:
+        </p>
+        <div class="math-block">
+          $$M = \frac{W}{P_0} = \frac{90^\circ}{\alpha}$$
+        </div>
+      </div>
+
+      <!-- Geometric Proof: Step 3 & 4 -->
+      <div class="card">
+        <div class="card-title">
+          <span>⚡</span> الخطوة 3 و 4: ديناميكا السرعة وتدفق الموائع
+        </div>
+        <p>
+          لكي يتحرك الجسم صعوداً، يجب أن تتغلب القوة المسلطة $P$ على المقاومة الفعالة $R_{\text{eff}}$. وتُقاس السرعة $v$ كنسبة هندسية مقارنة بسرعة معيارية مرجعية $v_0$ (السرعة عند مضاعفة القوة $P = 2R_{\text{eff}}$):
+        </p>
+        <div class="math-block">
+          $$\frac{v}{v_0} = \frac{P - R_{\text{eff}}}{R_{\text{eff}}} = \frac{P - W (\alpha / 90^\circ)}{W (\alpha / 90^\circ)} = \frac{P}{W} \cdot \frac{90^\circ}{\alpha} - 1$$
+        </div>
+        <p>
+          وكذلك عمم كاردانو هذا القانون على <strong>سرعة تدفق الموائع</strong> (Discharge velocity) عبر قنوات مائلة ضد مقاومة لزوجة واحتكاك $R_m$:
+        </p>
+        <div class="math-block">
+          $$\frac{v_d}{v_0} = \frac{W}{R_m} \cdot \frac{\alpha}{90^\circ} - 1$$
+        </div>
+      </div>
+
+      <!-- Practical Case Study -->
+      <div class="card">
+        <div class="card-title">
+          <span>⚖</span> التطبيق العملي والأرقام التاريخية
+        </div>
+        <p>
+          تطبيق النموذج على سحب كتلة حجرية وزنها $W = 180\text{ lb}$ بقوة $P = 90\text{ lb}$ وسرعة مرجعية $v_0 = 2\text{ ft/s}$:
+        </p>
+        <ol>
+          <li>
+            <strong>عند زاوية $\alpha = 30^\circ$:</strong>
+            $$R_{\text{eff}} = 180 \cdot \frac{30^\circ}{90^\circ} = 60\text{ lb}, \quad M = \frac{90^\circ}{30^\circ} = 3$$
+            فائض القوة: $90 - 60 = 30\text{ lb}$. السرعة الناتجة:
+            $$v = 2 \cdot \left(\frac{90 - 60}{60}\right) = 2 \times 0.5 = 1.0\text{ ft/s}$$
+          </li>
+          <li>
+            <strong>حد التوقف عند $\alpha = 45^\circ$:</strong>
+            $$R_{\text{eff}} = 180 \cdot \frac{45^\circ}{90^\circ} = 90\text{ lb}$$
+            هنا تتعادل القوة المحركة مع المقاومة ($P = R_{\text{eff}}$)، فتنعدم السرعة تماماً:
+            $$v = 2 \cdot \left(\frac{90 - 90}{90}\right) = 0\text{ ft/s}$$
+          </li>
+        </ol>
+      </div>
+
+      <!-- Modern Lens & Stevin's Critique -->
+      <div class="card" style="border-left: 3px solid var(--rose);">
+        <div class="card-title" style="color:var(--rose);">
+          <span>🔍</span> العدسة الحديثة والثغرة التاريخية
+        </div>
+        <p>
+          <strong>1. خطأ التناسب الخطي:</strong>
+          افترض كاردانو أن المقاومة تتناسب مع الزاوية $\alpha$ لا مع جيب الزاوية $\sin\alpha$.
+          فعند $\alpha = 30^\circ$، يحسب كاردانو $R_{\text{eff}} = 0.333\,W$ بينما القيمة الفيزيائية الصحيحة هي:
+          $$W \sin(30^\circ) = 0.500\,W$$
+          بخطأ نسبي مقداره $33.3\%$.
+        </p>
+        <p>
+          <strong>2. الخلط بين السرعة والتسارع:</strong>
+          تأثر كاردانو بالتصور الأرسطي الذي يفترض أن فائض القوة الصافي ينتج سرعة منتظمة ثابتة، بينما أثبت غاليليو ونيوتن لاحقاً أن القوة الصافية تنتج تسارعاً مستمراً $a = (P - W\sin\alpha)/m$.
+        </p>
+        <p>
+          صحح المهندس الهولندي <strong>سيمون ستيفين (Simon Stevin)</strong> عام 1586 الثغرة الأولى ببرهانه الشهير (إكليل الكرات المتدلي)، مبيناً أن التوازن يعتمد على نسبة الارتفاع إلى طول السطح ($h/L = \sin\alpha$).
+        </p>
+      </div>
+
+      <!-- Unresolved Question -->
+      <div class="card" style="border-left: 3px solid var(--indigo);">
+        <div class="card-title" style="color:var(--indigo);">
+          <span>❓</span> السؤال المعلَّق
+        </div>
+        <p>
+          إذا كان كاردانو قد مهد لتحويل الميكانيكا إلى علم كمي لكنه تعثر في فرضية التناسب الخطي مع القوس، فكيف استطاع سيمون ستيفين (1586) أن يبرهن نسبة $\sin\alpha$ بدقة هندسية مطلقة استناداً فقط إلى استحالة الحركة الدائمة (Perpetual Motion) دون حاجة لحساب المثلثات أو المتجهات التحليلية؟
+        </p>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    // --- State & Variables ---
+    const state = {
+      angleDeg: 30,
+      weight: 180,
+      force: 90,
+      v0: 2.0,
+      showModern: true,
+      isPlaying: true,
+      boxDist: 0.25, // parametric position along incline [0, 1]
+      lastTime: performance.now()
+    };
+
+    // DOM Elements
+    const canvas = document.getElementById('simCanvas');
+    const ctx = canvas.getContext('2d');
+    const container = document.getElementById('canvasContainer');
+
+    const slAngle = document.getElementById('slAngle');
+    const slWeight = document.getElementById('slWeight');
+    const slForce = document.getElementById('slForce');
+    const slV0 = document.getElementById('slV0');
+
+    const lblAngle = document.getElementById('lblAngle');
+    const lblWeight = document.getElementById('lblWeight');
+    const lblForce = document.getElementById('lblForce');
+    const lblV0 = document.getElementById('lblV0');
+
+    const hudAngle = document.getElementById('hudAngle');
+    const hudRatio = document.getElementById('hudRatio');
+    const hudReff = document.getElementById('hudReff');
+    const hudModernReff = document.getElementById('hudModernReff');
+    const hudError = document.getElementById('hudError');
+    const hudVelocity = document.getElementById('hudVelocity');
+    const hudState = document.getElementById('hudState');
+
+    const btnPlayPause = document.getElementById('btnPlayPause');
+    const playIcon = document.getElementById('playIcon');
+    const btnReset = document.getElementById('btnReset');
+    const btnCase1 = document.getElementById('btnCase1');
+    const btnCase2 = document.getElementById('btnCase2');
+    const chkModern = document.getElementById('chkModern');
+
+    // --- High DPI Canvas Resizing ---
+    function resizeCanvas() {
+      const rect = container.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.scale(dpr, dpr);
+    }
+    window.addEventListener('resize', resizeCanvas);
+
+    // --- Physics Computation ---
+    function getPhysics() {
+      const alphaRad = (state.angleDeg * Math.PI) / 180;
+      const cardanoRatio = state.angleDeg / 90.0;
+      const cardanoReff = state.weight * cardanoRatio;
+      const modernReff = state.weight * Math.sin(alphaRad);
+
+      let velocity = 0;
+      let motionState = "توازن ساكن";
+
+      if (state.force > cardanoReff) {
+        velocity = state.v0 * ((state.force - cardanoReff) / cardanoReff);
+        motionState = "صعود مستمر (كاردانو)";
+      } else if (state.force === cardanoReff) {
+        velocity = 0;
+        motionState = "توازن حرج (v = 0)";
+      } else {
+        velocity = 0; // In Cardano's ascending ramp problem, insufficient force holds or stalls
+        motionState = "عجز قوة (سكون / إعاقة)";
+      }
+
+      const discrepancy = ((cardanoReff - modernReff) / modernReff) * 100;
+
+      return {
+        alphaRad,
+        cardanoRatio,
+        cardanoReff,
+        modernReff,
+        velocity,
+        motionState,
+        discrepancy
+      };
+    }
+
+    // --- Update HUD & Labels ---
+    function updateHUD() {
+      const phys = getPhysics();
+
+      lblAngle.textContent = state.angleDeg + "°";
+      lblWeight.textContent = state.weight + " lb";
+      lblForce.textContent = state.force + " lb";
+      lblV0.textContent = state.v0.toFixed(1) + " ft/s";
+
+      hudAngle.textContent = state.angleDeg.toFixed(1) + "°";
+      hudRatio.textContent = phys.cardanoRatio.toFixed(3);
+      hudReff.textContent = phys.cardanoReff.toFixed(1) + " lb";
+      hudModernReff.textContent = phys.modernReff.toFixed(1) + " lb";
+      hudError.textContent = (phys.discrepancy >= 0 ? "+" : "") + phys.discrepancy.toFixed(1) + "%";
+      hudVelocity.textContent = phys.velocity.toFixed(2) + " ft/s";
+      hudState.textContent = phys.motionState;
+
+      if (phys.velocity > 0) {
+        hudState.style.color = "var(--emerald)";
+      } else if (state.force >= phys.cardanoReff) {
+        hudState.style.color = "var(--gold)";
+      } else {
+        hudState.style.color = "var(--rose)";
+      }
+    }
+
+    // --- Controls Listeners ---
+    slAngle.addEventListener('input', (e) => {
+      state.angleDeg = parseFloat(e.target.value);
+      updateHUD();
+    });
+    slWeight.addEventListener('input', (e) => {
+      state.weight = parseFloat(e.target.value);
+      updateHUD();
+    });
+    slForce.addEventListener('input', (e) => {
+      state.force = parseFloat(e.target.value);
+      updateHUD();
+    });
+    slV0.addEventListener('input', (e) => {
+      state.v0 = parseFloat(e.target.value);
+      updateHUD();
+    });
+
+    btnPlayPause.addEventListener('click', () => {
+      state.isPlaying = !state.isPlaying;
+      if (state.isPlaying) {
+        btnPlayPause.innerHTML = `<span>⏸</span> إيقاف مؤقت`;
+        btnPlayPause.classList.add('btn-primary');
+      } else {
+        btnPlayPause.innerHTML = `<span>▶</span> استئناف`;
+        btnPlayPause.classList.remove('btn-primary');
+      }
+    });
+
+    btnReset.addEventListener('click', () => {
+      state.boxDist = 0.25;
+      updateHUD();
+    });
+
+    btnCase1.addEventListener('click', () => {
+      state.angleDeg = 30;
+      state.weight = 180;
+      state.force = 90;
+      state.v0 = 2.0;
+      slAngle.value = 30;
+      slWeight.value = 180;
+      slForce.value = 90;
+      slV0.value = 2.0;
+      updateHUD();
+    });
+
+    btnCase2.addEventListener('click', () => {
+      state.angleDeg = 45;
+      state.weight = 180;
+      state.force = 90;
+      state.v0 = 2.0;
+      slAngle.value = 45;
+      slWeight.value = 180;
+      slForce.value = 90;
+      slV0.value = 2.0;
+      updateHUD();
+    });
+
+    chkModern.addEventListener('change', (e) => {
+      state.showModern = e.target.checked;
+    });
+
+    // --- Vector Drawing Helper ---
+    function drawVector(ctx, fromX, fromY, vecX, vecY, color, label, isDashed = false) {
+      const headlen = 10;
+      const toX = fromX + vecX;
+      const toY = fromY + vecY;
+      const angle = Math.atan2(vecY, vecX);
+
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = 2.5;
+      if (isDashed) {
+        ctx.setLineDash([5, 4]);
+      } else {
+        ctx.setLineDash([]);
+      }
+
+      ctx.beginPath();
+      ctx.moveTo(fromX, fromY);
+      ctx.lineTo(toX, toY);
+      ctx.stroke();
+
+      // Arrowhead
+      ctx.setLineDash([]);
+      ctx.beginPath();
+      ctx.moveTo(toX, toY);
+      ctx.lineTo(toX - headlen * Math.cos(angle - Math.PI / 6), toY - headlen * Math.sin(angle - Math.PI / 6));
+      ctx.lineTo(toX - headlen * Math.cos(angle + Math.PI / 6), toY - headlen * Math.sin(angle + Math.PI / 6));
+      ctx.closePath();
+      ctx.fill();
+
+      // Label
+      if (label) {
+        ctx.font = "bold 12px sans-serif";
+        ctx.fillStyle = color;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        const offsetDist = 18;
+        const normAngle = angle + Math.PI / 2;
+        ctx.fillText(label, toX + offsetDist * Math.cos(normAngle), toY + offsetDist * Math.sin(normAngle));
+      }
+      ctx.restore();
+    }
+
+    // --- Main Render Loop ---
+    function render(currentTime) {
+      const dt = Math.min((currentTime - state.lastTime) / 1000, 0.1);
+      state.lastTime = currentTime;
+
+      const rect = container.getBoundingClientRect();
+      const width = rect.width;
+      const height = rect.height;
+
+      const phys = getPhysics();
+
+      // Animation motion along incline
+      if (state.isPlaying && phys.velocity > 0) {
+        // speed scaling factor for pleasant visual pacing
+        const speedScale = 0.08;
+        state.boxDist += phys.velocity * speedScale * dt;
+        if (state.boxDist > 0.88) {
+          state.boxDist = 0.12; // loop back to start
+        }
+      }
+
+      ctx.clearRect(0, 0, width, height);
+
+      // 1. Grid & Ambient Background
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.03)";
+      ctx.lineWidth = 1;
+      const gridStep = 40;
+      for (let x = 0; x < width; x += gridStep) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, height);
+        ctx.stroke();
+      }
+      for (let y = 0; y < height; y += gridStep) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(width, y);
+        ctx.stroke();
+      }
+
+      // Geometry Origin
+      const originX = width * 0.12;
+      const originY = height * 0.78;
+      const inclineLength = Math.min(width * 0.72, height * 0.85);
+
+      const alphaRad = phys.alphaRad;
+      const rampEndX = originX + inclineLength * Math.cos(alphaRad);
+      const rampEndY = originY - inclineLength * Math.sin(alphaRad);
+
+      // 2. Draw Cardano's 90° Arc and Angle Proportions (Euclidean Arc)
+      const arcRadius = Math.min(180, inclineLength * 0.45);
+      
+      // 90-degree reference arc
+      ctx.save();
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.25)";
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.arc(originX, originY, arcRadius, 0, -Math.PI / 2, true);
+      ctx.stroke();
+
+      // Vertical 90-degree leg
+      ctx.beginPath();
+      ctx.moveTo(originX, originY);
+      ctx.lineTo(originX, originY - arcRadius);
+      ctx.stroke();
+      ctx.fillStyle = "rgba(148, 163, 184, 0.6)";
+      ctx.font = "11px monospace";
+      ctx.fillText("90° (Quarter Circle)", originX + 6, originY - arcRadius + 12);
+
+      // Angle arc (alpha)
+      ctx.strokeStyle = "#38bdf8";
+      ctx.lineWidth = 3;
+      ctx.setLineDash([]);
+      ctx.beginPath();
+      ctx.arc(originX, originY, arcRadius * 0.85, 0, -alphaRad, true);
+      ctx.stroke();
+
+      // Arc fill
+      ctx.fillStyle = "rgba(56, 189, 248, 0.1)";
+      ctx.beginPath();
+      ctx.moveTo(originX, originY);
+      ctx.arc(originX, originY, arcRadius * 0.85, 0, -alphaRad, true);
+      ctx.closePath();
+      ctx.fill();
+
+      // Label Arc Ratio: arc / 90°
+      const midAngle = -alphaRad / 2;
+      const arcLblX = originX + (arcRadius * 0.95) * Math.cos(midAngle);
+      const arcLblY = originY + (arcRadius * 0.95) * Math.sin(midAngle);
+      ctx.fillStyle = "#38bdf8";
+      ctx.font = "bold 12px sans-serif";
+      ctx.fillText(`α = ${state.angleDeg}°`, arcLblX + 6, arcLblY);
+      ctx.restore();
+
+      // 3. Draw The Incline Wedge
+      ctx.save();
+      // Base ground line
+      ctx.strokeStyle = "#475569";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(originX - 30, originY);
+      ctx.lineTo(originX + inclineLength * 1.08, originY);
+      ctx.stroke();
+
+      // Wedge filling
+      const gradient = ctx.createLinearGradient(originX, originY, rampEndX, rampEndY);
+      gradient.addColorStop(0, "rgba(30, 41, 59, 0.4)");
+      gradient.addColorStop(1, "rgba(15, 23, 42, 0.8)");
+
+      ctx.fillStyle = gradient;
+      ctx.beginPath();
+      ctx.moveTo(originX, originY);
+      ctx.lineTo(rampEndX, rampEndY);
+      ctx.lineTo(rampEndX, originY);
+      ctx.closePath();
+      ctx.fill();
+
+      // Incline surface line
+      ctx.strokeStyle = "#94a3b8";
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.moveTo(originX, originY);
+      ctx.lineTo(rampEndX, rampEndY);
+      ctx.stroke();
+
+      // Right vertical drop line
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.35)";
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([3, 3]);
+      ctx.beginPath();
+      ctx.moveTo(rampEndX, rampEndY);
+      ctx.lineTo(rampEndX, originY);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.restore();
+
+      // 4. Draw Stone Block on the Incline
+      const blockParam = state.boxDist;
+      const blockWidth = 55;
+      const blockHeight = 35;
+
+      const surfaceX = originX + inclineLength * blockParam * Math.cos(alphaRad);
+      const surfaceY = originY - inclineLength * blockParam * Math.sin(alphaRad);
+
+      ctx.save();
+      // Translate to block base contact point, rotate to match ramp
+      ctx.translate(surfaceX, surfaceY);
+      ctx.rotate(-alphaRad);
+
+      // Block body (above incline surface)
+      ctx.fillStyle = "rgba(245, 158, 11, 0.25)";
+      ctx.strokeStyle = "#f59e0b";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.roundRect(-blockWidth / 2, -blockHeight, blockWidth, blockHeight, 4);
+      ctx.fill();
+      ctx.stroke();
+
+      // Internal texturing / label for stone
+      ctx.fillStyle = "#fbbf24";
+      ctx.font = "bold 11px monospace";
+      ctx.textAlign = "center";
+      ctx.fillText(`W=${state.weight} lb`, 0, -blockHeight / 2 + 3);
+
+      ctx.restore();
+
+      // 5. Draw Force Vectors from Center of Mass of Block
+      const comDistFromSurface = blockHeight / 2;
+      const comX = surfaceX - comDistFromSurface * Math.sin(alphaRad);
+      const comY = surfaceY - comDistFromSurface * Math.cos(alphaRad);
+
+      const vectorScale = 0.65; // scale lb to pixels
+
+      // A. Pull Force P (acting up the incline)
+      const forceVecLen = state.force * vectorScale;
+      const forceVecX = forceVecLen * Math.cos(alphaRad);
+      const forceVecY = -forceVecLen * Math.sin(alphaRad);
+      drawVector(ctx, comX, comY, forceVecX, forceVecY, "#10b981", `P = ${state.force} lb`);
+
+      // B. Cardano Resistance Reff = W * (alpha / 90) (down the incline)
+      const cReffVecLen = phys.cardanoReff * vectorScale;
+      const cReffVecX = -cReffVecLen * Math.cos(alphaRad);
+      const cReffVecY = cReffVecLen * Math.sin(alphaRad);
+      drawVector(ctx, comX, comY, cReffVecX, cReffVecY, "#f59e0b", `R_eff = ${phys.cardanoReff.toFixed(0)} lb`);
+
+      // C. Modern True Component W * sin(alpha) (dashed cyan overlay)
+      if (state.showModern) {
+        const mReffVecLen = phys.modernReff * vectorScale;
+        const mReffVecX = -mReffVecLen * Math.cos(alphaRad);
+        const mReffVecY = mReffVecLen * Math.sin(alphaRad);
+        drawVector(ctx, comX, comY - 6, mReffVecX, mReffVecY, "#38bdf8", `W sinα = ${phys.modernReff.toFixed(0)} lb`, true);
+      }
+
+      // D. Gravity Vector W (straight downwards)
+      const gravVecLen = state.weight * vectorScale * 0.65;
+      drawVector(ctx, comX, comY, 0, gravVecLen, "#94a3b8", `W`, false);
+
+      // 6. Velocity / Motion Indicator at the Block
+      if (phys.velocity > 0) {
+        const velArrowLen = Math.min(65, phys.velocity * 22);
+        const velX = velArrowLen * Math.cos(alphaRad);
+        const velY = -velArrowLen * Math.sin(alphaRad);
+        
+        ctx.save();
+        ctx.strokeStyle = "#38bdf8";
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        ctx.moveTo(surfaceX, surfaceY - blockHeight - 8);
+        ctx.lineTo(surfaceX + velX, surfaceY - blockHeight - 8 + velY);
+        ctx.stroke();
+
+        // Speed pulse aura
+        ctx.fillStyle = "rgba(56, 189, 248, 0.8)";
+        ctx.font = "bold 11px sans-serif";
+        ctx.fillText(`v = ${phys.velocity.toFixed(2)} ft/s`, surfaceX + velX + 10, surfaceY - blockHeight - 8 + velY);
+        ctx.restore();
+      }
+
+      // 7. Mini Graph Comparison in Bottom Right Corner
+      drawComparisonMiniGraph(ctx, width, height, phys);
+
+      requestAnimationFrame(render);
+    }
+
+    // Helper: Comparison Mini Graph [Cardano alpha/90 vs Sin(alpha)]
+    function drawComparisonMiniGraph(ctx, w, h, phys) {
+      const graphW = 190;
+      const graphH = 110;
+      const gx = w - graphW - 20;
+      const gy = h - graphH - 25;
+
+      ctx.save();
+      // Background box
+      ctx.fillStyle = "rgba(13, 19, 34, 0.88)";
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.1)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.roundRect(gx, gy, graphW, graphH, 6);
+      ctx.fill();
+      ctx.stroke();
+
+      // Title
+      ctx.fillStyle = "#cbd5e1";
+      ctx.font = "10px sans-serif";
+      ctx.textAlign = "left";
+      ctx.fillText("مقارنة المقاومة: كاردانو مقابل الحديث", gx + 10, gy + 16);
+
+      const plotX = gx + 25;
+      const plotY = gy + graphH - 18;
+      const plotW = graphW - 35;
+      const plotH = graphH - 42;
+
+      // Axes
+      ctx.strokeStyle = "#475569";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(plotX, plotY);
+      ctx.lineTo(plotX + plotW, plotY);
+      ctx.moveTo(plotX, plotY);
+      ctx.lineTo(plotX, plotY - plotH);
+      ctx.stroke();
+
+      // Cardano Line: alpha / 90 (Straight line, amber)
+      ctx.strokeStyle = "#f59e0b";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(plotX, plotY);
+      ctx.lineTo(plotX + plotW, plotY - plotH);
+      ctx.stroke();
+
+      // Modern Sin(alpha) Curve (Concave curve, cyan)
+      ctx.strokeStyle = "#38bdf8";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      for (let deg = 0; deg <= 90; deg += 3) {
+        const px = plotX + (deg / 90) * plotW;
+        const rad = (deg * Math.PI) / 180;
+        const py = plotY - Math.sin(rad) * plotH;
+        if (deg === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+
+      // Current Angle Marker
+      const curX = plotX + (state.angleDeg / 90) * plotW;
+      const curYCardano = plotY - phys.cardanoRatio * plotH;
+      const curYModern = plotY - Math.sin(phys.alphaRad) * plotH;
+
+      ctx.fillStyle = "#f59e0b";
+      ctx.beginPath();
+      ctx.arc(curX, curYCardano, 3.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#38bdf8";
+      ctx.beginPath();
+      ctx.arc(curX, curYModern, 3.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Legend
+      ctx.fillStyle = "#f59e0b";
+      ctx.font = "9px monospace";
+      ctx.fillText("Cardano (α/90°)", gx + 12, gy + 30);
+      ctx.fillStyle = "#38bdf8";
+      ctx.fillText("True (sin α)", gx + 105, gy + 30);
+
+      ctx.restore();
+    }
+
+    // --- Init & KaTeX Rendering ---
+    window.addEventListener('DOMContentLoaded', () => {
+      resizeCanvas();
+      updateHUD();
+      requestAnimationFrame(render);
+
+      // Render math equations in text cards
+      if (typeof renderMathInElement === 'function') {
+        renderMathInElement(document.body, {
+          delimiters: [
+            {left: '$$', right: '$$', display: true},
+            {left: '$', right: '$', display: false}
+          ],
+          throwOnError: false
+        });
+      }
+    });
+  </script>
+</body>
+</html>
