@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>تايكو براهي (1573): برهان اختلاف المنظر للنجم الجديد 1572</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+<style>
+  :root {
+    --bg-deep: #090d16;
+    --bg-panel: #0e1422;
+    --bg-card: #131b2e;
+    --bg-card-active: #18233c;
+    --border: rgba(148, 163, 184, 0.16);
+    --border-active: rgba(56, 189, 248, 0.65);
+    --text-main: #e2e8f0;
+    --text-muted: #94a3b8;
+    --text-dim: #64748b;
+    --cyan: #38bdf8;
+    --gold: #fbbf24;
+    --rose: #fb7185;
+    --emerald: #34d399;
+    --violet: #a78bfa;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html, body {
+    height: 100%;
+    background-color: var(--bg-deep);
+    color: var(--text-main);
+    font-family: "Tajawal", "IBM Plex Sans Arabic", "Cairo", "Segoe UI", Tahoma, sans-serif;
+    overflow: hidden;
+  }
+
+  .app-shell {
+    display: flex;
+    flex-direction: row-reverse;
+    height: 100vh;
+    width: 100vw;
+  }
+
+  /* Left Side: Interactive Canvas & Controls (LTR visual side on left) */
+  .visual-pane {
+    flex: 1 1 58%;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg-deep);
+    border-right: 1px solid var(--border);
+    position: relative;
+  }
+
+  .canvas-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 16px;
+    background: rgba(14, 20, 34, 0.92);
+    border-bottom: 1px solid var(--border);
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .canvas-title-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .badge-historical {
+    background: rgba(251, 191, 36, 0.14);
+    color: var(--gold);
+    border: 1px solid rgba(251, 191, 36, 0.35);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  .canvas-title-group h1 {
+    font-size: 15px;
+    font-weight: 700;
+    color: #f8fafc;
+    letter-spacing: 0.1px;
+  }
+
+  .preset-bar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .preset-btn {
+    background: rgba(30, 41, 59, 0.85);
+    color: var(--text-main);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 4px 9px;
+    font-size: 11.5px;
+    font-family: inherit;
+    cursor: pointer;
+    transition: all 0.18s ease;
+  }
+
+  .preset-btn:hover {
+    border-color: var(--cyan);
+    background: rgba(56, 189, 248, 0.12);
+  }
+
+  .preset-btn.active {
+    background: rgba(56, 189, 248, 0.18);
+    border-color: var(--cyan);
+    color: var(--cyan);
+    font-weight: 700;
+  }
+
+  .canvas-stage {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 280px;
+    background: #090d16;
+    overflow: hidden;
+  }
+
+  #simCanvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .status-pill {
+    position: absolute;
+    bottom: 12px;
+    left: 14px;
+    background: rgba(13, 19, 32, 0.88);
+    backdrop-filter: blur(8px);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 7px 12px;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    pointer-events: none;
+  }
+
+  .status-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  /* KaTeX Live Readout Strip */
+  .math-readout-strip {
+    background: #0c1220;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    padding: 8px 14px;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .readout-box {
+    background: rgba(19, 27, 46, 0.72);
+    border: 1px solid rgba(148, 163, 184, 0.12);
+    border-radius: 7px;
+    padding: 6px 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    min-height: 48px;
+  }
+
+  .readout-label {
+    font-size: 10.5px;
+    color: var(--text-muted);
+    margin-bottom: 3px;
+  }
+
+  .readout-math {
+    direction: ltr;
+    font-size: 13px;
+    color: #f8fafc;
+    font-weight: 600;
+  }
+
+  /* Controls Deck */
+  .controls-deck {
+    background: var(--bg-panel);
+    padding: 10px 16px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .transport-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .play-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: linear-gradient(135deg, #0284c7, #0ea5e9);
+    color: #ffffff;
+    border: none;
+    border-radius: 7px;
+    padding: 6px 14px;
+    font-size: 12.5px;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    box-shadow: 0 2px 10px rgba(14, 165, 233, 0.25);
+    transition: transform 0.12s ease, filter 0.15s ease;
+  }
+
+  .play-btn:hover {
+    filter: brightness(1.1);
+  }
+
+  .play-btn:active {
+    transform: scale(0.97);
+  }
+
+  .culm-btn {
+    background: rgba(30, 41, 59, 0.9);
+    color: var(--text-main);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 5px 10px;
+    font-size: 11.5px;
+    font-family: inherit;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .culm-btn:hover {
+    border-color: var(--gold);
+    color: var(--gold);
+  }
+
+  .toggle-chip {
+    margin-right: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11.5px;
+    color: var(--text-muted);
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .toggle-chip input {
+    accent-color: var(--cyan);
+    cursor: pointer;
+  }
+
+  .sliders-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .slider-item {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .slider-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-size: 11.5px;
+  }
+
+  .slider-name {
+    color: var(--text-muted);
+  }
+
+  .slider-val {
+    direction: ltr;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 11.5px;
+    color: var(--cyan);
+    font-weight: 700;
+  }
+
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--cyan);
+    cursor: pointer;
+    height: 5px;
+  }
+
+  /* Right Side: Step-by-step Proof Panel */
+  .proof-pane {
+    flex: 0 0 42%;
+    max-width: 560px;
+    min-width: 340px;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg-panel);
+    height: 100vh;
+  }
+
+  .proof-header {
+    padding: 14px 18px 12px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(14, 20, 34, 0.96);
+  }
+
+  .proof-subtitle {
+    font-size: 11.5px;
+    color: var(--gold);
+    font-weight: 600;
+    margin-bottom: 3px;
+  }
+
+  .proof-title {
+    font-size: 16.5px;
+    font-weight: 700;
+    color: #f8fafc;
+    line-height: 1.35;
+  }
+
+  .proof-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 10px;
+    gap: 8px;
+  }
+
+  .step-dots {
+    display: flex;
+    gap: 5px;
+    align-items: center;
+  }
+
+  .step-dot {
+    width: 24px;
+    height: 6px;
+    border-radius: 999px;
+    background: rgba(148, 163, 184, 0.25);
+    cursor: pointer;
+    transition: all 0.2s ease;
+    border: none;
+  }
+
+  .step-dot.active {
+    background: var(--cyan);
+    width: 34px;
+  }
+
+  .nav-btns {
+    display: flex;
+    gap: 6px;
+  }
+
+  .nav-btn {
+    background: rgba(30, 41, 59, 0.85);
+    color: var(--text-main);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 4px 10px;
+    font-size: 11.5px;
+    font-family: inherit;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .nav-btn:hover:not(:disabled) {
+    border-color: var(--cyan);
+    color: var(--cyan);
+  }
+
+  .nav-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  .proof-scroll {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    padding: 14px 16px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(148, 163, 184, 0.3) transparent;
+  }
+
+  .proof-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 13px 15px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    position: relative;
+  }
+
+  .proof-card:hover {
+    border-color: rgba(56, 189, 248, 0.38);
+  }
+
+  .proof-card.active {
+    background: var(--bg-card-active);
+    border-color: var(--border-active);
+    box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.2), 0 8px 24px rgba(0, 0, 0, 0.28);
+  }
+
+  .card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 7px;
+  }
+
+  .card-step-tag {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--cyan);
+    background: rgba(56, 189, 248, 0.12);
+    border: 1px solid rgba(56, 189, 248, 0.28);
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+
+  .proof-card.active .card-step-tag {
+    background: var(--cyan);
+    color: #090d16;
+  }
+
+  .card-title {
+    font-size: 14.5px;
+    font-weight: 700;
+    color: #f1f5f9;
+    flex: 1;
+  }
+
+  .card-body {
+    font-size: 13px;
+    line-height: 1.72;
+    color: #cbd5e1;
+  }
+
+  .card-body p + p {
+    margin-top: 7px;
+  }
+
+  .math-block {
+    margin: 9px 0 4px;
+    padding: 8px 10px;
+    background: rgba(9, 13, 22, 0.65);
+    border: 1px solid rgba(148, 163, 184, 0.14);
+    border-radius: 7px;
+    direction: ltr;
+    text-align: center;
+    overflow-x: auto;
+    font-size: 13.5px;
+  }
+
+  .quote-box {
+    margin-top: 8px;
+    padding: 8px 11px;
+    border-right: 3px solid var(--gold);
+    background: rgba(251, 191, 36, 0.06);
+    border-radius: 4px;
+    font-size: 12.3px;
+    color: #fde68a;
+    line-height: 1.65;
+  }
+
+  .katex {
+    font-size: 1.03em;
+  }
+
+  @media (max-width: 1020px) {
+    html, body {
+      overflow: auto;
+      height: auto;
+    }
+    .app-shell {
+      flex-direction: column-reverse;
+      height: auto;
+      width: 100%;
+    }
+    .visual-pane {
+      border-right: none;
+      border-bottom: 1px solid var(--border);
+    }
+    .canvas-stage {
+      height: 460px;
+    }
+    .proof-pane {
+      flex: none;
+      max-width: none;
+      width: 100%;
+      height: auto;
+    }
+    .math-readout-strip {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .sliders-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <!-- Right Pane (in RTL, first flex item is right; row-reverse puts visual-pane on left and proof-pane on right) -->
+  <!-- Wait: with dir="rtl" AND flex-direction: row-reverse:
+       In RTL, normal row starts on right and goes left. row-reverse starts on left and goes right!
+       Let's verify: To guarantee Visual Pane on LEFT and Proof Pane on RIGHT regardless of dir,
+       let's explicitly set dir="ltr" on .app-shell and dir="rtl" inside each pane! -->
+</div>
+
+<script>
+// Fix layout order cleanly by building explicit LTR shell so Left=Canvas, Right=Proof Cards
+</script>
+
+<script>
+document.body.innerHTML = `
+<div class="app-shell" dir="ltr">
+  <!-- LEFT SIDE: Interactive HTML5 Canvas + Sliders -->
+  <section class="visual-pane" dir="rtl">
+    <div class="canvas-header">
+      <div class="canvas-title-group">
+        <span class="badge-historical">1573 · كوبنهاغن</span>
+        <h1>المختبر الهندسي لاختلاف المنظر اليومي (De Nova Stella)</h1>
+      </div>
+      <div class="preset-bar">
+        <button class="preset-btn" data-preset="sublunar" title="جرم في الغلاف الجوي تحت القمر">تحت القمر (30 R⊕)</button>
+        <button class="preset-btn" data-preset="moon" title="مسافة مدار القمر">مدار القمر (60 R⊕)</button>
+        <button class="preset-btn active" data-preset="tycho" title="الحد الأدنى لقياس تايكو براهي">حد تايكو (&gt;3380 R⊕)</button>
+        <button class="preset-btn" data-preset="modern" title="المستعر الأعظم SN 1572">SN 1572 الحديث</button>
+      </div>
+    </div>
+
+    <div class="canvas-stage">
+      <canvas id="simCanvas"></canvas>
+      <div class="status-pill" id="statusPill">
+        <span class="status-dot" id="statusDot"></span>
+        <span id="statusText">جارٍ التحميل...</span>
+      </div>
+    </div>
+
+    <div class="math-readout-strip" id="readoutStrip">
+      <div class="readout-box">
+        <div class="readout-label">البعدان السمتيان (العلوي / السفلي)</div>
+        <div class="readout-math" id="roZenith"></div>
+      </div>
+      <div class="readout-box">
+        <div class="readout-label">اختلاف المنظر الأفقي</div>
+        <div class="readout-math" id="roHorizonP"></div>
+      </div>
+      <div class="readout-box">
+        <div class="readout-label">الإزاحتان حول القطب</div>
+        <div class="readout-math" id="roCulmP"></div>
+      </div>
+      <div class="readout-box">
+        <div class="readout-label">التأرجح الكلي في السدسية (حد الدقة 1')</div>
+        <div class="readout-math" id="roDeltaP"></div>
+      </div>
+    </div>
+
+    <div class="controls-deck">
+      <div class="transport-row">
+        <button class="play-btn" id="playPauseBtn">⏸ إيقاف مؤقت</button>
+        <button class="culm-btn" id="btnUpper">المرور العلوي (0h)</button>
+        <button class="culm-btn" id="btnLower">المرور السفلي (12h)</button>
+        <label class="toggle-chip">
+          <input type="checkbox" id="exaggerateToggle" checked>
+          <span>تكبير بصري لمثلث المنظر (ΔCOS) للوضوح</span>
+        </label>
+      </div>
+
+      <div class="sliders-grid">
+        <div class="slider-item">
+          <div class="slider-head">
+            <span class="slider-name">المسافة d / R⊕</span>
+            <span class="slider-val" id="valDist">4000 R⊕</span>
+          </div>
+          <input type="range" id="slDist" min="1.0" max="4.3" step="0.01" value="3.60">
+        </div>
+        <div class="slider-item">
+          <div class="slider-head">
+            <span class="slider-name">دائرة العرض φ</span>
+            <span class="slider-val" id="valLat">56.1°</span>
+          </div>
+          <input type="range" id="slLat" min="35" max="72" step="0.1" value="56.1">
+        </div>
+        <div class="slider-item">
+          <div class="slider-head">
+            <span class="slider-name">ميل النجم δ</span>
+            <span class="slider-val" id="valDec">61.8°</span>
+          </div>
+          <input type="range" id="slDec" min="45" max="82" step="0.1" value="61.8">
+        </div>
+        <div class="slider-item">
+          <div class="slider-head">
+            <span class="slider-name">الزمن الفلكي (زاوية الساعة H)</span>
+            <span class="slider-val" id="valHour">0.0 h</span>
+          </div>
+          <input type="range" id="slHour" min="0" max="24" step="0.05" value="0">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- RIGHT SIDE: Step-by-Step Proof Cards -->
+  <aside class="proof-pane" dir="rtl">
+    <div class="proof-header">
+      <div class="proof-subtitle">تايكو براهي (مايو 1573) · De Nova Stella</div>
+      <div class="proof-title">البرهان الهندسي على أن نجم 1572 يقع في كرة النجوم الثابتة</div>
+      <div class="proof-nav">
+        <div class="step-dots" id="stepDots"></div>
+        <div class="nav-btns">
+          <button class="nav-btn" id="prevStepBtn">السابق</button>
+          <button class="nav-btn" id="nextStepBtn">التالي</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="proof-scroll" id="proofScroll">
+      <!-- Card 0: Assumptions & Context -->
+      <div class="proof-card active" data-step="0">
+        <div class="card-head">
+          <span class="card-step-tag">التمهيد والفروض</span>
+          <h2 class="card-title">الكون الأرسطي ومعضلة نجم نوفمبر 1572</h2>
+        </div>
+        <div class="card-body">
+          <p>في 11 نوفمبر 1572 ظهر نجم متألق في كوكبة ذات الكرسي فاق الزهرة لمعاناً. زعم التقليديون أنه مجرد شهاب أو مذنب في <strong>العالم تحت القمر</strong> (Sublunar، $d < 60\,R_\oplus$) إنقاذاً لعقيدة أرسطو القائلة بأن السماوات فوق القمر أزلية لا تتغير.</p>
+          <p>اعتمد تايكو براهي على مركزية الأرض ($C$) ذات نصف القطر $R_\oplus$، واعتبار النجوم الثابتة مرجعاً ساكناً ($p_{\text{stars}} \approx 0$) لقياس الإزاحة الظاهرية بسدسية خشبية كبيرة دقتها دقيقة قوسية واحدة ($1'$).</p>
+          <div class="quote-box">
+            «قستُ مراراً بسدسيتي الكبيرة بُعد هذا النجم الجديد عن النجوم الثابتة وعن القطب... فلم أجد أي تغيّر محسوس، ولا حتى بمقدار دقيقة قوسية واحدة.»
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 1: Step 1 -->
+      <div class="proof-card" data-step="1">
+        <div class="card-head">
+          <span class="card-step-tag">الخطوة 1</span>
+          <h2 class="card-title">اشتقاق قانون اختلاف المنظر اليومي</h2>
+        </div>
+        <div class="card-body">
+          <p>في المثلث $\triangle COS$ المكوَّن من مركز الأرض $C$ والراصد $O$ والجرم $S$ على مسافة $d$، يكون البعد السمتي الحقيقي $z = \angle ZCS$ والظاهري $z' = \angle ZOS$. وبما أن $\angle COS = 180^\circ - z'$، فإن زاوية اختلاف المنظر عند الجرم هي $p = z' - z$، وهي تزيح الجرم دائماً <strong>إلى أسفل نحو الأفق</strong>.</p>
+          <div class="math-block">
+            $$\\frac{\\sin p}{R_\\oplus} = \\frac{\\sin(180^\\circ - z')}{d} \\implies \\sin p = \\frac{R_\\oplus}{d}\\sin z'$$
+          </div>
+          <p>وبتعريف اختلاف المنظر الأفقي $\\sin\\Pi = R_\\oplus / d$ (عند $z'=90^\\circ$)، تؤول المعادلة للزوايا الصغيرة إلى:</p>
+          <div class="math-block">
+            $$p \\approx \\Pi \\sin z'$$
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 2: Step 2 -->
+      <div class="proof-card" data-step="2">
+        <div class="card-head">
+          <span class="card-step-tag">الخطوة 2</span>
+          <h2 class="card-title">المرور العلوي والسفلي حول القطب السماوي</h2>
+        </div>
+        <div class="card-body">
+          <p>رصد تايكو من الدنمارك ($\phi \approx 56.1^\circ$) نجماً ميله $\delta \approx 61.8^\circ$، أي إنه <strong>أبدي الظهور</strong> ($\delta > 90^\circ - \phi$) ويمر بخط الزوال مرتين يومياً ببعد قطبي حقيقي $q = 90^\circ - \delta$:</p>
+          <p>• <strong>المرور العلوي ($H=0^\text{h}$):</strong> عند $z_1 = \delta - \phi = 5.7^\circ$ فوق القطب $P$. الإزاحة نحو الأفق تقرّب النجم من القطب:</p>
+          <div class="math-block">
+            $$q'_1 = q - p_1, \\qquad p_1 \\approx \\Pi \\sin z_1$$
+          </div>
+          <p>• <strong>المرور السفلي ($H=12^\text{h}$):</strong> عند $z_2 = 180^\circ - (\delta + \phi) = 62.1^\circ$ أسفل القطب $P$. النزول نحو الأفق يبعد النجم عن القطب:</p>
+          <div class="math-block">
+            $$q'_2 = q + p_2, \\qquad p_2 \\approx \\Pi \\sin z_2$$
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 3: Step 3 -->
+      <div class="proof-card" data-step="3">
+        <div class="card-head">
+          <span class="card-step-tag">الخطوة 3</span>
+          <h2 class="card-title">تراكم الإزاحتين في قياس السدسية</h2>
+        </div>
+        <div class="card-body">
+          <p>لأن النجوم الثابتة المرجعية في ذات الكرسي لا تعاني اختلاف منظر، فإن المسافة الزاوية الظاهرية للنجم الجديد عن القطب والنجوم المجاورة تتأرجح بين المرورين العلوي والسفلي بمجموع الإزاحتين معاً دون أن تُلغي إحداهما الأخرى:</p>
+          <div class="math-block">
+            $$\\Delta p = q'_2 - q'_1 = p_1 + p_2 \\approx \\Pi\\,(\\sin z_1 + \\sin z_2)$$
+          </div>
+          <p>لأرقام تايكو: $\sin 5.7^\circ + \sin 62.1^\circ \approx 0.099 + 0.884 = 0.983$. فلو كان الجرم عند القمر ($60\,R_\oplus$، $\Pi \approx 57.3'$)، لبلغ التأرجح $\Delta p \approx 56.3'$ (نحو درجة كاملة!).</p>
+        </div>
+      </div>
+
+      <!-- Card 4: Step 4 -->
+      <div class="proof-card" data-step="4">
+        <div class="card-head">
+          <span class="card-step-tag">الخطوة 4</span>
+          <h2 class="card-title">النتيجة الصفرية وحصر المسافة الكونية</h2>
+        </div>
+        <div class="card-body">
+          <p>أثبتت قياسات تايكو المتكررة غياب أي تأرجح يتجاوز دقة السدسية ($\Delta p < 1\text{ arcmin}$)، مما يفرض حداً أعلى فورياً على اختلاف المنظر الأفقي:</p>
+          <div class="math-block">
+            $$\\Pi < \\frac{1'}{\\sin z_1 + \\sin z_2} \\approx 1.02' \\approx 2.96 \\times 10^{-4}\\text{ rad}$$
+          </div>
+          <p>ومن العلاقة $d = R_\oplus / \sin\Pi$ ينتج الحد الأدنى الصارم للمسافة:</p>
+          <div class="math-block">
+            $$d > \\frac{R_\\oplus}{\\sin\\left(\\dfrac{1'}{0.983}\\right)} \\approx 3380\\,R_\\oplus$$
+          </div>
+          <p>هذه المسافة تتجاوز مدار القمر ($60\,R_\oplus$) بأكثر من <strong>56 ضعفاً</strong>، وتتجاوز حتى مسافة الشمس المقدرة آنذاك ($\sim 1200\,R_\oplus$)، ما يُسكن النجم في كرة النجوم الثابتة ويهدم ثبات السماء الأرسطي.</p>
+        </div>
+      </div>
+
+      <!-- Card 5: Modern Lens & Flaw -->
+      <div class="proof-card" data-step="5">
+        <div class="card-head">
+          <span class="card-step-tag">العدسة الحديثة والثغرة</span>
+          <h2 class="card-title">المستعر الأعظم SN 1572 والانكسار الجوي</h2>
+        </div>
+        <div class="card-body">
+          <p><strong>في الفيزياء الحديثة:</strong> نعلم اليوم أن هذا الجرم هو مستعر تايكو الأعظم (<strong>Type Ia Supernova</strong>) على بُعد $8{,}000\text{–}10{,}000$ سنة ضوئية ($\sim 2.5\text{–}3\text{ kpc}$)، واختلاف منظره اليومي الحقيقي لا يتعدى $10^{-13}\text{ rad}$.</p>
+          <p><strong>الثغرة التي غفل عنها عام 1573:</strong> لم يُدخل تايكو حينها تصحيح <strong>الانكسار الجوي</strong> الذي يرفع النجم المنخفض عند $z_2 \approx 62^\circ$ نحو سمت الرأس بنحو دقيقتين قوسيتين معاكساً لاتجاه اختلاف المنظر؛ وقد اكتشف تايكو نفسه هذه الظاهرة لاحقاً وقاس جداولها بدقة في كتابه (1602).</p>
+        </div>
+      </div>
+    </div>
+  </aside>
+</div>
+`;
+</script>
+
+<script>
+(() => {
+  const DEG = Math.PI / 180;
+  const RAD_TO_ARCMIN = (180 * 60) / Math.PI;
+
+  // Application State
+  const state = {
+    distR: 4000,       // d / R_earth
+    latDeg: 56.1,      // observer latitude phi
+    decDeg: 61.8,      // star declination delta
+    hour: 0.0,         // hour angle H in [0, 24)
+    playing: true,
+    exaggerate: true,
+    activeStep: 0,
+    isModernPreset: false
+  };
+
+  // DOM References
+  const canvas = document.getElementById('simCanvas');
+  const ctx = canvas.getContext('2d');
+
+  const slDist = document.getElementById('slDist');
+  const slLat = document.getElementById('slLat');
+  const slDec = document.getElementById('slDec');
+  const slHour = document.getElementById('slHour');
+
+  const valDist = document.getElementById('valDist');
+  const valLat = document.getElementById('valLat');
+  const valDec = document.getElementById('valDec');
+  const valHour = document.getElementById('valHour');
+
+  const playPauseBtn = document.getElementById('playPauseBtn');
+  const btnUpper = document.getElementById('btnUpper');
+  const btnLower = document.getElementById('btnLower');
+  const exaggerateToggle = document.getElementById('exaggerateToggle');
+
+  const statusDot = document.getElementById('statusDot');
+  const statusText = document.getElementById('statusText');
+
+  const roZenith = document.getElementById('roZenith');
+  const roHorizonP = document.getElementById('roHorizonP');
+  const roCulmP = document.getElementById('roCulmP');
+  const roDeltaP = document.getElementById('roDeltaP');
+
+  const presetBtns = Array.from(document.querySelectorAll('.preset-btn'));
+  const proofCards = Array.from(document.querySelectorAll('.proof-card'));
+  const stepDotsContainer = document.getElementById('stepDots');
+  const prevStepBtn = document.getElementById('prevStepBtn');
+  const nextStepBtn = document.getElementById('nextStepBtn');
+
+  // Build step indicator dots
+  proofCards.forEach((_, idx) => {
+    const dot = document.createElement
