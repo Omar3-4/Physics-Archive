@@ -1,0 +1,1415 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>كتاب الميكانيكا (1577) - غويدوبالدو ديل مونتي | Mechanicorum Liber</title>
+  
+  <!-- KaTeX CSS & JS -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
+
+  <!-- Google Fonts for Scholarly Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cairo:wght@400;600;700;900&family=Cinzel:wght@500;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg-dark: #090d16;
+      --bg-card: #121826;
+      --bg-card-hover: #172033;
+      --border-color: #243048;
+      --accent-gold: #e5b95f;
+      --accent-gold-dim: rgba(229, 185, 95, 0.2);
+      --accent-cyan: #38bdf8;
+      --accent-crimson: #f43f5e;
+      --accent-green: #34d399;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      font-family: 'Cairo', 'Amiri', Tahoma, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+      line-height: 1.6;
+    }
+
+    /* Header Bar */
+    header {
+      background: linear-gradient(180deg, #101624 0%, #090d16 100%);
+      border-bottom: 1px solid var(--border-color);
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .brand-title {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand-title h1 {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: var(--accent-gold);
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .brand-title .latin-subtitle {
+      font-family: 'Cinzel', serif;
+      font-size: 0.82rem;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      direction: ltr;
+      display: inline-block;
+      text-align: right;
+    }
+
+    .badge-1577 {
+      background: var(--accent-gold-dim);
+      color: var(--accent-gold);
+      border: 1px solid var(--accent-gold);
+      font-size: 0.75rem;
+      padding: 0.15rem 0.6rem;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
+    /* Main Dual Pane Layout */
+    .app-layout {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      flex: 1;
+      height: calc(100vh - 80px);
+      min-height: 720px;
+    }
+
+    @media (max-width: 1080px) {
+      .app-layout {
+        grid-template-columns: 1fr;
+        height: auto;
+      }
+    }
+
+    /* Left Side: Canvas & Controls */
+    .visual-pane {
+      display: flex;
+      flex-direction: column;
+      background-color: var(--bg-dark);
+      border-left: 1px solid var(--border-color);
+      position: relative;
+    }
+
+    .canvas-container {
+      position: relative;
+      flex: 1;
+      min-height: 480px;
+      background-color: #090d16;
+      background-image: 
+        radial-gradient(circle at 50% 50%, rgba(30, 41, 67, 0.35) 0%, rgba(9, 13, 22, 0.95) 100%),
+        linear-gradient(to right, rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+      background-size: 100% 100%, 30px 30px, 30px 30px;
+      overflow: hidden;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+    }
+
+    canvas:active {
+      cursor: grabbing;
+    }
+
+    /* HUD overlays on canvas */
+    .hud-overlay {
+      position: absolute;
+      top: 15px;
+      left: 15px;
+      background: rgba(18, 24, 38, 0.88);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 0.85rem;
+      pointer-events: none;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+      z-index: 10;
+      min-width: 200px;
+    }
+
+    .hud-stat {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 4px;
+      gap: 15px;
+    }
+
+    .hud-stat span:first-child {
+      color: var(--text-muted);
+    }
+
+    .hud-stat span:last-child {
+      font-family: monospace;
+      font-weight: bold;
+    }
+
+    .status-pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-align: center;
+      width: 100%;
+      margin-top: 6px;
+    }
+
+    .status-balanced {
+      background: rgba(52, 211, 153, 0.2);
+      border: 1px solid var(--accent-green);
+      color: var(--accent-green);
+    }
+
+    .status-unbalanced {
+      background: rgba(244, 63, 94, 0.2);
+      border: 1px solid var(--accent-crimson);
+      color: var(--accent-crimson);
+    }
+
+    /* Floating Mode Switcher inside visual pane */
+    .mode-bar {
+      position: absolute;
+      top: 15px;
+      right: 15px;
+      z-index: 10;
+      display: flex;
+      background: rgba(18, 24, 38, 0.9);
+      backdrop-filter: blur(8px);
+      padding: 4px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      gap: 4px;
+    }
+
+    .mode-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 6px 14px;
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .mode-btn:hover {
+      color: var(--text-main);
+      background: rgba(255,255,255,0.05);
+    }
+
+    .mode-btn.active {
+      background: var(--accent-gold);
+      color: #090d16;
+      box-shadow: 0 2px 8px rgba(229, 185, 95, 0.3);
+    }
+
+    /* Interactive Controls Bottom Bar */
+    .controls-panel {
+      background: #0f1522;
+      border-top: 1px solid var(--border-color);
+      padding: 1rem 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .sliders-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1.2rem;
+    }
+
+    .control-item {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .control-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .control-label b {
+      color: var(--accent-gold);
+      font-family: monospace;
+    }
+
+    input[type=range] {
+      -webkit-appearance: none;
+      width: 100%;
+      background: #1e293b;
+      height: 6px;
+      border-radius: 3px;
+      outline: none;
+    }
+
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--accent-gold);
+      cursor: pointer;
+      box-shadow: 0 0 6px rgba(229,185,95,0.6);
+      transition: transform 0.1s;
+    }
+
+    input[type=range]::-webkit-slider-thumb:hover {
+      transform: scale(1.2);
+    }
+
+    .actions-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.8rem;
+      padding-top: 0.5rem;
+      border-top: 1px solid rgba(255,255,255,0.06);
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+    }
+
+    .action-btn {
+      background: #1e293b;
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 6px 14px;
+      font-size: 0.85rem;
+      font-family: inherit;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+    }
+
+    .action-btn:hover {
+      background: #27354f;
+      border-color: var(--accent-gold);
+    }
+
+    .action-btn.primary {
+      background: var(--accent-gold);
+      color: #090d16;
+      border-color: var(--accent-gold);
+      font-weight: 700;
+    }
+
+    .action-btn.primary:hover {
+      background: #f1c775;
+    }
+
+    .toggles-group {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .toggle-checkbox {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .toggle-checkbox input {
+      accent-color: var(--accent-gold);
+      cursor: pointer;
+    }
+
+    /* Right Side: Step-by-Step Proof & Theory Panel */
+    .proof-pane {
+      background: #0d121c;
+      overflow-y: auto;
+      padding: 1.5rem 1.8rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.2rem;
+    }
+
+    .quote-box {
+      border-right: 3px solid var(--accent-gold);
+      background: rgba(229, 185, 95, 0.05);
+      padding: 1rem 1.2rem;
+      border-radius: 4px;
+      font-family: 'Amiri', serif;
+      font-size: 1.05rem;
+      color: #fce7b2;
+      font-style: italic;
+      line-height: 1.7;
+    }
+
+    .quote-box small {
+      display: block;
+      margin-top: 0.4rem;
+      font-size: 0.8rem;
+      font-family: 'Cairo', sans-serif;
+      color: var(--text-muted);
+      font-style: normal;
+    }
+
+    .proof-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 1.1rem 1.3rem;
+      transition: border-color 0.2s ease;
+    }
+
+    .proof-card:hover {
+      border-color: rgba(229, 185, 95, 0.4);
+    }
+
+    .proof-card.active-card {
+      border-color: var(--accent-gold);
+      background: rgba(229, 185, 95, 0.03);
+    }
+
+    .card-tag {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--accent-gold);
+      background: var(--accent-gold-dim);
+      padding: 2px 8px;
+      border-radius: 4px;
+      margin-bottom: 0.5rem;
+    }
+
+    .proof-card h3 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 0.6rem;
+    }
+
+    .proof-card p {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      line-height: 1.65;
+      margin-bottom: 0.7rem;
+    }
+
+    .math-block {
+      background: rgba(0,0,0,0.35);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 6px;
+      padding: 0.6rem 0.8rem;
+      margin: 0.6rem 0;
+      text-align: center;
+      direction: ltr;
+      color: #93c5fd;
+      font-size: 0.95rem;
+    }
+
+    .insight-badge {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 0.82rem;
+      background: rgba(56, 189, 248, 0.08);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      padding: 8px 10px;
+      border-radius: 6px;
+      color: #bae6fd;
+      margin-top: 0.6rem;
+    }
+
+    .gap-card {
+      border-right: 3px solid var(--accent-crimson);
+      background: rgba(244, 63, 94, 0.05);
+    }
+
+    .gap-card h3 {
+      color: #fda4af;
+    }
+
+    /* Custom Scrollbar */
+    .proof-pane::-webkit-scrollbar {
+      width: 6px;
+    }
+    .proof-pane::-webkit-scrollbar-track {
+      background: #0d121c;
+    }
+    .proof-pane::-webkit-scrollbar-thumb {
+      background: #243048;
+      border-radius: 3px;
+    }
+    .proof-pane::-webkit-scrollbar-thumb:hover {
+      background: var(--accent-gold);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Header Navigation -->
+  <header>
+    <div class="brand-title">
+      <h1>
+        <span>🏛️ كـتاب الميكانيكا (1577)</span>
+        <span class="badge-1577">Guidobaldo del Monte</span>
+      </h1>
+      <span class="latin-subtitle">GUIDIUBALDI E MARCHIONIBUS MONTIS MECHANICORUM LIBER</span>
+    </div>
+    <div style="font-size: 0.85rem; color: var(--text-muted); text-align: left;">
+      <span>اختزال الآلات البسيطة إلى نظرية الرافعة الأرشميدية الصرفة</span>
+    </div>
+  </header>
+
+  <!-- Interactive Dual Workspace -->
+  <div class="app-layout">
+    
+    <!-- LEFT PANE: Canvas Visual Demonstration -->
+    <div class="visual-pane">
+      
+      <!-- Machine Selection Tabs -->
+      <div class="mode-bar">
+        <button class="mode-btn active" id="btnModeWheel" onclick="setMachineMode('wheel')">الملفاف (العجلة والمحور)</button>
+        <button class="mode-btn" id="btnModePulley" onclick="setMachineMode('pulley')">البكرة المتحركة</button>
+        <button class="mode-btn" id="btnModeCompound" onclick="setMachineMode('compound')">النظام المركب</button>
+      </div>
+
+      <!-- Canvas Area -->
+      <div class="canvas-container" id="canvasContainer">
+        <canvas id="mechCanvas"></canvas>
+
+        <!-- Live Scientific Status HUD -->
+        <div class="hud-overlay" id="hudOverlay">
+          <div style="font-weight: bold; color: var(--accent-gold); margin-bottom: 6px; border-bottom: 1px solid var(--border-color); padding-bottom: 4px;">
+            ميزان العزوم الهندسية
+          </div>
+          <div class="hud-stat">
+            <span>عزم الثقل (\(\tau_W\)):</span>
+            <span id="hudTorqueW" style="color: var(--accent-cyan);">0.0 N·m</span>
+          </div>
+          <div class="hud-stat">
+            <span>عزم القوة (\(\tau_F\)):</span>
+            <span id="hudTorqueF" style="color: var(--accent-gold);">0.0 N·m</span>
+          </div>
+          <div class="hud-stat">
+            <span>القوة النظرية للاتزان:</span>
+            <span id="hudIdealF" style="color: var(--accent-green);">0.0 N</span>
+          </div>
+          <div id="hudBalanceStatus" class="status-pill status-balanced">
+            النظام في حالة اتزان سكوني تام
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive Sliders and Controls -->
+      <div class="controls-panel">
+        <div class="sliders-grid">
+          
+          <!-- Control 1: Radius R / Lever Arm -->
+          <div class="control-item" id="ctrlRadiusR">
+            <div class="control-label">
+              <span>نصف قطر العجلة \(R\):</span>
+              <b id="valR">0.90 m</b>
+            </div>
+            <input type="range" id="sliderR" min="0.4" max="1.5" step="0.05" value="0.90">
+          </div>
+
+          <!-- Control 2: Radius r -->
+          <div class="control-item" id="ctrlRadiusr">
+            <div class="control-label">
+              <span>نصف قطر المحور/البكرة \(r\):</span>
+              <b id="valr">0.25 m</b>
+            </div>
+            <input type="range" id="sliderSmallR" min="0.10" max="0.50" step="0.01" value="0.25">
+          </div>
+
+          <!-- Control 3: Weight W -->
+          <div class="control-item">
+            <div class="control-label">
+              <span>الثقل المحمول \(W\):</span>
+              <b id="valW">600 N</b>
+            </div>
+            <input type="range" id="sliderW" min="100" max="2400" step="50" value="600">
+          </div>
+
+          <!-- Control 4: Applied Force F -->
+          <div class="control-item">
+            <div class="control-label">
+              <span>قوة الشد / الإدارة \(F\):</span>
+              <b id="valF">166.7 N</b>
+            </div>
+            <input type="range" id="sliderF" min="20" max="1200" step="1" value="167">
+          </div>
+        </div>
+
+        <div class="actions-bar">
+          <div class="btn-group">
+            <button class="action-btn primary" id="btnAutoBalance" onclick="autoBalance()">
+              ⚖️ موازنة القوة تلقائياً
+            </button>
+            <button class="action-btn" id="btnPlayPause" onclick="togglePlayPause()">
+              <span id="playIcon">⏸️</span>
+              <span id="playText">إيقاف المحاكاة</span>
+            </button>
+            <button class="action-btn" onclick="resetSystem()">
+              🔄 إعادة ضبط
+            </button>
+          </div>
+
+          <div class="toggles-group">
+            <label class="toggle-checkbox">
+              <input type="checkbox" id="chkShowLever" checked>
+              <span>إظهار الرافعة الأرشميدية المكافئة</span>
+            </label>
+            <label class="toggle-checkbox">
+              <input type="checkbox" id="chkShowVectors" checked>
+              <span>إظهار خطوط القوى والعزوم</span>
+            </label>
+            <label class="toggle-checkbox">
+              <input type="checkbox" id="chkShowContinuous" checked>
+              <span>إظهار استمرارية التماس (\(AOB\))</span>
+            </label>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT PANE: Scientific Proof & Historical Context -->
+    <div class="proof-pane" id="proofPane">
+      
+      <!-- Author's Quote -->
+      <div class="quote-box">
+        "إن الميكانيكا لا تستمد صلابتها إلا من الهندسة؛ وكل من حاول دراسة ثقل الأجسام وآلات الرفع بالاعتماد على الحركة وسرعتها المجردة، ضلّ عن مبدأ الاتزان الحقيقي الذي أسسه أرشميدس على توازن الأثقال المتناسبة مع أبعادها عن نقطة الاستناد."
+        <small>— غويدوبالدو ديل مونتي، تصدير كتاب الميكانيكا (بيزارو، 1577)</small>
+      </div>
+
+      <!-- Historical Context Card -->
+      <div class="proof-card">
+        <span class="card-tag">السياق المعرفي والتاريخي</span>
+        <h3>تطهير علم السكون من التفسيرات الحركية</h3>
+        <p>
+          شهد القرن السادس عشر صراعاً فلسفياً محتدماً بين التراث الأرسطي (الذي خلط شروط السكون بمفاهيم السرعة الافتراضية وقوى الدفع <em>impetus</em>) وبين التراث الرياضي الأرشميدي. جاء غويدوبالدو ديل مونتي ليعلن استقلال علم السكون التام، مبرهناً أن توازن الآلات البسيطة لا يقتضي حركة، بل هو علاقة تناسب هندسي استاتيكي صارم.
+        </p>
+        <div class="insight-badge">
+          <span>💡 <b>فرضية ديل مونتي:</b> خطوط الجاذبية في الآلات الأرضية تُعامل كخطوط متوازية تماماً ومتعامدة مع الأفق، نظراً لبُعد مركز الأرض الشديد.</span>
+        </div>
+      </div>
+
+      <!-- Proof Step 1: Wheel and Axle -->
+      <div class="proof-card" id="cardStep1">
+        <span class="card-tag">البرهان الهندسي الأول</span>
+        <h3>اختزال الملفاف (العجلة والمحور) إلى رافعة مستقيمة</h3>
+        <p>
+          نعتبر أسطوانتين متحدتي المركز حول المحور الأفقي \(O\). نصف قطر المحور الصغير هو \(r\)، ونصف قطر العجلة الكبيرة هو \(R\).
+        </p>
+        <p>
+          يتدلى الثقل \(W\) عند نقطة التماس \(A\)، وتؤثر قوة السحب \(F\) مماسياً عند \(B\). بما أن خيوط التعليق رأسية بمحاذاة خطوط الجاذبية، فإنها تصنع زاوية قائمة تماماً مع نصفي القطر الأفقيين \(OA\) و \(OB\).
+        </p>
+        <div class="math-block">
+          \[ OA = r, \quad OB = R \]
+          \[ \frac{W}{F} = \frac{OB}{OA} = \frac{R}{r} \implies F \cdot R = W \cdot r \]
+        </div>
+        <p>
+          الخط الأفقي \(A-O-B\) يشكل رافعة مستقيمة صلبة ترتكز على المحور \(O\). تتزن الآلة سكونياً بمجرد تساوي حاصل ضرب كل قوة في ذراعها.
+        </p>
+      </div>
+
+      <!-- Proof Step 2: Continuity of Balance -->
+      <div class="proof-card" id="cardStep2">
+        <span class="card-tag">البرهان الهندسي الثاني</span>
+        <h3>استمرارية الاتزان أثناء الدوران السكوني</h3>
+        <p>
+          يرد ديل مونتي على الاعتراض القائل بأن الرافعة تعمل للحظة واحدة ثم تميل؛ مبيناً أن دوران الأسطوانة بأي زاوية ينشئ نقاط تماس جديدة \(A'\) و \(B'\) تحافظ دائماً على نفس المسافة الأفقية العمودية من مركز الارتكاز \(O\).
+        </p>
+        <div class="math-block">
+          \[ \forall \theta, \quad d_W(\theta) = r, \quad d_F(\theta) = R \]
+        </div>
+        <p>
+          لذا، فإن العجلة والمحور ليسا سوى عدد لا نهائي من الروافع المستقيمة المتطابقة والمتعاقبة دورانياً.
+        </p>
+      </div>
+
+      <!-- Proof Step 3: Movable Pulley -->
+      <div class="proof-card" id="cardStep3">
+        <span class="card-tag">البرهان الهندسي الثالث</span>
+        <h3>اختزال البكرة المتحركة إلى رافعة من الدرجة الثانية</h3>
+        <p>
+          عند تعليق حبل البكرة المتحركة بنقطة علوية \(C\) وسحب الطرف الآخر بقوة \(F\) عند \(B\)، مع حمل الثقل \(W\) في مركز البكرة \(O\):
+        </p>
+        <p>
+          يبرهن ديل مونتي هندسياً أن نقطة التماس الثابتة \(C\) هي <b>نقطة الارتكاز اللحظية</b>:
+        </p>
+        <div class="math-block">
+          \[ \text{ذراع الثقل: } CO = r \]
+          \[ \text{ذراع القوة: } CB = 2r \quad (\text{قطر البكرة كاملاً}) \]
+          \[ F \cdot (CB) = W \cdot (CO) \implies F \cdot (2r) = W \cdot r \]
+          \[ 2F = W \implies F = \frac{W}{2} \]
+        </div>
+        <div class="insight-badge">
+          <span>✨ <b>النتيجة:</b> البكرة المتحركة رافعة من الدرجة الثانية تُضاعف قوة الرفع، وتوفر ميزة ميكانيكية مقدارها \(2:1\).</span>
+        </div>
+      </div>
+
+      <!-- Modern Synthesis & Virtual Work -->
+      <div class="proof-card">
+        <span class="card-tag">العدسة الميكانيكية الحديثة</span>
+        <h3>عزوم القوى ومبدأ الشغل الافتراضي</h3>
+        <p>
+          يُعبَّر عن براهين غويدوبالدو الهندسية اليوم بشرط اتزان مجموع عزوم القوى حول محور الارتكاز:
+        </p>
+        <div class="math-block">
+          \[ \sum \vec{\tau}_O = \sum (\vec{r}_i \times \vec{F}_i) = \mathbf{0} \]
+        </div>
+        <p>
+          وهو ما يتفق تماماً مع مبدأ الشغل الافتراضي الساكن \(\delta W = \sum \vec{F}_i \cdot \delta \vec{r}_i = 0\) دون اشتراط حدوث حركة زمنية فعلية.
+        </p>
+      </div>
+
+      <!-- Theoretical Gap & Historical Limitation -->
+      <div class="proof-card gap-card">
+        <span class="card-tag" style="background: rgba(244,63,94,0.15); color: #f43f5e;">النقد المعرفي للعمل</span>
+        <h3>الثغرة التي لم يرها ديل مونتي</h3>
+        <p>
+          برفضه القاطع لأي ربط بين السكون ومفاهيم السرعات الافتراضية التي أسست لها مدرسة أثقال العصور الوسطى (مثل جوردانوس دي نيمور)، أغفل غويدوبالدو أن "الحركة الافتراضية" والتناسب العكسي بين القوة والإزاحة هو الجسر الجامع بين الاستاتيكا والديناميكا. وقد تدارك تلميذه وصديقه <b>غاليليو غاليلي</b> هذا القصور لاحقاً.
+        </p>
+        <p style="font-weight: 700; color: #fda4af; margin-top: 0.5rem;">
+          السؤال المعلّق: إذا كانت الآلات متزنة بمجرد تساوي العزوم، فما هو العامل الميكانيكي الحاسم الذي ينقل الآلة من السكون التام إلى بدء الحركة بأقل جهد إضافي دون الإخلال بهندسة الاتزان؟
+        </p>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    /* =====================================================================
+       Guidobaldo del Monte (1577) - Interactive Physics Engine & Visualization
+       ===================================================================== */
+
+    // Global State
+    const state = {
+      mode: 'wheel', // 'wheel' | 'pulley' | 'compound'
+      R: 0.90,       // Wheel radius (m)
+      r: 0.25,       // Axle / Pulley radius (m)
+      W: 600,        // Weight (N)
+      F: 166.7,      // Force (N)
+      isPlaying: true,
+      showLever: true,
+      showVectors: true,
+      showContinuous: true,
+      angle: 0,          // Current rotation angle
+      angularVel: 0,     // Angular velocity
+      pulleyY: 0,        // Displacement for pulley
+      pulleyVelY: 0,
+      time: 0
+    };
+
+    // Canvas & Context Setup
+    const canvas = document.getElementById('mechCanvas');
+    const ctx = canvas.getContext('2d');
+    const container = document.getElementById('canvasContainer');
+
+    function resizeCanvas() {
+      const dpr = window.devicePixelRatio || 1;
+      const rect = container.getBoundingClientRect();
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      ctx.resetTransform();
+      ctx.scale(dpr, dpr);
+    }
+
+    window.addEventListener('resize', resizeCanvas);
+
+    // Controls DOM Elements
+    const sliderR = document.getElementById('sliderR');
+    const sliderSmallR = document.getElementById('sliderSmallR');
+    const sliderW = document.getElementById('sliderW');
+    const sliderF = document.getElementById('sliderF');
+    const valR = document.getElementById('valR');
+    const valr = document.getElementById('valr');
+    const valW = document.getElementById('valW');
+    const valF = document.getElementById('valF');
+
+    const hudTorqueW = document.getElementById('hudTorqueW');
+    const hudTorqueF = document.getElementById('hudTorqueF');
+    const hudIdealF = document.getElementById('hudIdealF');
+    const hudBalanceStatus = document.getElementById('hudBalanceStatus');
+
+    const chkShowLever = document.getElementById('chkShowLever');
+    const chkShowVectors = document.getElementById('chkShowVectors');
+    const chkShowContinuous = document.getElementById('chkShowContinuous');
+
+    const btnPlayPause = document.getElementById('btnPlayPause');
+    const playIcon = document.getElementById('playIcon');
+    const playText = document.getElementById('playText');
+
+    // Setup input listeners
+    sliderR.addEventListener('input', (e) => {
+      state.R = parseFloat(e.target.value);
+      valR.textContent = state.R.toFixed(2) + ' m';
+      updateIdealReadout();
+    });
+
+    sliderSmallR.addEventListener('input', (e) => {
+      state.r = parseFloat(e.target.value);
+      // Ensure r < R in wheel mode
+      if (state.mode === 'wheel' && state.r >= state.R) {
+        state.r = state.R - 0.05;
+        e.target.value = state.r;
+      }
+      valr.textContent = state.r.toFixed(2) + ' m';
+      updateIdealReadout();
+    });
+
+    sliderW.addEventListener('input', (e) => {
+      state.W = parseFloat(e.target.value);
+      valW.textContent = Math.round(state.W) + ' N';
+      updateIdealReadout();
+    });
+
+    sliderF.addEventListener('input', (e) => {
+      state.F = parseFloat(e.target.value);
+      valF.textContent = state.F.toFixed(1) + ' N';
+      updateIdealReadout();
+    });
+
+    chkShowLever.addEventListener('change', (e) => state.showLever = e.target.checked);
+    chkShowVectors.addEventListener('change', (e) => state.showVectors = e.target.checked);
+    chkShowContinuous.addEventListener('change', (e) => state.showContinuous = e.target.checked);
+
+    function setMachineMode(mode) {
+      state.mode = mode;
+      document.querySelectorAll('.mode-btn').forEach(btn => btn.classList.remove('active'));
+      
+      const ctrlR = document.getElementById('ctrlRadiusR');
+      const ctrlr = document.getElementById('ctrlRadiusr');
+
+      if (mode === 'wheel') {
+        document.getElementById('btnModeWheel').classList.add('active');
+        ctrlR.style.display = 'flex';
+        ctrlr.querySelector('.control-label span').innerHTML = 'نصف قطر المحور \\(r\\):';
+        document.getElementById('cardStep1').classList.add('active-card');
+        document.getElementById('cardStep3').classList.remove('active-card');
+      } else if (mode === 'pulley') {
+        document.getElementById('btnModePulley').classList.add('active');
+        ctrlR.style.display = 'none'; // Pulley depends strictly on r
+        ctrlr.querySelector('.control-label span').innerHTML = 'نصف قطر البكرة \\(r\\):';
+        document.getElementById('cardStep1').classList.remove('active-card');
+        document.getElementById('cardStep3').classList.add('active-card');
+      } else {
+        document.getElementById('btnModeCompound').classList.add('active');
+        ctrlR.style.display = 'flex';
+        ctrlr.querySelector('.control-label span').innerHTML = 'نصف قطر أسطوانة الملفاف \\(r\\):';
+        document.getElementById('cardStep1').classList.add('active-card');
+        document.getElementById('cardStep3').classList.add('active-card');
+      }
+
+      renderMathInElement(ctrlr);
+      autoBalance();
+    }
+
+    function calculateIdealForce() {
+      if (state.mode === 'wheel') {
+        return (state.W * state.r) / state.R;
+      } else if (state.mode === 'pulley') {
+        return state.W / 2.0;
+      } else {
+        // Compound: Movable pulley cuts weight by half, then wheel & axle ratio
+        const tensionFromPulley = state.W / 2.0;
+        return (tensionFromPulley * state.r) / state.R;
+      }
+    }
+
+    function autoBalance() {
+      const ideal = calculateIdealForce();
+      state.F = ideal;
+      sliderF.value = ideal;
+      valF.textContent = ideal.toFixed(1) + ' N';
+      state.angularVel = 0;
+      state.pulleyVelY = 0;
+      updateIdealReadout();
+    }
+
+    function togglePlayPause() {
+      state.isPlaying = !state.isPlaying;
+      if (state.isPlaying) {
+        playIcon.textContent = '⏸️';
+        playText.textContent = 'إيقاف المحاكاة';
+      } else {
+        playIcon.textContent = '▶️';
+        playText.textContent = 'تشغيل المحاكاة';
+      }
+    }
+
+    function resetSystem() {
+      state.angle = 0;
+      state.angularVel = 0;
+      state.pulleyY = 0;
+      state.pulleyVelY = 0;
+      autoBalance();
+    }
+
+    function updateIdealReadout() {
+      const ideal = calculateIdealForce();
+      hudIdealF.textContent = ideal.toFixed(1) + ' N';
+
+      let torqueW = 0;
+      let torqueF = 0;
+
+      if (state.mode === 'wheel') {
+        torqueW = state.W * state.r;
+        torqueF = state.F * state.R;
+      } else if (state.mode === 'pulley') {
+        torqueW = state.W * state.r;
+        torqueF = state.F * (2 * state.r);
+      } else {
+        torqueW = (state.W / 2) * state.r;
+        torqueF = state.F * state.R;
+      }
+
+      hudTorqueW.textContent = torqueW.toFixed(1) + ' N·m';
+      hudTorqueF.textContent = torqueF.toFixed(1) + ' N·m';
+
+      const diff = Math.abs(torqueF - torqueW);
+      if (diff < 2.0) {
+        hudBalanceStatus.className = 'status-pill status-balanced';
+        hudBalanceStatus.textContent = 'النظام في حالة اتزان سكوني تام (قانون أرشميدس محقق)';
+      } else if (torqueF > torqueW) {
+        hudBalanceStatus.className = 'status-pill status-unbalanced';
+        hudBalanceStatus.textContent = 'عزم القوة راجح (حركة في اتجاه القوة F)';
+      } else {
+        hudBalanceStatus.className = 'status-pill status-unbalanced';
+        hudBalanceStatus.textContent = 'عزم الثقل راجح (هبوط الثقل W)';
+      }
+    }
+
+    /* =====================================================================
+       Canvas Drawing Routines: Renaissance Geometric & Physical Aesthetic
+       ===================================================================== */
+
+    function drawArrow(ctx, x1, y1, x2, y2, color, lineWidth = 3, arrowHead = 10) {
+      const dx = x2 - x1;
+      const dy = y2 - y1;
+      const angle = Math.atan2(dy, dx);
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = lineWidth;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(x2, y2);
+      ctx.lineTo(x2 - arrowHead * Math.cos(angle - Math.PI / 6), y2 - arrowHead * Math.sin(angle - Math.PI / 6));
+      ctx.lineTo(x2 - arrowHead * Math.cos(angle + Math.PI / 6), y2 - arrowHead * Math.sin(angle + Math.PI / 6));
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawSpokes(ctx, cx, cy, radius, count, angleOffset) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(229, 185, 95, 0.25)';
+      ctx.lineWidth = 1.5;
+      for (let i = 0; i < count; i++) {
+        const theta = angleOffset + (i * 2 * Math.PI / count);
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(cx + radius * Math.cos(theta), cy + radius * Math.sin(theta));
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawWeightBox(ctx, x, y, width, height, label, color) {
+      ctx.save();
+      ctx.fillStyle = '#172033';
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(x - width/2, y, width, height, 6);
+      ctx.fill();
+      ctx.stroke();
+
+      // Top hook ring
+      ctx.beginPath();
+      ctx.arc(x, y - 5, 5, 0, Math.PI * 2);
+      ctx.strokeStyle = '#94a3b8';
+      ctx.stroke();
+
+      // Inner text
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 12px "Cairo", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(label, x, y + height/2);
+      ctx.restore();
+    }
+
+    /* Machine Mode 1: The Wheel & Axle */
+    function renderWheelAndAxle(w, h, dt) {
+      const cx = w * 0.48;
+      const cy = h * 0.42;
+
+      // Scale factors to fit nicely on canvas
+      const pxPerMeter = Math.min(w, h) * 0.25;
+      const R_px = state.R * pxPerMeter;
+      const r_px = state.r * pxPerMeter;
+
+      // Dynamics calculation: Net Torque
+      const torqueW = state.W * state.r;      // rotates clockwise or counter-clockwise depending on geometry
+      const torqueF = state.F * state.R;      // opposing torque
+      const netTorque = torqueF - torqueW;    // positive pulls up weight
+
+      if (state.isPlaying) {
+        const inertia = 0.5 * (10 + state.W * 0.05) * Math.pow(state.R, 2);
+        const angAcc = (netTorque / inertia) * 0.08;
+        state.angularVel += angAcc * dt;
+        state.angularVel *= 0.985; // Natural friction damping
+        state.angle += state.angularVel * dt;
+      }
+
+      // Draw Supporting Framework (Wood beam bracket)
+      ctx.save();
+      ctx.strokeStyle = '#243048';
+      ctx.lineWidth = 8;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(cx - R_px - 40, cy - R_px - 30);
+      ctx.lineTo(cx + R_px + 40, cy - R_px - 30);
+      ctx.stroke();
+
+      // Bracket hangers
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = '#334155';
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - R_px - 30);
+      ctx.lineTo(cx, cy);
+      ctx.stroke();
+      ctx.restore();
+
+      // Outer Wheel (Circumference)
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, R_px, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(229, 185, 95, 0.04)';
+      ctx.fill();
+      ctx.strokeStyle = '#e5b95f';
+      ctx.lineWidth = 3.5;
+      ctx.setLineDash([8, 4]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Spokes for outer wheel
+      drawSpokes(ctx, cx, cy, R_px, 8, state.angle);
+
+      // Inner Axle
+      ctx.beginPath();
+      ctx.arc(cx, cy, r_px, 0, Math.PI * 2);
+      ctx.fillStyle = '#1e293b';
+      ctx.fill();
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+      drawSpokes(ctx, cx, cy, r_px, 4, state.angle);
+
+      // Central Pivot O
+      ctx.beginPath();
+      ctx.arc(cx, cy, 7, 0, Math.PI * 2);
+      ctx.fillStyle = '#e2e8f0';
+      ctx.fill();
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // Center point text "O"
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 13px "Cinzel", serif';
+      ctx.fillText('O', cx + 10, cy - 8);
+      ctx.restore();
+
+      // Tangent Points in Guidobaldo's Geometry:
+      // Weight hanging from small axle at point A (left side): x = cx - r_px, y = cy
+      const ax = cx - r_px;
+      const ay = cy;
+
+      // Force applied to large wheel at point B (right side): x = cx + R_px, y = cy
+      const bx = cx + R_px;
+      const by = cy;
+
+      // Calculate dynamic chord drop heights
+      const wDrop = 150 + (state.angle * r_px * 0.3);
+      const fDrop = 120 - (state.angle * R_px * 0.3);
+
+      // Hanging Ropes
+      ctx.save();
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 2;
+      // Rope A (Weight)
+      ctx.beginPath();
+      ctx.moveTo(ax, ay);
+      ctx.lineTo(ax, ay + wDrop);
+      ctx.stroke();
+
+      // Rope B (Force)
+      ctx.beginPath();
+      ctx.moveTo(bx, by);
+      ctx.lineTo(bx, by + fDrop);
+      ctx.stroke();
+      ctx.restore();
+
+      // Hanging Load Box (Weight W)
+      drawWeightBox(ctx, ax, ay + wDrop, 70, 46, `W = ${Math.round(state.W)}N`, '#38bdf8');
+
+      // Hand pulling / Effort marker (Force F)
+      ctx.save();
+      ctx.fillStyle = '#e5b95f';
+      ctx.beginPath();
+      ctx.arc(bx, by + fDrop, 8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // Force Vector Arrows (Downward gravity & tension)
+      if (state.showVectors) {
+        // Weight gravity vector
+        drawArrow(ctx, ax, ay + wDrop + 46, ax, ay + wDrop + 110, '#38bdf8', 3, 8);
+        ctx.fillStyle = '#38bdf8';
+        ctx.font = 'bold 12px "Cairo", sans-serif';
+        ctx.fillText(`ثقل W`, ax - 45, ay + wDrop + 85);
+
+        // Applied pull force vector
+        drawArrow(ctx, bx, by + fDrop + 10, bx, by + fDrop + 75, '#e5b95f', 3, 8);
+        ctx.fillStyle = '#e5b95f';
+        ctx.font = 'bold 12px "Cairo", sans-serif';
+        ctx.fillText(`قوة الشد F`, bx + 15, by + fDrop + 50);
+
+        // Torque Arcs
+        ctx.save();
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.4)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(cx, cy, r_px + 20, Math.PI * 0.8, Math.PI * 1.2);
+        ctx.stroke();
+
+        ctx.strokeStyle = 'rgba(229, 185, 95, 0.4)';
+        ctx.beginPath();
+        ctx.arc(cx, cy, R_px + 20, -Math.PI * 0.2, Math.PI * 0.2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // GUIDOBALDO'S EQUIVALENT STRAIGHT LEVER: Line A - O - B
+      if (state.showLever) {
+        ctx.save();
+        ctx.strokeStyle = '#ef4444';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(ax, ay);
+        ctx.lineTo(bx, by);
+        ctx.stroke();
+
+        // Fulcrum symbol at O (Archimedean Triangle)
+        ctx.fillStyle = '#ef4444';
+        ctx.beginPath();
+        ctx.moveTo(cx, cy + 12);
+        ctx.lineTo(cx - 9, cy + 26);
+        ctx.lineTo(cx + 9, cy + 26);
+        ctx.closePath();
+        ctx.fill();
+
+        // Mark Points A, O, B
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 14px "Cinzel", serif';
+        ctx.fillText('A', ax - 18, ay - 6);
+        ctx.fillText('B', bx + 12, by - 6);
+
+        // Mark Lever Arms
+        ctx.fillStyle = '#38bdf8';
+        ctx.font = '12px "Amiri", serif';
+        ctx.fillText(`ذراع الثقل: OA = r (${state.r.toFixed(2)}m)`, (ax + cx)/2 - 50, ay - 12);
+
+        ctx.fillStyle = '#e5b95f';
+        ctx.fillText(`ذراع القوة: OB = R (${state.R.toFixed(2)}m)`, (cx + bx)/2 - 40, by - 12);
+
+        // Tangent Right Angles (Perpendicular to gravity lines)
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.6)';
+        ctx.lineWidth = 1.5;
+        // Right angle at A
+        ctx.strokeRect(ax, ay, 10, 10);
+        // Right angle at B
+        ctx.strokeRect(bx - 10, by, 10, 10);
+        ctx.restore();
+      }
+
+      // Continuous Equilibrium: Ghost Levers rotated
+      if (state.showContinuous) {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([4, 4]);
+
+        const angles = [Math.PI / 6, -Math.PI / 6, Math.PI / 3, -Math.PI / 3];
+        angles.forEach(ang => {
+          ctx.beginPath();
+          ctx.moveTo(cx - r_px * Math.cos(ang), cy - r_px * Math.sin(ang));
+          ctx.lineTo(cx + R_px * Math.cos(ang), cy + R_px * Math.sin(ang));
+          ctx.stroke();
+        });
+        ctx.restore();
+      }
+    }
+
+    /* Machine Mode 2: The Movable Pulley */
+    function renderMovablePulley(w, h, dt) {
+      const cx = w * 0.50;
+      const r_px = state.r * Math.min(w, h) * 0.38;
+
+      // Movable pulley balance physics:
+      // Weight acts at center O (radius r from fixed tangent C)
+      // Force acts at right tangent B (distance 2r from C)
+      // Net torque about instantaneous fulcrum C:
+      const torqueW = state.W * state.r;
+      const torqueF = state.F * (2 * state.r);
+      const netTorque = torqueF - torqueW;
+
+      if (state.isPlaying) {
+        const accY = (netTorque / (state.W * 0.05 + 5)) * 0.05;
+        state.pulleyVelY -= accY * dt; // positive torque pulls pulley UP
+        state.pulleyVelY *= 0.985;
+        state.pulleyY += state.pulleyVelY * dt;
+
+        // Bound pulley vertical range
+        if (state.pulleyY > 120) { state.pulleyY = 120; state.pulleyVelY = 0; }
+        if (state.pulleyY < -120) { state.pulleyY = -120; state.pulleyVelY = 0; }
+      }
+
+      const pulleyCenterY = h * 0.50 + state.pulleyY;
+
+      // Fixed upper beam support
+      const beamY = h * 0.14;
+      ctx.save();
+      ctx.strokeStyle = '#243048';
+      ctx.lineWidth = 10;
+      ctx.beginPath();
+      ctx.moveTo(cx - r_px - 80, beamY);
+      ctx.lineTo(cx + r_px + 100, beamY);
+      ctx.stroke();
+
+      // Ceiling anchor hook at C (Left side tangent)
+      const anchorX = cx - r_px;
+      ctx.fillStyle = '#94a3b8';
+      ctx.beginPath();
+      ctx.arc(anchorX, beamY, 7, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // Left Rope Segment: from anchor down to pulley left tangent C
+      const tangentLeftX = cx - r_px;
+      const tangentLeftY = pulleyCenterY;
+
+      // Right Rope Segment: from pulley right tangent B up to pulling force F
+      const tangentRightX = cx + r_px;
+      const tangentRightY = pulleyCenterY;
+      const pullHandY = beamY + 40 - (state.pulleyY * 2);
+
+      // Draw Rope
+      ctx.save();
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      // From ceiling anchor to pulley
+      ctx.moveTo(anchorX, beamY);
+      ctx.lineTo(tangentLeftX, tangentLeftY);
+      // Under the pulley
+      ctx.arc(cx, pulleyCenterY, r_px, Math.PI, 0, true);
+      // Up to hand
+      ctx.lineTo(tangentRightX, pullHandY);
+      ctx.stroke();
+      ctx.restore();
+
+      // Movable Pulley Disc
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, pulleyCenterY, r_px, 0, Math.PI * 2);
+      ctx.fillStyle = '#1e293b';
+      ctx.fill();
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 3.5;
+      ctx.stroke();
+
+      // Pulley Hub Center (Point O)
+      ctx.beginPath();
+      ctx.arc(cx, pulleyCenterY, 8, 0, Math.PI * 2);
+      ctx.fillStyle = '#e2e8f0';
+      ctx.fill();
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      drawSpokes(ctx, cx, pulleyCenterY, r_px, 6, -state.pulleyY * 0.05);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 14px "Cinzel", serif';
+      ctx.fillText('O', cx + 12, pulleyCenterY - 6);
+      ctx.restore();
+
+      // Suspended Load from Center O
+      const hookDrop = 80;
+      ctx.save();
+      ctx.strokeStyle = '#64748b';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(cx, pulleyCenterY);
+      ctx.lineTo(cx, pulleyCenterY + hookDrop);
+      ctx.stroke();
+      ctx.restore();
+
+      drawWeightBox(ctx, cx, pulleyCenterY + hookDrop, 80, 50, `W = ${Math.round(state.W)}N`, '#38bdf8');
+
+      // Hand pull marker at right rope end
+      ctx.save();
+      ctx.fillStyle = '#e5b95f';
+      ctx.beginPath();
+      ctx.arc(tangentRightX, pullHandY, 9, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // Vectors & Arrows
+      if (state.showVectors) {
+        // Upward pulling force F vector
+        drawArrow(ctx, tangentRightX, pullHandY, tangentRightX, pullHandY - 65, '#e5b95f', 3.5, 9);
+        ctx.fillStyle = '#e5b95f';
+        ctx.font = 'bold 13px "Cairo", sans-serif';
+        ctx.fillText(`قوة السحب F`, tangentRightX + 15, pullHandY - 30);
+
+        // Downward load W vector
+        drawArrow(ctx, cx, pulleyCenterY + hookDrop + 50, cx, pulleyCenterY + hookDrop + 115, '#38bdf8', 3.5, 9);
+        ctx.fillStyle = '#38bdf8';
+        ctx.font = 'bold 13px "Cairo", sans-serif';
+        ctx.fillText(`ثقل W`, cx - 45, pulleyCenterY + hookDrop + 95);
+
+        // Upward reaction tension at fixed point C
+        drawArrow(ctx, anchorX, beamY + 50, anchorX, beamY + 10, '#34d399', 2.5, 7);
+        ctx.fillStyle = '#34d399';
+        ctx.font = '11px "Cairo", sans-serif';
+        ctx.fillText(`رد فعل الحبل T = F`, anchorX - 95, beamY + 35);
+      }
+
+      // GUIDOBALDO'S PROOF: Equivalent 2nd-Class Lever across Diameter C - O - B
+      if (state.showLever) {
+        ctx.save();
+        ctx.strokeStyle = '#ef4444';
+        ctx.lineWidth = 4.5;
+        ctx.beginPath();
+        ctx.moveTo(tangentLeftX, tangentLeftY);
+        ctx.lineTo(tangentRightX, tangentRightY);
+        ctx.stroke();
+
+        // Fulcrum Triangle at C (Momentary Pivot)
+        ctx.fillStyle = '#ef4444';
+        ctx.beginPath();
+        ctx.moveTo(tangentLeftX, tangentLeftY - 4);
+        ctx.lineTo(tangentLeftX - 10, tangentLeftY - 20);
+        ctx.lineTo(tangentLeftX + 10, tangentLeftY - 20);
+        ctx.closePath();
+        ctx.fill();
+
+        // Labels C, O, B
+        ctx.fillStyle = '#f87171';
+        ctx.font = 'bold 15px "Cinzel", serif';
+        ctx.fillText('C (المرتكز)', tangentLeftX - 70, tangentLeftY + 5);
+        ctx.fillText('B', tangentRightX + 14, tangentRightY + 5);
+
+        // Arm Dimensions
+        ctx.fillStyle = '#38bdf8';
+        ctx.font = '12px "Amiri", serif';
+        ctx.fillText(`ذراع الثقل: CO = r`, (tangentLeftX + cx)/2 - 25, tangentLeftY - 12);
+
+        ctx.fillStyle = '#e5b95f';
+        ctx.fillText(`ذراع القوة: CB = 2r (القطر كاملاً)`, cx + 15, tangentRightY + 22);
+
+        // Geometric circles on lever ends
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(tangentLeftX, tangentLeftY, 5, 0, Math.PI * 2);
+        ctx.arc(tangentRightX, tangentRightY, 5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    /* Machine Mode 3: Compound Machine (Movable Pulley + Wheel & Axle) */
+    function renderCompoundMachine(w, h, dt) {
+      const cx = w * 0.35;
+      const cy = h * 0.30;
+      const pxScale = Math.min(w, h) * 0.22;
+      const R_px = state.R * pxScale;
+      const r_px = state.r * pxScale;
+
+      // Physics:
+      // Load W hangs on movable pulley -> tension in cable = W / 2
+      // That cable is wound onto the axle (radius r) of the wheel & axle
+      // Wheel radius R has effort F
+      const tensionPulley = state.W / 2;
+      const torqueW = tensionPulley * state.r;
+      const torqueF = state.F * state.R;
+      const netTorque = torqueF - torqueW;
+
+      if (state.isPlaying) {
+        const inertia = 0.5 * (15 + state.W * 0.05) * Math.pow(state.R, 2);
+        const angAcc = (netTorque / inertia) * 0.08;
+        state.angularVel += angAcc * dt;
+        state.angularVel *= 0.985;
+        state.angle += state.angularVel * dt;
+      }
+
+      // Draw Wheel and Axle at top
+      ctx.save();
+      // Outer Wheel
+      ctx.beginPath();
+      ctx.arc(cx, cy, R_px, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(229, 185
