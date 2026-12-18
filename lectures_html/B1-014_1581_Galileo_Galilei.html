@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>اكتشاف غاليليو لتساوي أزمنة البندول (1581)</title>
+    
+    <!-- KaTeX for Mathematical Rendering -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body);"></script>
+
+    <style>
+        :root {
+            --bg-color: #090d16;
+            --card-bg: #161b22;
+            --text-color: #e6edf3;
+            --accent-color: #58a6ff;
+            --galileo-gold: #d4af37;
+            --pulse-red: #ff4d4d;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        header {
+            padding: 1rem 2rem;
+            background: rgba(22, 27, 34, 0.8);
+            border-bottom: 1px solid #30363d;
+            text-align: center;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 1.5rem;
+            color: var(--galileo-gold);
+        }
+
+        main {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        #canvas-container {
+            flex: 1.5;
+            position: relative;
+            background: radial-gradient(circle at center, #1b2331 0%, #090d16 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        canvas {
+            max-width: 100%;
+            max-height: 80%;
+        }
+
+        #controls {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            right: 20px;
+            background: rgba(22, 27, 34, 0.9);
+            padding: 15px;
+            border-radius: 8px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            border: 1px solid #30363d;
+            justify-content: center;
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        label { font-size: 0.85rem; color: #8b949e; }
+
+        input[type="range"] { width: 120px; }
+
+        #sidebar {
+            flex: 1;
+            background: var(--card-bg);
+            border-right: 1px solid #30363d;
+            padding: 20px;
+            overflow-y: auto;
+            box-shadow: -5px 0 15px rgba(0,0,0,0.5);
+        }
+
+        .step-card {
+            background: #0d1117;
+            border: 1px solid #30363d;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+            transition: transform 0.2s;
+        }
+
+        .step-card:hover { border-color: var(--accent-color); }
+
+        .step-card h3 {
+            margin-top: 0;
+            color: var(--accent-color);
+            font-size: 1.1rem;
+            border-bottom: 1px solid #30363d;
+            padding-bottom: 5px;
+        }
+
+        .pulse-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            background-color: var(--pulse-red);
+            border-radius: 50%;
+            margin-left: 8px;
+            animation: beat 0.83s infinite;
+        }
+
+        @keyframes beat {
+            0% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.3); opacity: 0.7; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        button {
+            background: var(--accent-color);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        button:hover { opacity: 0.9; }
+
+        .math-block {
+            background: #1c2128;
+            padding: 10px;
+            border-radius: 4px;
+            margin: 10px 0;
+            overflow-x: auto;
+            direction: ltr;
+        }
+
+        .legend {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(0,0,0,0.5);
+            padding: 10px;
+            border-radius: 5px;
+            font-size: 0.8rem;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>تساوي أزمنة البندول: من كاتدرائية بيزا إلى قوانين الميكانيكا</h1>
+</header>
+
+<main>
+    <div id="sidebar">
+        <div class="step-card">
+            <h3>1. السياق التاريخي (1581)</h3>
+            <p>لاحظ غاليليو الشاب تأرجح الثريات في كاتدرائية بيزا. في غياب الساعات الدقيقة، استخدم <b>نبض قلبه</b> كمعيار زمني.</p>
+            <p><span class="pulse-indicator"></span> معدل النبض المفترض: 72 نبضة/دقيقة.</p>
+        </div>
+
+        <div class="step-card">
+            <h3>2. نظرية أوتار الدائرة</h3>
+            <p>أثبت غاليليو أن زمن السقوط على أي وتر $CB$ ينتهي عند أدنى نقطة في الدائرة هو نفسه زمن السقوط الحر عبر القطر $AB$.</p>
+            <div class="math-block">
+                $$t = 2 \sqrt{\frac{R}{g}}$$
+            </div>
+            <p>هذا يعني أن الأوتار المختلفة، رغم اختلاف أطوالها، تُقطع في أزمنة متساوية.</p>
+        </div>
+
+        <div class="step-card">
+            <h3>3. مبدأ التساوي الزمني (Isochronism)</h3>
+            <p>عندما تكون الزوايا صغيرة، يقترب قوس البندول من وتر الدائرة. استنتج غاليليو أن:</p>
+            <div class="math-block">
+                $$T \approx 2\pi\sqrt{\frac{L}{g}}$$
+            </div>
+            <p>السرعة الأكبر في الأقواس الواسعة تعوض المسافة الأطول، مما يحافظ على ثبات الزمن.</p>
+        </div>
+
+        <div class="step-card">
+            <h3>4. قانون التربيع العكسي للطول</h3>
+            <p>اكتشف غاليليو تجريبياً أن مضاعفة الزمن مرتين تتطلب زيادة طول الخيط أربع مرات:</p>
+            <div class="math-block">
+                $$T \propto \sqrt{L}$$
+            </div>
+        </div>
+
+        <div class="step-card">
+            <h3>5. التصحيح الحديث (هويغنز)</h3>
+            <p>أثبت هويغنز لاحقاً أن التساوي الزمني التام لا يحدث إلا في <b>المنحنى السيكلويدي</b>. في البندول الدائري، يزداد الزمن قليلاً مع الزوايا الكبيرة:</p>
+            <div class="math-block">
+                $$T = T_0 (1 + \frac{1}{16}\theta_0^2)$$
+            </div>
+        </div>
+    </div>
+
+    <div id="canvas-container">
+        <div class="legend">
+            <div style="color: #58a6ff;">● بندول أ (زاوية كبيرة)</div>
+            <div style="color: #d4af37;">● بندول ب (زاوية صغيرة)</div>
+        </div>
+        <canvas id="physicsCanvas"></canvas>
+        
+        <div id="controls">
+            <div class="control-group">
+                <label>الطول (L): <span id="valL">150</span></label>
+                <input type="range" id="sliderL" min="50" max="300" value="150">
+            </div>
+            <div class="control-group">
+                <label>الجاذبية (g): <span id="valG">9.8</span></label>
+                <input type="range" id="sliderG" min="1" max="20" step="0.1" value="9.8">
+            </div>
+            <div class="control-group">
+                <label>زاوية أ: <span id="valA1">60</span>°</label>
+                <input type="range" id="sliderA1" min="1" max="90" value="60">
+            </div>
+            <div class="control-group">
+                <label>زاوية ب: <span id="valA2">10</span>°</label>
+                <input type="range" id="sliderA2" min="1" max="90" value="10">
+            </div>
+            <div class="control-group" style="justify-content: center; flex-direction: row; align-items: center;">
+                <button id="btnPlay">إيقاف مؤقت</button>
+                <button id="btnReset" style="margin-right: 10px; background: #30363d;">إعادة ضبط</button>
+            </div>
+        </div>
+    </div>
+</main>
+
+<script>
+    const canvas = document.getElementById('physicsCanvas');
+    const ctx = canvas.getContext('2d');
+    
+    // UI Elements
+    const sliderL = document.getElementById('sliderL');
+    const sliderG = document.getElementById('sliderG');
+    const sliderA1 = document.getElementById('sliderA1');
+    const sliderA2 = document.getElementById('sliderA2');
+    const btnPlay = document.getElementById('btnPlay');
+    const btnReset = document.getElementById('btnReset');
+
+    let animationId;
+    let isRunning = true;
+    let time = 0;
+    const dt = 0.016; // ~60fps
+
+    // Physics State
+    let config = {
+        L: 150,
+        g: 9.8,
+        p1: { theta: 0, omega: 0, initial: 60 * Math.PI / 180 },
+        p2: { theta: 0, omega: 0, initial: 10 * Math.PI / 180 }
+    };
+
+    function init() {
+        resize();
+        resetPendulums();
+        animate();
+    }
+
+    function resize() {
+        canvas.width = canvas.parentElement.clientWidth;
+        canvas.height = canvas.parentElement.clientHeight;
+    }
+
+    function resetPendulums() {
+        config.p1.theta = config.p1.initial;
+        config.p1.omega = 0;
+        config.p2.theta = config.p2.initial;
+        config.p2.omega = 0;
+        time = 0;
+    }
+
+    function updatePhysics() {
+        if (!isRunning) return;
+
+        // Numerical Integration (Semi-implicit Euler)
+        // Pendulum 1
+        let acc1 = -(config.g * 10 / config.L) * Math.sin(config.p1.theta);
+        config.p1.omega += acc1;
+        config.p1.theta += config.p1.omega;
+
+        // Pendulum 2
+        let acc2 = -(config.g * 10 / config.L) * Math.sin(config.p2.theta);
+        config.p2.omega += acc2;
+        config.p2.theta += config.p2.omega;
+
+        time += dt;
+    }
+
+    function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        
+        const originX = canvas.width / 2;
+        const originY = 100;
+
+        // Draw Ceiling
+        ctx.strokeStyle = '#30363d';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(originX - 100, originY);
+        ctx.lineTo(originX + 100, originY);
+        ctx.stroke();
+
+        // Draw Pendulum 1 (Large Angle)
+        drawPendulum(originX, originY, config.p1.theta, config.L, '#58a6ff', 'أ');
+        
+        // Draw Pendulum 2 (Small Angle)
+        drawPendulum(originX, originY, config.p2.theta, config.L, '#d4af37', 'ب');
+
+        // Draw Pulse Sync Visualizer
+        drawPulse(originX, originY);
+    }
+
+    function drawPendulum(ox, oy, theta, L, color, label) {
+        const x = ox + L * Math.sin(theta);
+        const y = oy + L * Math.cos(theta);
+
+        // String
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2;
+        ctx.setLineDash([5, 5]);
+        ctx.beginPath();
+        ctx.moveTo(ox, oy);
+        ctx.lineTo(x, y);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Path Arc
+        ctx.beginPath();
+        ctx.strokeStyle = color;
+        ctx.globalAlpha = 0.2;
+        ctx.arc(ox, oy, L, 0.5 * Math.PI - Math.abs(config.p1.initial), 0.5 * Math.PI + Math.abs(config.p1.initial));
+        ctx.stroke();
+        ctx.globalAlpha = 1.0;
+
+        // Bob
+        ctx.fillStyle = color;
+        ctx.shadowBlur = 15;
+        ctx.shadowColor = color;
+        ctx.beginPath();
+        ctx.arc(x, y, 12, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.shadowBlur = 0;
+
+        // Label
+        ctx.fillStyle = "#fff";
+        ctx.font = "bold 14px Arial";
+        ctx.textAlign = "center";
+        ctx.fillText(label, x, y + 5);
+    }
+
+    function drawPulse(ox, oy) {
+        // A visual representation of Galileo's pulse
+        const pulseSize = 20 + Math.sin(Date.now() / 132) * 5; // ~72 bpm
+        ctx.fillStyle = '#ff4d4d';
+        ctx.globalAlpha = 0.3;
+        ctx.beginPath();
+        ctx.arc(ox, oy - 50, pulseSize, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = 1.0;
+        ctx.fillStyle = '#ff4d4d';
+        ctx.font = "12px Arial";
+        ctx.fillText("النبض (المعيار الزمني)", ox, oy - 75);
+    }
+
+    function animate() {
+        updatePhysics();
+        draw();
+        animationId = requestAnimationFrame(animate);
+    }
+
+    // Listeners
+    sliderL.addEventListener('input', (e) => {
+        config.L = parseInt(e.target.value);
+        document.getElementById('valL').innerText = config.L;
+        resetPendulums();
+    });
+
+    sliderG.addEventListener('input', (e) => {
+        config.g = parseFloat(e.target.value);
+        document.getElementById('valG').innerText = config.g;
+        resetPendulums();
+    });
+
+    sliderA1.addEventListener('input', (e) => {
+        config.p1.initial = parseInt(e.target.value) * Math.PI / 180;
+        document.getElementById('valA1').innerText = e.target.value;
+        resetPendulums();
+    });
+
+    sliderA2.addEventListener('input', (e) => {
+        config.p2.initial = parseInt(e.target.value) * Math.PI / 180;
+        document.getElementById('valA2').innerText = e.target.value;
+        resetPendulums();
+    });
+
+    btnPlay.addEventListener('click', () => {
+        isRunning = !isRunning;
+        btnPlay.innerText = isRunning ? "إيقاف مؤقت" : "تشغيل";
+    });
+
+    btnReset.addEventListener('click', resetPendulums);
+
+    window.addEventListener('resize', resize);
+
+    // Start
+    init();
+
+</script>
+
+</body>
+</html>
