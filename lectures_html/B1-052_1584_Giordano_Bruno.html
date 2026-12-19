@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>جوردانو برونو: تجربة السفينة والنسبية (1584)</title>
+    
+    <!-- KaTeX for Mathematical Rendering -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body);"></script>
+
+    <style>
+        :root {
+            --bg-color: #090d16;
+            --card-bg: #151b26;
+            --accent-color: #e3b04b;
+            --text-color: #e0e0e0;
+            --canvas-bg: #0d1117;
+            --primary-blue: #4cc9f0;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        header {
+            padding: 1rem 2rem;
+            background: linear-gradient(90deg, #1a202c, #090d16);
+            border-bottom: 1px solid #333;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 1.5rem;
+            color: var(--accent-color);
+        }
+
+        .main-container {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        /* Left Side: Simulation */
+        .simulation-panel {
+            flex: 1.5;
+            position: relative;
+            background-color: var(--canvas-bg);
+            display: flex;
+            flex-direction: column;
+        }
+
+        canvas {
+            width: 100%;
+            height: 100%;
+            cursor: crosshair;
+        }
+
+        .controls {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            right: 20px;
+            background: rgba(21, 27, 38, 0.85);
+            padding: 15px;
+            border-radius: 8px;
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            backdrop-filter: blur(5px);
+            border: 1px solid #444;
+            direction: ltr; /* Sliders look better LTR */
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            flex: 1;
+        }
+
+        label { font-size: 0.8rem; color: var(--accent-color); }
+
+        /* Right Side: Explanation */
+        .info-panel {
+            flex: 1;
+            padding: 2rem;
+            overflow-y: auto;
+            background-color: var(--card-bg);
+            border-right: 1px solid #333;
+            box-shadow: -5px 0 15px rgba(0,0,0,0.5);
+        }
+
+        .step-card {
+            background: rgba(255,255,255,0.05);
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin-bottom: 1.5rem;
+            border-left: 4px solid var(--accent-color);
+            transition: transform 0.3s ease;
+        }
+
+        .step-card:hover { transform: translateX(-5px); }
+        .step-card h3 { margin-top: 0; color: var(--primary-blue); }
+
+        .math-block {
+            background: #000;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+            text-align: center;
+        }
+
+        button {
+            background: var(--accent-color);
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: opacity 0.2s;
+        }
+
+        button:hover { opacity: 0.8; }
+
+        .status-overlay {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(0,0,0,0.6);
+            padding: 10px;
+            border-radius: 5px;
+            font-family: monospace;
+            pointer-events: none;
+        }
+
+        /* Responsive */
+        @media (max-width: 1000px) {
+            .main-container { flex-direction: column; }
+            .info-panel { flex: 1; }
+            .simulation-panel { flex: 1; min-height: 400px; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>عشاء أربعاء الرماد (1584) - جوردانو برونو</h1>
+    <div style="font-size: 0.9rem; opacity: 0.8;">مبدأ النسبية الميكانيكية الأول</div>
+</header>
+
+<div class="main-container">
+    <!-- Simulation Panel -->
+    <div class="simulation-panel">
+        <div class="status-overlay" id="telemetry">
+            السرعة الأفقية: 5.0 م/ث<br>
+            الارتفاع: 20.0 م<br>
+            الزمن: 0.00 ث
+        </div>
+        <canvas id="physicsCanvas"></canvas>
+        
+        <div class="controls">
+            <div class="control-group">
+                <label>سرعة السفينة ($v$)</label>
+                <input type="range" id="speedRange" min="0" max="15" step="0.1" value="5">
+            </div>
+            <div class="control-group">
+                <label>ارتفاع الصاري ($h$)</label>
+                <input type="range" id="heightRange" min="10" max="40" step="1" value="25">
+            </div>
+            <button id="playBtn">تشغيل / إيقاف</button>
+            <button id="resetBtn" style="background: #666;">إعادة ضبط</button>
+        </div>
+    </div>
+
+    <!-- Info Panel -->
+    <div class="info-panel">
+        <div class="step-card">
+            <h3>1. المعضلة الأرسطية</h3>
+            <p>كان خصوم كوبرنيكوس يزعمون أنه إذا كانت الأرض تدور، فإن الحجر الساقط من برج يجب أن يتخلف عن حركة الأرض ويسقط بعيداً عن القاعدة. برونو استخدم "تجربة السفينة" لتفنيد ذلك.</p>
+        </div>
+
+        <div class="step-card">
+            <h3>2. القوة المطبوعة ($Impeto$)</h3>
+            <p>يؤكد برونو أن الحجر، بكونه جزءاً من نظام السفينة، يمتلك سلفاً سرعتها. عند الإفلات، لا يفقد هذه السرعة الأفقية:</p>
+            <div class="math-block">
+                $$v_{stone} = v_{ship}$$
+            </div>
+        </div>
+
+        <div class="step-card">
+            <h3>3. البرهان الهندسي</h3>
+            <p>المسافة الأفقية التي تقطعها السفينة ($d_m$) والمسافة التي يقطعها الحجر ($d_s$) متساويتان في كل لحظة:</p>
+            <div class="math-block">
+                $$d_s = v \cdot t \quad , \quad d_m = v \cdot t$$
+                $$\Delta x = d_s - d_m = 0$$
+            </div>
+            <p>لذلك، يسقط الحجر دائماً عند قاعدة الصاري.</p>
+        </div>
+
+        <div class="step-card">
+            <h3>4. النسبية الغاليلية المبكرة</h3>
+            <p>استنتج برونو أن القوانين الميكانيكية داخل نظام مغلق (السفينة) لا تتأثر بحركته المنتظمة. هذا هو جوهر النسبية: لا يمكن التمييز بين السكون والحركة المنتظمة من داخل النظام.</p>
+        </div>
+
+        <div class="step-card" style="border-left-color: #f72585;">
+            <h3>5. العدسة الحديثة</h3>
+            <p>نحن نعلم اليوم أن الأرض ليست إطاراً قصورياً تماماً بسبب دورانها، مما يولد "قوة كوريوليس" التي تسبب انحرافاً ضئيلاً جداً، وهو ما لم يكن برونو قادراً على رصده في القرن السادس عشر.</p>
+        </div>
+    </div>
+</div>
+
+<script>
+    const canvas = document.getElementById('physicsCanvas');
+    const ctx = canvas.getContext('2d');
+    const telemetry = document.getElementById('telemetry');
+    
+    // UI Elements
+    const speedRange = document.getElementById('speedRange');
+    const heightRange = document.getElementById('heightRange');
+    const playBtn = document.getElementById('playBtn');
+    const resetBtn = document.getElementById('resetBtn');
+
+    // Physics Constants & State
+    let v = parseFloat(speedRange.value);
+    let h = parseFloat(heightRange.value);
+    let g = 9.81;
+    let time = 0;
+    let isRunning = false;
+    let stonePos = { x: 100, y: 0 };
+    let shipX = 100;
+    let trajectory = [];
+    let mastHeightPx = 0;
+    const scale = 15; // pixels per meter
+
+    function init() {
+        resize();
+        resetSimulation();
+        animate();
+    }
+
+    function resize() {
+        canvas.width = canvas.clientWidth;
+        canvas.height = canvas.clientHeight;
+    }
+
+    function resetSimulation() {
+        time = 0;
+        v = parseFloat(speedRange.value);
+        h = parseFloat(heightRange.value);
+        shipX = 100;
+        stonePos = { x: shipX, y: canvas.height - 100 - (h * scale) };
+        trajectory = [];
+        isRunning = false;
+    }
+
+    function updatePhysics() {
+        if (!isRunning) return;
+
+        let dt = 0.016; // ~60fps
+        time += dt;
+
+        // Ship movement
+        shipX += v * scale * dt;
+
+        // Stone movement (Projectile motion)
+        // x = x0 + v*t
+        // y = y0 + 0.5*g*t^2
+        let startY = canvas.height - 100 - (h * scale);
+        stonePos.x += v * scale * dt;
+        stonePos.y = startY + 0.5 * g * Math.pow(time, 2) * scale;
+
+        // Collision with deck
+        if (stonePos.y >= canvas.height - 100) {
+            stonePos.y = canvas.height - 100;
+            isRunning = false;
+        }
+
+        trajectory.push({x: stonePos.x, y: stonePos.y});
+
+        // Telemetry update
+        telemetry.innerHTML = `
+            السرعة الأفقية: ${v.toFixed(1)} م/ث<br>
+            الارتفاع الحالي: ${(h - (stonePos.y - (canvas.height - 100 - h*scale))/scale).toFixed(1)} م<br>
+            الزمن: ${time.toFixed(2)} ث
+        `;
+    }
+
+    function drawShip(x, y) {
+        const shipW = 120;
+        const shipH = 40;
+        const mastH = h * scale;
+
+        // Water
+        ctx.fillStyle = '#1a3a5a';
+        ctx.fillRect(0, canvas.height - 100, canvas.width, 100);
+
+        // Hull
+        ctx.fillStyle = '#5d4037';
+        ctx.beginPath();
+        ctx.moveTo(x - shipW/2, y);
+        ctx.lineTo(x + shipW/2, y);
+        ctx.lineTo(x + shipW/2 - 20, y + shipH);
+        ctx.lineTo(x - shipW/2 + 20, y + shipH);
+        ctx.closePath();
+        ctx.fill();
+
+        // Mast
+        ctx.strokeStyle = '#8d6e63';
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(x, y - mastH);
+        ctx.stroke();
+
+        // Sail (Stylized)
+        ctx.fillStyle = 'rgba(236, 239, 241, 0.8)';
+        ctx.beginPath();
+        ctx.moveTo(x + 5, y - 20);
+        ctx.quadraticCurveTo(x + 50, y - mastH/2, x + 5, y - mastH + 10);
+        ctx.fill();
+    }
+
+    function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        // Draw Trajectory
+        ctx.setLineDash([5, 5]);
+        ctx.strokeStyle = 'rgba(76, 201, 240, 0.5)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        trajectory.forEach((p, i) => {
+            if (i === 0) ctx.moveTo(p.x, p.y);
+            else ctx.lineTo(p.x, p.y);
+        });
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Draw Ship
+        drawShip(shipX, canvas.height - 100);
+
+        // Draw Stone
+        ctx.fillStyle = '#ffca28';
+        ctx.shadowBlur = 10;
+        ctx.shadowColor = '#ffca28';
+        ctx.beginPath();
+        ctx.arc(stonePos.x, stonePos.y, 6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.shadowBlur = 0;
+
+        // Reference Line (Aristotle's expectation)
+        if (time > 0) {
+            ctx.strokeStyle = 'rgba(255, 0, 0, 0.3)';
+            ctx.beginPath();
+            let startX = 100; // Initial drop point relative to world
+            ctx.moveTo(100, canvas.height - 100 - (h * scale));
+            ctx.lineTo(100, canvas.height - 100);
+            ctx.stroke();
+        }
+    }
+
+    function animate() {
+        updatePhysics();
+        draw();
+        requestAnimationFrame(animate);
+    }
+
+    // Event Listeners
+    playBtn.addEventListener('click', () => {
+        if (stonePos.y >= canvas.height - 100) resetSimulation();
+        isRunning = !isRunning;
+    });
+
+    resetBtn.addEventListener('click', resetSimulation);
+
+    speedRange.addEventListener('input', () => {
+        if (!isRunning) v = parseFloat(speedRange.value);
+        resetSimulation();
+    });
+
+    heightRange.addEventListener('input', () => {
+        if (!isRunning) h = parseFloat(heightRange.value);
+        resetSimulation();
+    });
+
+    window.addEventListener('resize', resize);
+
+    // Start
+    init();
+
+</script>
+
+</body>
+</html>
