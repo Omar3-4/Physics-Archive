@@ -1,0 +1,1083 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>برهان بينيديتي الهندسي للحركة المماسية (1585)</title>
+
+  <!-- KaTeX CSS & JS -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
+
+  <style>
+    :root {
+      --bg-main: #060911;
+      --bg-panel: #0d1322;
+      --bg-card: #131c31;
+      --border-color: #243354;
+      --text-main: #e2e8f0;
+      --text-muted: #94a3b8;
+      --accent-blue: #38bdf8;
+      --accent-amber: #f59e0b;
+      --accent-emerald: #10b981;
+      --accent-rose: #f43f5e;
+      --accent-purple: #a855f7;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    header {
+      background: linear-gradient(180deg, #0f172a 0%, #090d16 100%);
+      border-bottom: 1px solid var(--border-color);
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .header-title h1 {
+      font-size: 1.35rem;
+      color: #f8fafc;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+    }
+
+    .header-title p {
+      font-size: 0.85rem;
+      color: var(--accent-blue);
+      margin-top: 0.2rem;
+    }
+
+    .badge {
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      color: var(--accent-blue);
+      padding: 0.35rem 0.75rem;
+      border-radius: 9999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: 1fr 480px;
+      flex: 1;
+      min-height: calc(100vh - 75px);
+    }
+
+    @media (max-width: 1100px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Simulation Viewport */
+    .viewport-panel {
+      position: relative;
+      background-color: #090d16;
+      display: flex;
+      flex-direction: column;
+      border-left: 1px solid var(--border-color);
+    }
+
+    .canvas-container {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      min-height: 520px;
+    }
+
+    canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .hud-overlay {
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      background: rgba(13, 19, 34, 0.85);
+      border: 1px solid var(--border-color);
+      backdrop-filter: blur(8px);
+      border-radius: 8px;
+      padding: 0.75rem 1rem;
+      font-size: 0.85rem;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+      z-index: 5;
+    }
+
+    .hud-item {
+      display: flex;
+      justify-content: space-between;
+      gap: 1.5rem;
+    }
+
+    .hud-item .label {
+      color: var(--text-muted);
+    }
+
+    .hud-item .val {
+      font-weight: 600;
+      color: #f1f5f9;
+      font-family: monospace;
+      direction: ltr;
+    }
+
+    .controls-toolbar {
+      background: var(--bg-panel);
+      border-top: 1px solid var(--border-color);
+      padding: 1rem 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      z-index: 10;
+    }
+
+    .controls-row {
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid var(--border-color);
+      padding: 0.5rem 1rem;
+      border-radius: 6px;
+      font-size: 0.875rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-weight: 500;
+      transition: all 0.2s ease;
+    }
+
+    .btn:hover {
+      background: #334155;
+      border-color: var(--accent-blue);
+    }
+
+    .btn-primary {
+      background: #0284c7;
+      border-color: #38bdf8;
+    }
+
+    .btn-primary:hover {
+      background: #0369a1;
+    }
+
+    .btn-release {
+      background: rgba(244, 63, 94, 0.2);
+      border-color: var(--accent-rose);
+      color: #fca5a5;
+    }
+
+    .btn-release:hover {
+      background: rgba(244, 63, 94, 0.35);
+    }
+
+    .slider-group {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: 0.85rem;
+    }
+
+    .slider-group label {
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .slider-group input[type="range"] {
+      accent-color: var(--accent-blue);
+      width: 110px;
+    }
+
+    .slider-group span.val-badge {
+      font-family: monospace;
+      font-size: 0.85rem;
+      color: var(--accent-blue);
+      min-width: 38px;
+    }
+
+    /* Explanation & Math Sidebar */
+    .sidebar {
+      background-color: var(--bg-panel);
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      max-height: calc(100vh - 75px);
+    }
+
+    .tabs {
+      display: flex;
+      border-bottom: 1px solid var(--border-color);
+      background: #0a0f1d;
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 0.85rem 0.5rem;
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      transition: all 0.2s;
+    }
+
+    .tab-btn.active {
+      color: var(--accent-blue);
+      border-bottom-color: var(--accent-blue);
+      background: rgba(56, 189, 248, 0.05);
+    }
+
+    .tab-content {
+      display: none;
+      padding: 1.5rem;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .tab-content.active {
+      display: flex;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 1.15rem;
+      line-height: 1.65;
+    }
+
+    .card-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--accent-amber);
+      margin-bottom: 0.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .card-body {
+      font-size: 0.875rem;
+      color: #cbd5e1;
+    }
+
+    .quote-box {
+      border-right: 3px solid var(--accent-blue);
+      padding: 0.75rem 1rem;
+      background: rgba(56, 189, 248, 0.06);
+      font-style: italic;
+      border-radius: 0 6px 6px 0;
+      font-size: 0.875rem;
+      color: #e2e8f0;
+      margin: 0.5rem 0;
+    }
+
+    .math-block {
+      direction: ltr;
+      padding: 0.75rem;
+      background: #090e1a;
+      border-radius: 6px;
+      margin: 0.75rem 0;
+      text-align: center;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      overflow-x: auto;
+    }
+
+    .hypothesis-list {
+      list-style-type: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+      font-size: 0.85rem;
+    }
+
+    .hypothesis-list li {
+      position: relative;
+      padding-right: 1.25rem;
+    }
+
+    .hypothesis-list li::before {
+      content: "✦";
+      position: absolute;
+      right: 0;
+      color: var(--accent-blue);
+    }
+
+    .compare-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+      margin-top: 0.5rem;
+    }
+
+    .compare-table th, .compare-table td {
+      border: 1px solid var(--border-color);
+      padding: 0.5rem;
+      text-align: right;
+    }
+
+    .compare-table th {
+      background: #090e1a;
+      color: var(--accent-blue);
+    }
+
+    .legend-indicator {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-left: 6px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-title">
+      <h1>جيامباتيستا بينيديتي: تفكيك الحركة الدائرية (1585)</h1>
+      <p>Diversarum speculationum mathematicarum et physicarum liber — برهان المسار المماس</p>
+    </div>
+    <div class="badge">المقالة الثالثة لإقليدس • قانون المماس</div>
+  </header>
+
+  <div class="workspace">
+    
+    <!-- Simulation Side -->
+    <div class="viewport-panel">
+      <div class="hud-overlay" id="hud">
+        <div class="hud-item">
+          <span class="label">الحالة الحركية:</span>
+          <span class="val" id="hud-state" style="color: var(--accent-emerald);">مقيد دائرياً</span>
+        </div>
+        <div class="hud-item">
+          <span class="label">المسافة القطعية \(R(t)\):</span>
+          <span class="val" id="hud-dist">120.0 px</span>
+        </div>
+        <div class="hud-item">
+          <span class="label">الانفصال القطري \(\Delta r\):</span>
+          <span class="val" id="hud-delta">0.0 px</span>
+        </div>
+        <div class="hud-item">
+          <span class="label">المسافة على المماس \(s = vt\):</span>
+          <span class="val" id="hud-tangent">0.0 px</span>
+        </div>
+        <div class="hud-item">
+          <span class="label">زمن الانفصال \(t\):</span>
+          <span class="val" id="hud-time">0.00 s</span>
+        </div>
+      </div>
+
+      <div class="canvas-container">
+        <canvas id="simCanvas"></canvas>
+      </div>
+
+      <div class="controls-toolbar">
+        <div class="controls-row">
+          <button class="btn btn-primary" id="btnPlayPause">إيقاف مؤقت ⏸</button>
+          <button class="btn btn-release" id="btnRelease">إفلات الحجر الآن! ⚡</button>
+          <button class="btn" id="btnReset">إعادة ضبط ↺</button>
+          
+          <div class="slider-group">
+            <label for="speedSlider">السرعة الزاوية \(\omega\):</label>
+            <input type="range" id="speedSlider" min="0.5" max="4.0" step="0.1" value="1.8">
+            <span class="val-badge" id="speedVal">1.8</span>
+          </div>
+
+          <div class="slider-group">
+            <label for="radiusSlider">نصف القطر \(r\):</label>
+            <input type="range" id="radiusSlider" min="60" max="180" step="5" value="120">
+            <span class="val-badge" id="radiusVal">120</span>
+          </div>
+        </div>
+
+        <div class="controls-row" style="font-size: 0.8rem; color: var(--text-muted); gap: 1.25rem;">
+          <label style="display: flex; align-items: center; gap: 0.4rem; cursor: pointer;">
+            <input type="checkbox" id="chkGhostAristotle" checked>
+            إظهار وهم الحركة القطرية (الزعم الأرسطي الخاطئ)
+          </label>
+          <label style="display: flex; align-items: center; gap: 0.4rem; cursor: pointer;">
+            <input type="checkbox" id="chkShowVectors" checked>
+            إظهار متجهات السرعة والقوة \(\vec{v}, \vec{F}_r\)
+          </label>
+          <label style="display: flex; align-items: center; gap: 0.4rem; cursor: pointer;">
+            <input type="checkbox" id="chkShowTriangle" checked>
+            إظهار مثلث فيثاغورس \(\triangle OAB\)
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Sidebar with Steps and Analysis -->
+    <div class="sidebar">
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="proof">البرهان الهندسي</button>
+        <button class="tab-btn" data-tab="context">السياق التاريخي</button>
+        <button class="tab-btn" data-tab="physics">التحليل الرياضي</button>
+      </div>
+
+      <!-- Tab 1: Proof -->
+      <div class="tab-content active" id="tab-proof">
+        <div class="card">
+          <div class="card-title">
+            <span class="legend-indicator" style="background: var(--accent-amber);"></span>
+            ١. القيد الفيزيائي والشد نحو المركز
+          </div>
+          <div class="card-body">
+            يدور الحجر حول المركز \(O\) بنصف قطر ثابت \(r = OA\). يفرض حبل المقلاع قوة شد مستمرة تجبر الحجر على تغيير اتجاهه في كل لحظة.
+            <div class="math-block">
+              \[ F_{\text{radial}} = -m r \omega^2 \]
+            </div>
+            الحركة الدائرية ليست حركة طبيعية ذاتية، بل هي خضوع دائم لقيد جاذب.
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span class="legend-indicator" style="background: var(--accent-rose);"></span>
+            ٢. زوال القيد اللحظي عند نقطة الانفصال
+          </div>
+          <div class="card-body">
+            بمجرد إفلات المقلاع عند النقطة \(A\)، يزول القيد فجأة وتتلاشى القوة القطرية:
+            <div class="math-block">
+              \[ \Delta F_{\text{radial}} = 0 \]
+            </div>
+            الجسم لا يحتفظ بـ "ذاكرة دائرية"، بل يتحرك حصراً وفق متجه سرعته اللحظية عند لحظة الإفلات.
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span class="legend-indicator" style="background: var(--accent-blue);"></span>
+            ٣. تعامد المماس (إقليدس، المقالة الثالثة، القضية 18)
+          </div>
+          <div class="card-body">
+            بما أن المسافة \(OA\) كانت ثابتة قبل الإفلات مباشرة، فلا وجود لمركبة سرعة باتجاه الخارج (\(v_r = 0\)). السرعة اللحظية بكاملها متعامدة مع نصف القطر:
+            <div class="math-block">
+              \[ OA \perp AB \]
+            </div>
+            الخط المستقيم العمودي على نصف القطر عند نهايته هو <strong>المماس الوحيد</strong> للدائرة، وينطلق الحجر على امتداده:
+            <div class="math-block">
+              \[ \vec{x}(t) = \vec{r}_A + \vec{v}_A t \]
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span class="legend-indicator" style="background: var(--accent-purple);"></span>
+            ٤. تفسير الابتعاد القطري الظاهري
+          </div>
+          <div class="card-body">
+            المسافة بين الحجر والمركز ليست اندفاعاً قطرياً ابتدائياً، بل نتيجة لهندسة مثلث فيثاغورس:
+            <div class="math-block">
+              \[ R(t) = \sqrt{r^2 + (vt)^2} \]
+            </div>
+            وللقيم الصغيرة للزمن (\(t \to 0\)):
+            <div class="math-block">
+              \[ \Delta r = R(t) - r \approx \frac{v^2 t^2}{2r} \]
+            </div>
+            هذا الابتعاد يبدأ من الصفر تماماً، مما يدحض الزعم القائل باندفاع الحجر قطرياً من المركز.
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 2: Context -->
+      <div class="tab-content" id="tab-context">
+        <div class="card">
+          <div class="card-title">صوت بينيديتي (1585)</div>
+          <div class="quote-box">
+            "إذا أُدير حجر في مقلاع، فإنه بمجرد تحرره من الرباط الذي كان يمسكه قسراً، لا يواصل حركته في مدار منحنٍ، ولا يندفع في خط مستقيم خارج من المركز، بل ينطلق مندفعاً في خط مستقيم وحيد يمس الدائرة عند النقطة التي فارق فيها المقلاع؛ لأن الميل الطبيعي لجميع الأجسام المتحركة حرة من القيود هو الاندفاع في خط مستقيم."
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">فروض بينيديتي ونقده لأرسطو</div>
+          <ul class="hypothesis-list">
+            <li><strong>نفي الدفع الهوائي:</strong> رفض زعم أرسطو بأن الهواء يدفع المقذوف من الخلف؛ فالهواء مقاومة مُعيقة تتناسب مع مساحة السطح (\(A \propto d^2\)).</li>
+            <li><strong>تفكيك الحركة الدائرية:</strong> الحركة المستقيمة هي الأصل، والدائرة ليست إلا إجباراً ميكانيكياً مستمراً.</li>
+            <li><strong>لحظية التحرر:</strong> عند زوال الحبل ينقطع القيد آنياً وبلا تدرج.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="card-title">المقارنة المفصلية</div>
+          <table class="compare-table">
+            <thead>
+              <tr>
+                <th>المفهوم</th>
+                <th>التصور الأرسطي القديم</th>
+                <th>برهان بينيديتي (1585)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>مسار الإفلات</td>
+                <td>منحنٍ بقوة دائرية أو قطري للخارج</td>
+                <td>مستقيم مماس للدائرة تماماً</td>
+              </tr>
+              <tr>
+                <td>طبيعة الدوران</td>
+                <td>حركة طبيعية كاملة</td>
+                <td>حركة قسرية خاضعة لقيد</td>
+              </tr>
+              <tr>
+                <td>دور الهواء</td>
+                <td>محرك يدفع الجسم من الخلف</td>
+                <td>قوة احتكاك ومقاومة معيقة</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Tab 3: Physics -->
+      <div class="tab-content" id="tab-physics">
+        <div class="card">
+          <div class="card-title">قانون التربيع التكعيبي ومقاومة الهواء</div>
+          <div class="card-body">
+            استنتج بينيديتي نسبة المقاومة إلى كمية الحركة للأجسام الكروية ذات القطر \(d\):
+            <div class="math-block">
+              \[ \frac{\text{Drag}}{\text{Weight}} \propto \frac{d^2}{d^3} = \frac{1}{d} \]
+            </div>
+            يفسر هذا حسابياً لماذا تقطع الأجسام الكبيرة مسافات أطول في الهواء قبل أن تفقد سرعتها مقارنة بالأجسام الخفيفة أو الصغيرة ذات الكتلة المتضائلة بالنسبة لمساحتها.
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">العدسة الحديثة: قانون نيوتن الأول</div>
+          <div class="card-body">
+            في غياب القوة المركزية (\(F_r = 0\))، يظل متجه الزخم ثابتاً:
+            <div class="math-block">
+              \[ \mathbf{v} = v_0 \hat{\theta}_0 = \text{const} \]
+            </div>
+            وبالتكامل:
+            <div class="math-block">
+              \[ \mathbf{r}(t) = \mathbf{r}_0 + \mathbf{v}_0 t \]
+            </div>
+            وهي معادلة الخط المستقيم المماس نفسه.
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">الثغرة المعرفية والسؤال المعلّق</div>
+          <div class="card-body">
+            ظل بينيديتي أسيراً لمفهوم <em>Impetus</em> (الدفع الذاتي المستهلَك)، وتخيل أن الحجر ينفد مخزونه الحركي ذاتياً. كما لم يقم بحساب مقدار التسارع المركزي بدقة كمية، وهو ما قام به لاحقاً هايغنز ونيوتن عبر:
+            <div class="math-block">
+              \[ a_c = \frac{v^2}{r} \]
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    // --- Canvas & Simulation Engine ---
+    const canvas = document.getElementById('simCanvas');
+    const ctx = canvas.getContext('2d');
+
+    // UI elements
+    const btnPlayPause = document.getElementById('btnPlayPause');
+    const btnRelease = document.getElementById('btnRelease');
+    const btnReset = document.getElementById('btnReset');
+    const speedSlider = document.getElementById('speedSlider');
+    const radiusSlider = document.getElementById('radiusSlider');
+    const speedVal = document.getElementById('speedVal');
+    const radiusVal = document.getElementById('radiusVal');
+
+    const chkGhostAristotle = document.getElementById('chkGhostAristotle');
+    const chkShowVectors = document.getElementById('chkShowVectors');
+    const chkShowTriangle = document.getElementById('chkShowTriangle');
+
+    // HUD elements
+    const hudState = document.getElementById('hud-state');
+    const hudDist = document.getElementById('hud-dist');
+    const hudDelta = document.getElementById('hud-delta');
+    const hudTangent = document.getElementById('hud-tangent');
+    const hudTime = document.getElementById('hud-time');
+
+    // Simulation State
+    let isRunning = true;
+    let isReleased = false;
+
+    let omega = parseFloat(speedSlider.value); // rad/s
+    let radius = parseFloat(radiusSlider.value); // px
+
+    let currentAngle = 0; // radians
+    let releaseAngle = 0;
+    let releasePos = { x: 0, y: 0 };
+    let releaseVel = { x: 0, y: 0 };
+    let stonePos = { x: 0, y: 0 };
+
+    let radialGhostPos = { x: 0, y: 0 }; // Aristotle radial misconception ghost
+    let curvedGhostPos = { x: 0, y: 0 }; // Aristotle circular-memory ghost
+
+    let releaseTimer = 0;
+    let lastTimestamp = performance.now();
+
+    const trail = [];
+    const maxTrail = 180;
+
+    function resizeCanvas() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    function getCenter() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      return {
+        x: rect.width / 2 - 40,
+        y: rect.height / 2
+      };
+    }
+
+    function resetSimulation() {
+      isReleased = false;
+      releaseTimer = 0;
+      currentAngle = 0;
+      trail.length = 0;
+      btnRelease.disabled = false;
+      hudState.textContent = 'مقيد دائرياً';
+      hudState.style.color = 'var(--accent-emerald)';
+    }
+
+    function triggerRelease() {
+      if (isReleased) return;
+      isReleased = true;
+      releaseTimer = 0;
+      releaseAngle = currentAngle;
+      
+      const center = getCenter();
+      releasePos = {
+        x: center.x + radius * Math.cos(releaseAngle),
+        y: center.y + radius * Math.sin(releaseAngle)
+      };
+
+      const linearSpeed = radius * omega;
+      // Tangent vector is (-sin, cos) for counter-clockwise
+      releaseVel = {
+        x: -linearSpeed * Math.sin(releaseAngle),
+        y: linearSpeed * Math.cos(releaseAngle)
+      };
+
+      stonePos = { ...releasePos };
+      radialGhostPos = { ...releasePos };
+
+      hudState.textContent = 'متحرر على المماس';
+      hudState.style.color = 'var(--accent-rose)';
+    }
+
+    // UI event listeners
+    btnPlayPause.addEventListener('click', () => {
+      isRunning = !isRunning;
+      btnPlayPause.textContent = isRunning ? 'إيقاف مؤقت ⏸' : 'تشغيل ▶';
+    });
+
+    btnRelease.addEventListener('click', triggerRelease);
+    btnReset.addEventListener('click', resetSimulation);
+
+    speedSlider.addEventListener('input', (e) => {
+      omega = parseFloat(e.target.value);
+      speedVal.textContent = omega.toFixed(1);
+    });
+
+    radiusSlider.addEventListener('input', (e) => {
+      radius = parseFloat(e.target.value);
+      radiusVal.textContent = radius.toFixed(0);
+    });
+
+    // Sidebar tab switching
+    const tabButtons = document.querySelectorAll('.tab-btn');
+    const tabContents = document.querySelectorAll('.tab-content');
+    tabButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        tabButtons.forEach(b => b.classList.remove('active'));
+        tabContents.forEach(c => c.classList.remove('active'));
+        btn.classList.add('active');
+        const targetId = 'tab-' + btn.getAttribute('data-tab');
+        document.getElementById(targetId).classList.add('active');
+      });
+    });
+
+    // Helper: Draw Arrow
+    function drawArrow(ctx, fromX, fromY, toX, toY, color, width = 2, headLen = 10) {
+      const angle = Math.atan2(toY - fromY, toX - fromX);
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = width;
+
+      ctx.beginPath();
+      ctx.moveTo(fromX, fromY);
+      ctx.lineTo(toX, toY);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(toX, toY);
+      ctx.lineTo(toX - headLen * Math.cos(angle - Math.PI / 6), toY - headLen * Math.sin(angle - Math.PI / 6));
+      ctx.lineTo(toX - headLen * Math.cos(angle + Math.PI / 6), toY - headLen * Math.sin(angle + Math.PI / 6));
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // Simulation Loop
+    function update(dt) {
+      if (!isRunning) return;
+
+      if (!isReleased) {
+        currentAngle += omega * dt;
+        const center = getCenter();
+        stonePos = {
+          x: center.x + radius * Math.cos(currentAngle),
+          y: center.y + radius * Math.sin(currentAngle)
+        };
+      } else {
+        releaseTimer += dt;
+        // Benedetti Inertial Tangent Motion: x = x0 + vx*t, y = y0 + vy*t
+        stonePos.x = releasePos.x + releaseVel.x * releaseTimer;
+        stonePos.y = releasePos.y + releaseVel.y * releaseTimer;
+
+        // Aristotle radial misconception: radiates outward radially from release angle at speed v
+        const linearSpeed = radius * omega;
+        const radialDist = radius + linearSpeed * releaseTimer;
+        const center = getCenter();
+        radialGhostPos.x = center.x + radialDist * Math.cos(releaseAngle);
+        radialGhostPos.y = center.y + radialDist * Math.sin(releaseAngle);
+
+        // Aristotle curved-memory ghost (slowly spirals out)
+        const spiralAngle = releaseAngle + (omega * releaseTimer * 0.5);
+        const spiralR = radius + (linearSpeed * releaseTimer * 0.35);
+        curvedGhostPos.x = center.x + spiralR * Math.cos(spiralAngle);
+        curvedGhostPos.y = center.y + spiralR * Math.sin(spiralAngle);
+      }
+
+      trail.push({ x: stonePos.x, y: stonePos.y });
+      if (trail.length > maxTrail) {
+        trail.shift();
+      }
+
+      // Update HUD
+      const center = getCenter();
+      const currentR = Math.hypot(stonePos.x - center.x, stonePos.y - center.y);
+      const deltaR = isReleased ? (currentR - radius) : 0;
+      const sTangent = isReleased ? (radius * omega * releaseTimer) : 0;
+
+      hudDist.textContent = currentR.toFixed(1) + ' px';
+      hudDelta.textContent = deltaR.toFixed(1) + ' px';
+      hudTangent.textContent = sTangent.toFixed(1) + ' px';
+      hudTime.textContent = releaseTimer.toFixed(2) + ' s';
+    }
+
+    function render() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      ctx.clearRect(0, 0, rect.width, rect.height);
+
+      const center = getCenter();
+
+      // 1. Grid background subtleties
+      ctx.save();
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.03)';
+      ctx.lineWidth = 1;
+      const gridSize = 40;
+      for (let x = 0; x < rect.width; x += gridSize) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, rect.height);
+        ctx.stroke();
+      }
+      for (let y = 0; y < rect.height; y += gridSize) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(rect.width, y);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // 2. Circular sling path
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(center.x, center.y, radius, 0, Math.PI * 2);
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.25)';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([5, 5]);
+      ctx.stroke();
+      ctx.restore();
+
+      // Center Point O
+      ctx.save();
+      ctx.fillStyle = '#f8fafc';
+      ctx.beginPath();
+      ctx.arc(center.x, center.y, 5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.font = '14px sans-serif';
+      ctx.fillStyle = '#94a3b8';
+      ctx.fillText('O (المركز)', center.x - 25, center.y - 12);
+      ctx.restore();
+
+      // 3. Motion Trail
+      if (trail.length > 1) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(trail[0].x, trail[0].y);
+        for (let i = 1; i < trail.length; i++) {
+          ctx.lineTo(trail[i].x, trail[i].y);
+        }
+        ctx.strokeStyle = isReleased ? 'rgba(56, 189, 248, 0.7)' : 'rgba(16, 185, 129, 0.4)';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // 4. Release Point A and Tangent Line
+      if (isReleased) {
+        // Line OA at release
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(center.x, center.y);
+        ctx.lineTo(releasePos.x, releasePos.y);
+        ctx.strokeStyle = 'rgba(245, 158, 11, 0.5)';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        // Marker at Release Point A
+        ctx.fillStyle = 'var(--accent-amber)';
+        ctx.beginPath();
+        ctx.arc(releasePos.x, releasePos.y, 4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.font = '14px sans-serif';
+        ctx.fillStyle = 'var(--accent-amber)';
+        ctx.fillText('A (نقطة الإفلات)', releasePos.x + 8, releasePos.y - 8);
+
+        // Infinite theoretical tangent guide line
+        const tLen = 600;
+        const normVx = releaseVel.x / Math.hypot(releaseVel.x, releaseVel.y);
+        const normVy = releaseVel.y / Math.hypot(releaseVel.x, releaseVel.y);
+        ctx.beginPath();
+        ctx.moveTo(releasePos.x, releasePos.y);
+        ctx.lineTo(releasePos.x + normVx * tLen, releasePos.y + normVy * tLen);
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.25)';
+        ctx.setLineDash([4, 6]);
+        ctx.stroke();
+        ctx.restore();
+
+        // 5. Pythagorean Triangle O-A-B
+        if (chkShowTriangle.checked) {
+          ctx.save();
+          // Line O to Stone (Hypotenuse R)
+          ctx.beginPath();
+          ctx.moveTo(center.x, center.y);
+          ctx.lineTo(stonePos.x, stonePos.y);
+          ctx.strokeStyle = 'rgba(168, 85, 247, 0.7)';
+          ctx.lineWidth = 1.5;
+          ctx.setLineDash([3, 3]);
+          ctx.stroke();
+
+          // Line A to Stone (Tangent Leg s = vt)
+          ctx.beginPath();
+          ctx.moveTo(releasePos.x, releasePos.y);
+          ctx.lineTo(stonePos.x, stonePos.y);
+          ctx.strokeStyle = 'var(--accent-blue)';
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
+
+          // Right Angle Symbol at A
+          const sqSize = 12;
+          const u_rad = { x: (releasePos.x - center.x) / radius, y: (releasePos.y - center.y) / radius };
+          const u_tan = { x: normVx, y: normVy };
+          ctx.beginPath();
+          ctx.moveTo(releasePos.x + u_tan.x * sqSize, releasePos.y + u_tan.y * sqSize);
+          ctx.lineTo(releasePos.x + u_tan.x * sqSize - u_rad.x * sqSize, releasePos.y + u_tan.y * sqSize - u_rad.y * sqSize);
+          ctx.lineTo(releasePos.x - u_rad.x * sqSize, releasePos.y - u_rad.y * sqSize);
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.7)';
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+
+          // Labels for sides
+          ctx.fillStyle = '#a855f7';
+          ctx.font = '12px monospace';
+          ctx.fillText(`R(t)`, (center.x + stonePos.x) / 2 + 10, (center.y + stonePos.y) / 2);
+          ctx.fillStyle = '#38bdf8';
+          ctx.fillText(`s = vt`, (releasePos.x + stonePos.x) / 2 - 15, (releasePos.y + stonePos.y) / 2 - 12);
+          ctx.restore();
+        }
+
+        // 6. Aristotelian Misconception Ghosts
+        if (chkGhostAristotle.checked) {
+          // A: Radial Fallacy Ghost
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(radialGhostPos.x, radialGhostPos.y, 8, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(244, 63, 94, 0.3)';
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(244, 63, 94, 0.8)';
+          ctx.lineWidth = 1.5;
+          ctx.setLineDash([2, 4]);
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.moveTo(releasePos.x, releasePos.y);
+          ctx.lineTo(radialGhostPos.x, radialGhostPos.y);
+          ctx.stroke();
+
+          ctx.font = '11px sans-serif';
+          ctx.fillStyle = '#fda4af';
+          ctx.fillText('وهم الاندفاع القطري (خاطئ)', radialGhostPos.x + 10, radialGhostPos.y + 4);
+          ctx.restore();
+
+          // B: Curved Memory Ghost
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(curvedGhostPos.x, curvedGhostPos.y, 7, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(251, 191, 36, 0.2)';
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(251, 191, 36, 0.7)';
+          ctx.lineWidth = 1.5;
+          ctx.setLineDash([3, 3]);
+          ctx.stroke();
+
+          ctx.font = '11px sans-serif';
+          ctx.fillStyle = '#fde68a';
+          ctx.fillText('وهم القوة الدائرية (خاطئ)', curvedGhostPos.x + 10, curvedGhostPos.y + 4);
+          ctx.restore();
+        }
+
+      } else {
+        // Sling cord when stone is bound
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(center.x, center.y);
+        ctx.lineTo(stonePos.x, stonePos.y);
+        ctx.strokeStyle = '#f59e0b';
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // 7. Stone Object
+      ctx.save();
+      const stoneGrad = ctx.createRadialGradient(stonePos.x - 3, stonePos.y - 3, 2, stonePos.x, stonePos.y, 11);
+      stoneGrad.addColorStop(0, '#ffffff');
+      stoneGrad.addColorStop(0.5, isReleased ? '#38bdf8' : '#10b981');
+      stoneGrad.addColorStop(1, isReleased ? '#0284c7' : '#047857');
+
+      ctx.beginPath();
+      ctx.arc(stonePos.x, stonePos.y, 11, 0, Math.PI * 2);
+      ctx.fillStyle = stoneGrad;
+      ctx.shadowColor = isReleased ? '#38bdf8' : '#10b981';
+      ctx.shadowBlur = 12;
+      ctx.fill();
+      ctx.restore();
+
+      // Stone Label B
+      ctx.save();
+      ctx.font = 'bold 13px sans-serif';
+      ctx.fillStyle = '#ffffff';
+      ctx.fillText(isReleased ? 'B (الحجر)' : 'الحجر', stonePos.x + 14, stonePos.y + 5);
+      ctx.restore();
+
+      // 8. Dynamic Vectors (Velocity & Centripetal force)
+      if (chkShowVectors.checked) {
+        if (!isReleased) {
+          const vScale = 30;
+          const linV = {
+            x: -Math.sin(currentAngle) * vScale,
+            y: Math.cos(currentAngle) * vScale
+          };
+          // Velocity Vector (Tangent)
+          drawArrow(ctx, stonePos.x, stonePos.y, stonePos.x + linV.x, stonePos.y + linV.y, '#38bdf8', 2.5, 8);
+          ctx.fillStyle = '#38bdf8';
+          ctx.font = '12px monospace';
+          ctx.fillText('v (مماسي)', stonePos.x + linV.x + 8, stonePos.y + linV.y);
+
+          // Centripetal Force Vector (Inward)
+          const fScale = 25;
+          const fc = {
+            x: -Math.cos(currentAngle) * fScale,
+            y: -Math.sin(currentAngle) * fScale
+          };
+          drawArrow(ctx, stonePos.x, stonePos.y, stonePos.x + fc.x, stonePos.y + fc.y, '#f43f5e', 2.5, 8);
+          ctx.fillStyle = '#f43f5e';
+          ctx.fillText('F_c (شد القيد)', stonePos.x + fc.x - 40, stonePos.y + fc.y - 8);
+        } else {
+          // Free Velocity Vector
+          const normVx = (releaseVel.x / (radius * omega)) * 40;
+          const normVy = (releaseVel.y / (radius * omega)) * 40;
+          drawArrow(ctx, stonePos.x, stonePos.y, stonePos.x + normVx, stonePos.y + normVy, '#38bdf8', 2.5, 8);
+          ctx.fillStyle = '#38bdf8';
+          ctx.font = '12px monospace';
+          ctx.fillText('v = const', stonePos.x + normVx + 8, stonePos.y + normVy);
+        }
+      }
+    }
+
+    // Main animation loop with delta time
+    function animate(timestamp) {
+      const dt = Math.min((timestamp - lastTimestamp) / 1000, 0.1);
+      lastTimestamp = timestamp;
+
+      update(dt);
+      render();
+
+      requestAnimationFrame(animate);
+    }
+    requestAnimationFrame(animate);
+
+    // KaTeX auto-render on DOM content ready
+    document.addEventListener("DOMContentLoaded", function() {
+      if (typeof renderMathInElement === 'function') {
+        renderMathInElement(document.body, {
+          delimiters: [
+            {left: '$$', right: '$$', display: true},
+            {left: '\\[', right: '\\]', display: true},
+            {left: '\\(', right: '\\)', display: false},
+            {left: '$', right: '$', display: false}
+          ],
+          throwOnError: false
+        });
+      }
+    });
+  </script>
+</body>
+</html>
