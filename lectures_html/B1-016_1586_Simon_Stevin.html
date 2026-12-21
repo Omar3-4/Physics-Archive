@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>سيمون ستيفين: إكليل الكرات (1586)</title>
+    
+    <!-- KaTeX for Mathematical Rendering -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body);"></script>
+
+    <style>
+        :root {
+            --bg-color: #090d16;
+            --card-bg: #151b26;
+            --accent-color: #4cc9f0;
+            --text-color: #e0e0e0;
+            --panel-width: 400px;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Left Side: Canvas & Controls */
+        #viz-container {
+            flex: 1;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            border-left: 1px solid #2d3748;
+        }
+
+        canvas {
+            flex: 1;
+            background-color: var(--bg-color);
+            cursor: crosshair;
+        }
+
+        #controls {
+            padding: 20px;
+            background: rgba(21, 27, 38, 0.9);
+            border-top: 1px solid #2d3748;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 20px;
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        input[type=range] {
+            width: 100%;
+            accent-color: var(--accent-color);
+        }
+
+        /* Right Side: Proof Steps */
+        #info-panel {
+            width: var(--panel-width);
+            background-color: var(--card-bg);
+            padding: 25px;
+            overflow-y: auto;
+            box-shadow: -5px 0 15px rgba(0,0,0,0.5);
+            z-index: 10;
+        }
+
+        .step-card {
+            background: rgba(255,255,255,0.05);
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-right: 4px solid var(--accent-color);
+            transition: transform 0.3s ease;
+        }
+
+        .step-card:hover {
+            transform: scale(1.02);
+        }
+
+        h1 { color: var(--accent-color); font-size: 1.5rem; margin-top: 0; }
+        h2 { color: var(--accent-color); font-size: 1.1rem; }
+        p { line-height: 1.6; font-size: 0.95rem; }
+
+        .math-display {
+            background: #000;
+            padding: 10px;
+            border-radius: 4px;
+            margin: 10px 0;
+            text-align: center;
+        }
+
+        .btn {
+            background: var(--accent-color);
+            color: #000;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .btn:hover { opacity: 0.9; }
+
+        /* Responsive */
+        @media (max-width: 900px) {
+            body { flex-direction: column; overflow: auto; }
+            #info-panel { width: 100%; height: auto; }
+            #viz-container { height: 600px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="info-panel">
+        <h1>مبادئ فن الوزن (1586)</h1>
+        <p>سيمون ستيفين (Simon Stevin)</p>
+
+        <div class="step-card">
+            <h2>1. فرضية "إكليل الكرات"</h2>
+            <p>تخيل مثلثاً موضوعاً أفقياً وعليه طوق مغلق من الكرات المتساوية. الجزء السفلي المتدلي متماثل تماماً، لذا فهو في حالة توازن ذاتي.</p>
+        </div>
+
+        <div class="step-card">
+            <h2>2. استحالة الحركة الأبدية</h2>
+            <p>إذا لم تكن الكرات على الجانبين المائلين متوازنة، سيبدأ الطوق بالدوران. وبما أن كل كرة تحل محل أخرى مطابقة لها، ستستمر الحركة للأبد. هذا "ينافي العقل".</p>
+        </div>
+
+        <div class="step-card">
+            <h2>3. قانون التناسب</h2>
+            <p>القوة المؤثرة لأسفل \(F\) تتناسب طردياً مع طول السطح المائل \(L\). شرط التوازن هو:</p>
+            <div id="math-ratio" class="math-display">
+                $$\frac{F_1}{F_2} = \frac{L_1}{L_2}$$
+            </div>
+        </div>
+
+        <div class="step-card">
+            <h2>4. التطبيق العملي</h2>
+            <p>لحساب القوة اللازمة لموازنة وزن \(W\) على سطح ارتفاعه \(H\) وطوله \(L\):</p>
+            <div id="math-calc" class="math-display">
+                $$F = W \cdot \frac{H}{L}$$
+            </div>
+            <div id="live-calc" style="color: var(--accent-color); font-weight: bold; text-align: center;"></div>
+        </div>
+
+        <div class="step-card">
+            <h2>5. الرؤية الحديثة</h2>
+            <p>ما أثبته ستيفين هندسياً هو أساس حساب المثلثات الميكانيكي:</p>
+            <div class="math-display">
+                $$F = W \sin(\theta)$$
+            </div>
+        </div>
+    </div>
+
+    <div id="viz-container">
+        <canvas id="canvas"></canvas>
+        
+        <div id="controls">
+            <div class="control-group">
+                <label>ارتفاع القمة (H)</label>
+                <input type="range" id="height-slider" min="50" max="300" value="150">
+            </div>
+            <div class="control-group">
+                <label>موضع القمة (X)</label>
+                <input type="range" id="peak-slider" min="100" max="700" value="400">
+            </div>
+            <div class="control-group">
+                <label>عدد الكرات</label>
+                <input type="range" id="ball-slider" min="10" max="40" value="24">
+            </div>
+            <div class="control-group">
+                <label>المحاكاة</label>
+                <button class="btn" id="play-btn">تشغيل الحركة (تخيلي)</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        const heightSlider = document.getElementById('height-slider');
+        const peakSlider = document.getElementById('peak-slider');
+        const ballSlider = document.getElementById('ball-slider');
+        const playBtn = document.getElementById('play-btn');
+        const liveCalc = document.getElementById('live-calc');
+
+        let width, height;
+        let isPlaying = false;
+        let offset = 0;
+
+        // Triangle Geometry
+        let A = { x: 400, y: 150 }; // Peak
+        let B = { x: 150, y: 450 }; // Left Base
+        let C = { x: 650, y: 450 }; // Right Base
+
+        function resize() {
+            width = canvas.clientWidth;
+            height = canvas.clientHeight;
+            canvas.width = width;
+            canvas.height = height;
+            // Center triangle base
+            B.y = C.y = height * 0.7;
+            B.x = width * 0.2;
+            C.x = width * 0.8;
+        }
+
+        window.addEventListener('resize', resize);
+        resize();
+
+        function getDist(p1, p2) {
+            return Math.sqrt((p1.x - p2.x)**2 + (p1.y - p2.y)**2);
+        }
+
+        function drawBall(x, y, radius, color = '#4cc9f0') {
+            ctx.beginPath();
+            ctx.arc(x, y, radius, 0, Math.PI * 2);
+            ctx.fillStyle = color;
+            ctx.fill();
+            ctx.strokeStyle = '#fff';
+            ctx.lineWidth = 1;
+            ctx.stroke();
+            ctx.closePath();
+        }
+
+        function updatePhysics() {
+            A.y = B.y - parseInt(heightSlider.value);
+            A.x = B.x + (parseInt(peakSlider.value) / 800) * (C.x - B.x);
+
+            const L1 = getDist(A, B);
+            const L2 = getDist(A, C);
+            const H = B.y - A.y;
+            const W = 100; // Arbitrary weight unit
+            const F1 = (W * (H / L1)).toFixed(1);
+            const F2 = (W * (H / L2)).toFixed(1);
+
+            liveCalc.innerHTML = `L1: ${L1.toFixed(0)}px | L2: ${L2.toFixed(0)}px <br> القوة النسبية: ${F1} vs ${F2}`;
+            
+            if (isPlaying) {
+                offset += 1.5;
+            }
+        }
+
+        function draw() {
+            ctx.clearRect(0, 0, width, height);
+
+            updatePhysics();
+
+            // Draw Triangle
+            ctx.beginPath();
+            ctx.moveTo(B.x, B.y);
+            ctx.lineTo(A.x, A.y);
+            ctx.lineTo(C.x, C.y);
+            ctx.strokeStyle = '#2d3748';
+            ctx.lineWidth = 3;
+            ctx.stroke();
+            
+            // Draw Base Line
+            ctx.beginPath();
+            ctx.moveTo(B.x, B.y);
+            ctx.lineTo(C.x, C.y);
+            ctx.setLineDash([5, 5]);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            const numBalls = parseInt(ballSlider.value);
+            const L1 = getDist(A, B);
+            const L2 = getDist(A, C);
+            const L3 = getDist(B, C); // Base for the hanging part
+            const totalLength = L1 + L2 + L3 * 1.2; // 1.2 factor for the curve
+            const spacing = totalLength / numBalls;
+
+            // Draw the "Clootcrans" (Wreath of Spheres)
+            for (let i = 0; i < numBalls; i++) {
+                let d = (i * spacing + offset) % totalLength;
+                let bx, by;
+
+                if (d < L1) {
+                    // On Left Incline
+                    let t = d / L1;
+                    bx = A.x * (1 - t) + B.x * t;
+                    by = A.y * (1 - t) + B.y * t;
+                } else if (d < L1 + L2) {
+                    // On Right Incline
+                    let t = (d - L1) / L2;
+                    bx = B.x * (1 - t) + C.x * t; // This logic is simplified for visual
+                    // Correcting path: A -> B, then B -> C (hanging), then C -> A
+                    // Let's use a more logical path: B -> A -> C -> (hanging) -> B
+                }
+            }
+
+            // Refined Path Logic: B -> A -> C -> Hanging Arc -> B
+            const path = [];
+            const segments = 100;
+            // B to A
+            for(let i=0; i<=segments; i++) path.push({x: B.x + (A.x-B.x)*(i/segments), y: B.y + (A.y-B.y)*(i/segments)});
+            // A to C
+            for(let i=1; i<=segments; i++) path.push({x: A.x + (C.x-A.x)*(i/segments), y: A.y + (C.y-A.y)*(i/segments)});
+            // C to B (Arc)
+            for(let i=1; i<=segments; i++) {
+                let t = i/segments;
+                let angle = t * Math.PI;
+                let midX = (B.x + C.x)/2;
+                let midY = (B.y + C.y)/2;
+                let rx = (C.x - B.x)/2;
+                let ry = 80; // Sag depth
+                path.push({
+                    x: midX + rx * Math.cos(angle),
+                    y: midY + ry * Math.sin(angle)
+                });
+            }
+
+            const totalPathLen = path.length;
+            for (let i = 0; i < numBalls; i++) {
+                let pIdx = Math.floor((i * (totalPathLen/numBalls) + offset) % totalPathLen);
+                let pos = path[pIdx];
+                
+                // Color balls on inclines differently to show balance
+                let color = '#4cc9f0';
+                if (pIdx > segments * 2) color = '#7209b7'; // Hanging part
+                
+                drawBall(pos.x, pos.y, 8, color);
+            }
+
+            // Labels
+            ctx.fillStyle = "#fff";
+            ctx.font = "16px Arial";
+            ctx.fillText("A", A.x - 5, A.y - 15);
+            ctx.fillText("B", B.x - 20, B.y + 20);
+            ctx.fillText("C", C.x + 10, C.y + 20);
+
+            // Force Vectors (Visualizing the component of gravity)
+            drawVector(A, B, '#f72585');
+            drawVector(A, C, '#f72585');
+
+            requestAnimationFrame(draw);
+        }
+
+        function drawVector(pStart, pEnd, color) {
+            const angle = Math.atan2(pEnd.y - pStart.y, pEnd.x - pStart.x);
+            const midX = (pStart.x + pEnd.x) / 2;
+            const midY = (pStart.y + pEnd.y) / 2;
+            const len = 50;
+
+            ctx.beginPath();
+            ctx.moveTo(midX, midY);
+            ctx.lineTo(midX + len * Math.cos(angle), midY + len * Math.sin(angle));
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 4;
+            ctx.stroke();
+            
+            // Arrow head
+            ctx.beginPath();
+            ctx.arc(midX + len * Math.cos(angle), midY + len * Math.sin(angle), 4, 0, Math.PI*2);
+            ctx.fillStyle = color;
+            ctx.fill();
+        }
+
+        playBtn.addEventListener('click', () => {
+            isPlaying = !isPlaying;
+            playBtn.textContent = isPlaying ? "إيقاف الحركة" : "تشغيل الحركة (تخيلي)";
+            playBtn.style.background = isPlaying ? "#f72585" : "#4cc9f0";
+        });
+
+        // Initialize KaTeX rendering for dynamic elements if needed
+        document.addEventListener("DOMContentLoaded", function() {
+            renderMathInElement(document.body, {
+                delimiters: [
+                    {left: "$$", right: "$$", display: true},
+                    {left: "\\(", right: "\\)", display: false}
+                ]
+            });
+            draw();
+        });
+    </script>
+</body>
+</html>
