@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تجربة سيمون ستيفن: السقوط الحر (1586)</title>
+    
+    <!-- KaTeX CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <!-- KaTeX JS -->
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body);"></script>
+
+    <style>
+        :root {
+            --bg-color: #090d16;
+            --card-bg: #151b2b;
+            --accent-color: #4cc9f0;
+            --text-color: #e0e0e0;
+            --panel-width: 400px;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Layout */
+        #simulation-container {
+            flex-grow: 1;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            border-left: 1px solid #2d3548;
+        }
+
+        canvas {
+            width: 100%;
+            height: 100%;
+            background-color: var(--bg-color);
+            cursor: crosshair;
+        }
+
+        #info-panel {
+            width: var(--panel-width);
+            background-color: var(--card-bg);
+            padding: 20px;
+            overflow-y: auto;
+            box-shadow: -5px 0 15px rgba(0,0,0,0.5);
+            z-index: 10;
+        }
+
+        /* Controls */
+        .controls {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            background: rgba(21, 27, 43, 0.85);
+            padding: 15px;
+            border-radius: 8px;
+            backdrop-filter: blur(5px);
+            border: 1px solid #2d3548;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            min-width: 250px;
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        label { font-size: 0.9rem; color: var(--accent-color); }
+
+        input[type=range] { width: 100%; cursor: pointer; }
+
+        .btn-group { display: flex; gap: 10px; margin-top: 10px; }
+
+        button {
+            flex: 1;
+            padding: 8px;
+            border: none;
+            border-radius: 4px;
+            background: var(--accent-color);
+            color: #000;
+            font-weight: bold;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+
+        button:hover { opacity: 0.8; }
+        button.secondary { background: #555; color: white; }
+
+        /* Cards */
+        .step-card {
+            background: rgba(255,255,255,0.05);
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-right: 4px solid var(--accent-color);
+        }
+
+        .step-card h3 { margin-top: 0; color: var(--accent-color); font-size: 1.1rem; }
+        .step-card p { font-size: 0.95rem; line-height: 1.6; margin-bottom: 8px; }
+
+        .math-block {
+            background: rgba(0,0,0,0.3);
+            padding: 10px;
+            border-radius: 4px;
+            margin: 10px 0;
+            text-align: center;
+            direction: ltr;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 0.8rem;
+            background: #3f37c9;
+            margin-bottom: 10px;
+        }
+
+        /* Mode Toggle */
+        .mode-selector {
+            display: flex;
+            background: #090d16;
+            border-radius: 20px;
+            padding: 4px;
+            margin-bottom: 10px;
+        }
+
+        .mode-btn {
+            flex: 1;
+            padding: 6px;
+            border-radius: 16px;
+            font-size: 0.8rem;
+            text-align: center;
+            cursor: pointer;
+        }
+
+        .mode-btn.active {
+            background: var(--accent-color);
+            color: #000;
+        }
+
+        /* Responsive */
+        @media (max-width: 900px) {
+            body { flex-direction: column; overflow: auto; }
+            #info-panel { width: 100%; height: auto; }
+            #simulation-container { height: 500px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="info-panel">
+        <div class="badge">الفيزياء التجريبية (1586)</div>
+        <h2 style="margin-top:0;">سيمون ستيفن: سقوط الأجسام</h2>
+        
+        <div class="step-card">
+            <h3>1. السياق التاريخي</h3>
+            <p>قبل جاليليو بـ 30 عاماً، تحدى سيمون ستيفن ويان دي غروت فرضية أرسطو التي سادت لقرون.</p>
+            <div class="math-block">v \propto W</div>
+            <p>ادعى أرسطو أن سرعة السقوط تتناسب طردياً مع الوزن.</p>
+        </div>
+
+        <div class="step-card">
+            <h3>2. التجربة (برج ديلفت)</h3>
+            <p>أُسقطت كرتان من الرصاص من ارتفاع 30 قدماً (9.144 متر). إحداهما تزن 10 أضعاف الأخرى.</p>
+            <div class="math-block">\frac{W_1}{W_2} = 10 \implies t_1 = \frac{t_2}{10} \text{ (Aristotle)}</div>
+        </div>
+
+        <div class="step-card">
+            <h3>3. النتيجة المذهلة</h3>
+            <p>سمع المراقبون صوت ارتطام واحد فقط على اللوح الخشبي، مما يعني أن الزمن متساوٍ تماماً.</p>
+            <div class="math-block">t_1 = t_2 \approx 1.365 \text{ s}</div>
+        </div>
+
+        <div class="step-card">
+            <h3>4. التحليل الحديث</h3>
+            <p>تتسارع جميع الأجسام بنفس المعدل $g$ في غياب مقاومة الهواء، لأن الكتلة تُلغى من معادلة الحركة:</p>
+            <div class="math-block">F = ma \implies mg = ma \implies a = g</div>
+        </div>
+    </div>
+
+    <div id="simulation-container">
+        <canvas id="canvas"></canvas>
+
+        <div class="controls">
+            <div class="mode-selector">
+                <div id="mode-stevin" class="mode-btn active" onclick="setMode('stevin')">واقع ستيفن (الحقيقة)</div>
+                <div id="mode-aristotle" class="mode-btn" onclick="setMode('aristotle')">فرضية أرسطو</div>
+            </div>
+
+            <div class="control-group">
+                <label>نسبة الوزن (الثقيلة : الخفيفة): <span id="mass-val">10</span>x</label>
+                <input type="range" id="massRatio" min="1" max="20" step="1" value="10">
+            </div>
+
+            <div class="control-group">
+                <label>الارتفاع: <span id="height-val">30</span> قدم</label>
+                <input type="range" id="heightRange" min="10" max="100" step="5" value="30">
+            </div>
+
+            <div class="btn-group">
+                <button id="playBtn">تشغيل</button>
+                <button id="resetBtn" class="secondary">إعادة ضبط</button>
+            </div>
+            
+            <div style="font-size: 0.8rem; color: #888; margin-top: 5px; text-align: center;">
+                الزمن المنقضي: <span id="timer" style="color: white;">0.00</span> ثانية
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        const playBtn = document.getElementById('playBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const massSlider = document.getElementById('massRatio');
+        const heightSlider = document.getElementById('heightRange');
+        const timerDisplay = document.getElementById('timer');
+
+        // Physics Constants
+        const G = 9.81; // m/s^2
+        const FEET_TO_METERS = 0.3048;
+        let pixelsPerMeter = 40;
+
+        // State
+        let isPlaying = false;
+        let time = 0;
+        let mode = 'stevin'; // 'stevin' or 'aristotle'
+        let heightFeet = 30;
+        let massRatio = 10;
+        let animationId;
+
+        // Objects
+        let ball1 = { y: 0, v: 0, mass: 10, color: '#4cc9f0', size: 15 }; // Heavy
+        let ball2 = { y: 0, v: 0, mass: 1, color: '#f72585', size: 8 };   // Light
+        let impactOccurred = false;
+
+        function init() {
+            resize();
+            resetSim();
+            window.addEventListener('resize', resize);
+        }
+
+        function resize() {
+            canvas.width = canvas.clientWidth;
+            canvas.height = canvas.clientHeight;
+            pixelsPerMeter = (canvas.height * 0.7) / (100 * FEET_TO_METERS);
+            draw();
+        }
+
+        function resetSim() {
+            isPlaying = false;
+            time = 0;
+            impactOccurred = false;
+            playBtn.textContent = 'تشغيل';
+            
+            heightFeet = parseFloat(heightSlider.value);
+            massRatio = parseFloat(massSlider.value);
+            
+            const hMeters = heightFeet * FEET_TO_METERS;
+            ball1.y = 0; ball1.v = 0; ball1.size = 12 + (massRatio * 0.5);
+            ball2.y = 0; ball2.v = 0;
+            
+            document.getElementById('mass-val').textContent = massRatio;
+            document.getElementById('height-val').textContent = heightFeet;
+            timerDisplay.textContent = "0.00";
+            
+            draw();
+        }
+
+        function setMode(m) {
+            mode = m;
+            document.getElementById('mode-stevin').classList.toggle('active', mode === 'stevin');
+            document.getElementById('mode-aristotle').classList.toggle('active', mode === 'aristotle');
+            resetSim();
+        }
+
+        function update() {
+            if (!isPlaying) return;
+
+            const dt = 0.016; // 60fps approx
+            const hMeters = heightFeet * FEET_TO_METERS;
+
+            if (mode === 'stevin') {
+                // Both fall with g
+                if (ball1.y < hMeters) {
+                    ball1.v += G * dt;
+                    ball1.y += ball1.v * dt;
+                }
+                if (ball2.y < hMeters) {
+                    ball2.v += G * dt;
+                    ball2.y += ball2.v * dt;
+                }
+            } else {
+                // Aristotle: Velocity proportional to mass
+                // We'll normalize so the heavy ball falls at a "natural" speed
+                const baseV = Math.sqrt(2 * G * ball1.y) || 0.5;
+                const v1 = 5 * (massRatio / 10); 
+                const v2 = 5 * (1 / 10);
+
+                if (ball1.y < hMeters) {
+                    ball1.v = v1; 
+                    ball1.y += ball1.v * dt * 2; // Scaled for visual
+                }
+                if (ball2.y < hMeters) {
+                    ball2.v = v2;
+                    ball2.y += ball2.v * dt * 2;
+                }
+            }
+
+            // Clamp to ground
+            if (ball1.y >= hMeters) { ball1.y = hMeters; }
+            if (ball2.y >= hMeters) { ball2.y = hMeters; }
+
+            if (ball1.y >= hMeters && ball2.y >= hMeters) {
+                isPlaying = false;
+                playBtn.textContent = 'انتهى';
+            }
+
+            time += dt;
+            timerDisplay.textContent = time.toFixed(2);
+            
+            draw();
+            animationId = requestAnimationFrame(update);
+        }
+
+        function draw() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            const startX = canvas.width / 2;
+            const startY = 50;
+            const hMeters = heightFeet * FEET_TO_METERS;
+            const groundY = startY + hMeters * pixelsPerMeter;
+
+            // Draw Tower (Simplified)
+            ctx.strokeStyle = '#2d3548';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(startX - 60, startY - 20, 120, groundY - startY + 20);
+            
+            // Tower Details
+            ctx.fillStyle = '#1a2233';
+            ctx.fillRect(startX - 60, startY - 20, 120, groundY - startY + 20);
+            
+            // Windows
+            ctx.fillStyle = '#090d16';
+            for(let i=0; i<5; i++) {
+                ctx.fillRect(startX - 10, startY + 20 + i*50, 20, 30);
+            }
+
+            // Ground (Wooden Board)
+            ctx.fillStyle = '#5d4037';
+            ctx.fillRect(startX - 150, groundY, 300, 15);
+            ctx.fillStyle = '#8d6e63';
+            ctx.fillRect(startX - 150, groundY, 300, 3);
+
+            // Labels
+            ctx.fillStyle = '#aaa';
+            ctx.font = '14px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText(`الارتفاع: ${heightFeet} قدم`, startX - 120, startY);
+
+            // Draw Balls
+            // Ball 1 (Heavy)
+            const b1y = startY + ball1.y * pixelsPerMeter;
+            drawBall(startX - 30, b1y, ball1.size, ball1.color, "ثقيلة");
+
+            // Ball 2 (Light)
+            const b2y = startY + ball2.y * pixelsPerMeter;
+            drawBall(startX + 30, b2y, ball2.size, ball2.color, "خفيفة");
+
+            // Impact Sound Visualizer
+            if (ball1.y >= hMeters && !impactOccurred) {
+                drawImpact(startX - 30, groundY);
+            }
+            if (ball2.y >= hMeters && !impactOccurred) {
+                drawImpact(startX + 30, groundY);
+            }
+        }
+
+        function drawBall(x, y, radius, color, label) {
+            ctx.beginPath();
+            ctx.arc(x, y, radius, 0, Math.PI * 2);
+            ctx.fillStyle = color;
+            ctx.fill();
+            ctx.shadowBlur = 15;
+            ctx.shadowColor = color;
+            ctx.stroke();
+            ctx.shadowBlur = 0;
+
+            ctx.fillStyle = 'white';
+            ctx.font = '12px Arial';
+            ctx.fillText(label, x, y - radius - 5);
+        }
+
+        function drawImpact(x, y) {
+            ctx.beginPath();
+            ctx.strokeStyle = 'white';
+            ctx.arc(x, y, 20 * (Math.sin(Date.now()/100)+1), 0, Math.PI*2);
+            ctx.stroke();
+        }
+
+        playBtn.addEventListener('click', () => {
+            if (isPlaying) {
+                isPlaying = false;
+                playBtn.textContent = 'استئناف';
+                cancelAnimationFrame(animationId);
+            } else {
+                if (ball1.y >= heightFeet * FEET_TO_METERS) resetSim();
+                isPlaying = true;
+                playBtn.textContent = 'إيقاف';
+                update();
+            }
+        });
+
+        resetBtn.addEventListener('click', resetSim);
+        massSlider.addEventListener('input', resetSim);
+        heightSlider.addEventListener('input', resetSim);
+
+        // Initialize
+        init();
+    </script>
+</body>
+</html>
