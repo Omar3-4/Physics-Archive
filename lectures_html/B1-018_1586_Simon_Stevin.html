@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>سيمون ستيفين: مبادئ علم السوائل الساكنة (1586)</title>
+    
+    <!-- KaTeX for Mathematical Rendering -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body);"></script>
+
+    <style>
+        :root {
+            --bg-color: #090d16;
+            --card-bg: #151b26;
+            --accent-color: #4cc9f0;
+            --text-color: #e0e0e0;
+            --highlight: #f72585;
+            --water-color: rgba(76, 201, 240, 0.4);
+            --column-color: rgba(247, 37, 133, 0.3);
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        header {
+            padding: 1rem 2rem;
+            background: #1a2233;
+            border-bottom: 1px solid #333;
+            text-align: center;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 1.5rem;
+            color: var(--accent-color);
+        }
+
+        main {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        #canvas-container {
+            flex: 2;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        canvas {
+            background: #0d1117;
+            border-radius: 8px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+            max-width: 100%;
+            max-height: 70vh;
+        }
+
+        #controls {
+            width: 100%;
+            max-width: 600px;
+            margin-top: 20px;
+            background: var(--card-bg);
+            padding: 15px;
+            border-radius: 8px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            font-size: 0.9rem;
+            margin-bottom: 5px;
+            color: var(--accent-color);
+        }
+
+        input[type=range] {
+            width: 100%;
+            cursor: pointer;
+        }
+
+        #info-panel {
+            flex: 1;
+            background: #0f172a;
+            padding: 20px;
+            overflow-y: auto;
+            border-right: 1px solid #333;
+            box-shadow: -5px 0 15px rgba(0,0,0,0.3);
+        }
+
+        .step-card {
+            background: var(--card-bg);
+            border-right: 4px solid var(--accent-color);
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 4px;
+            transition: transform 0.2s;
+        }
+
+        .step-card:hover {
+            transform: scale(1.02);
+        }
+
+        .step-card h3 {
+            margin-top: 0;
+            color: var(--accent-color);
+            font-size: 1.1rem;
+        }
+
+        .math-display {
+            background: rgba(0,0,0,0.2);
+            padding: 10px;
+            border-radius: 4px;
+            margin: 10px 0;
+            text-align: center;
+        }
+
+        .vessel-selector {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+            grid-column: span 2;
+        }
+
+        .vessel-btn {
+            flex: 1;
+            padding: 8px;
+            background: #2d3748;
+            border: 1px solid #4a5568;
+            color: white;
+            cursor: pointer;
+            border-radius: 4px;
+        }
+
+        .vessel-btn.active {
+            background: var(--accent-color);
+            color: #000;
+            font-weight: bold;
+        }
+
+        .stats {
+            grid-column: span 2;
+            display: flex;
+            justify-content: space-around;
+            font-family: monospace;
+            font-size: 1.1rem;
+            color: #00ffcc;
+            background: #000;
+            padding: 10px;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #090d16;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #333;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>سيمون ستيفين: مفارقة الهيدروستاتيكا (1586)</h1>
+</header>
+
+<main>
+    <!-- Right Side: Educational Content -->
+    <div id="info-panel">
+        <div class="step-card">
+            <h3>1. السياق التاريخي</h3>
+            <p>في عام 1586، واجه سيمون ستيفين "المفارقة الهيدروستاتيكية": لماذا يتساوى الضغط عند القاعدة رغم اختلاف كمية الماء؟</p>
+        </div>
+
+        <div class="step-card">
+            <h3>2. فرضية العمود التخيلي</h3>
+            <p>افترض ستيفين أن القوة المؤثرة على القاعدة $A$ تعتمد فقط على "العمود الرأسي" المقام فوقها مباشرة.</p>
+            <div class="math-display">
+                $$ F = \rho \times A \times h $$
+            </div>
+        </div>
+
+        <div class="step-card">
+            <h3>3. تحليل الحالات</h3>
+            <p>• <b>الإناء المتسع:</b> الجدران المائلة تحمل الوزن الزائد.</p>
+            <p>• <b>الإناء الضيق:</b> الجدران تضغط للأسفل لتعويض نقص الوزن.</p>
+        </div>
+
+        <div class="step-card">
+            <h3>4. الحساب الحالي</h3>
+            <div id="live-math">
+                <!-- Dynamic math will be injected here -->
+            </div>
+        </div>
+
+        <div class="step-card">
+            <h3>5. العدسة الحديثة</h3>
+            <p>نعلم اليوم أن الضغط $P$ هو:</p>
+            <div class="math-display">
+                $$ P = \rho \cdot g \cdot h $$
+            </div>
+            <p>وهو مستقل تماماً عن شكل الإناء أو الحجم الكلي للسائل.</p>
+        </div>
+    </div>
+
+    <!-- Left Side: Interactive Canvas -->
+    <div id="canvas-container">
+        <canvas id="stevinCanvas"></canvas>
+        
+        <div id="controls">
+            <div class="vessel-selector">
+                <button class="vessel-btn active" onclick="setVessel('cylindrical')">أسطواني</button>
+                <button class="vessel-btn" onclick="setVessel('widening')">متسع للأعلى</button>
+                <button class="vessel-btn" onclick="setVessel('narrowing')">ضيق للأعلى</button>
+            </div>
+
+            <div class="control-group">
+                <label>الارتفاع ($h$): <span id="val-h">2.0</span> قدم</label>
+                <input type="range" id="slider-h" min="0.5" max="4.0" step="0.1" value="2.0">
+            </div>
+
+            <div class="control-group">
+                <label>مساحة القاعدة ($A$): <span id="val-a">1.0</span> قدم²</label>
+                <input type="range" id="slider-a" min="0.5" max="2.5" step="0.1" value="1.0">
+            </div>
+
+            <div class="stats">
+                <div>القوة على القاعدة: <span id="stat-force">125.0</span> رطل</div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<script>
+    const canvas = document.getElementById('stevinCanvas');
+    const ctx = canvas.getContext('2d');
+    
+    // State
+    let vesselType = 'cylindrical';
+    let h = 2.0; // feet
+    let A = 1.0; // sq feet (side of square base)
+    const rho = 62.5; // lbs per cubic foot (Stevin's value)
+    
+    // UI Elements
+    const sliderH = document.getElementById('slider-h');
+    const sliderA = document.getElementById('slider-a');
+    const valH = document.getElementById('val-h');
+    const valA = document.getElementById('val-a');
+    const statForce = document.getElementById('stat-force');
+    const liveMath = document.getElementById('live-math');
+
+    function setVessel(type) {
+        vesselType = type;
+        document.querySelectorAll('.vessel-btn').forEach(btn => {
+            btn.classList.remove('active');
+            if(btn.innerText.includes(type === 'cylindrical' ? 'أسطواني' : type === 'widening' ? 'متسع' : 'ضيق')) {
+                btn.classList.add('active');
+            }
+        });
+        update();
+    }
+
+    function resize() {
+        canvas.width = canvas.parentElement.clientWidth * 0.9;
+        canvas.height = canvas.parentElement.clientHeight * 0.6;
+    }
+
+    window.addEventListener('resize', resize);
+    resize();
+
+    function update() {
+        h = parseFloat(sliderH.value);
+        A = parseFloat(sliderA.value);
+        
+        valH.innerText = h.toFixed(1);
+        valA.innerText = A.toFixed(1);
+        
+        const force = rho * A * h;
+        statForce.innerText = force.toFixed(1);
+
+        // Update KaTeX explanation
+        liveMath.innerHTML = `
+            بناءً على القيم الحالية:<br>
+            المساحة $A = ${A.toFixed(1)} \\text{ ft}^2$<br>
+            الارتفاع $h = ${h.toFixed(1)} \\text{ ft}$<br>
+            القوة $F = 62.5 \\times ${A.toFixed(1)} \\times ${h.toFixed(1)} = ${force.toFixed(1)} \\text{ lbs}$
+        `;
+        renderMathInElement(liveMath);
+        
+        draw();
+    }
+
+    function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        
+        const centerX = canvas.width / 2;
+        const baseY = canvas.height - 50;
+        const scale = 80; // pixels per foot
+        
+        const baseWidthPx = Math.sqrt(A) * scale;
+        const heightPx = h * scale;
+        const topY = baseY - heightPx;
+        
+        let topWidthPx;
+        if (vesselType === 'cylindrical') topWidthPx = baseWidthPx;
+        else if (vesselType === 'widening') topWidthPx = baseWidthPx * 2.5;
+        else topWidthPx = baseWidthPx * 0.3;
+
+        // 1. Draw the "Imaginary Column" (Stevin's Proof Core)
+        ctx.setLineDash([5, 5]);
+        ctx.strokeStyle = '#f72585';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(centerX - baseWidthPx/2, topY, baseWidthPx, heightPx);
+        
+        // Label the column
+        ctx.fillStyle = '#f72585';
+        ctx.font = '12px Arial';
+        ctx.fillText("العمود التخيلي", centerX - baseWidthPx/2, topY - 10);
+        ctx.setLineDash([]);
+
+        // 2. Draw Water
+        ctx.beginPath();
+        ctx.moveTo(centerX - baseWidthPx/2, baseY);
+        ctx.lineTo(centerX + baseWidthPx/2, baseY);
+        ctx.lineTo(centerX + topWidthPx/2, topY);
+        ctx.lineTo(centerX - topWidthPx/2, topY);
+        ctx.closePath();
+        ctx.fillStyle = 'rgba(76, 201, 240, 0.3)';
+        ctx.fill();
+        
+        // 3. Draw Vessel Walls
+        ctx.beginPath();
+        ctx.moveTo(centerX - topWidthPx/2, topY);
+        ctx.lineTo(centerX - baseWidthPx/2, baseY);
+        ctx.lineTo(centerX + baseWidthPx/2, baseY);
+        ctx.lineTo(centerX + topWidthPx/2, topY);
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        // 4. Draw Pressure Vectors on Base
+        const numArrows = 5;
+        for(let i=0; i<numArrows; i++) {
+            const x = (centerX - baseWidthPx/2) + (baseWidthPx / (numArrows-1)) * i;
+            drawArrow(ctx, x, baseY, x, baseY + 30, '#00ffcc');
+        }
+
+        // 5. Annotations
+        ctx.fillStyle = '#ffffff';
+        ctx.textAlign = 'center';
+        ctx.fillText(`القاعدة A = ${A.toFixed(1)} قدم مربع`, centerX, baseY + 45);
+        
+        // Height indicator
+        ctx.beginPath();
+        ctx.moveTo(centerX + Math.max(baseWidthPx, topWidthPx)/2 + 20, baseY);
+        ctx.lineTo(centerX + Math.max(baseWidthPx, topWidthPx)/2 + 20, topY);
+        ctx.strokeStyle = '#4cc9f0';
+        ctx.stroke();
+        ctx.fillText(`h = ${h.toFixed(1)} قدم`, centerX + Math.max(baseWidthPx, topWidthPx)/2 + 50, (baseY + topY)/2);
+    }
+
+    function drawArrow(context, fromx, fromy, tox, toy, color) {
+        const headlen = 10;
+        const dx = tox - fromx;
+        const dy = toy - fromy;
+        const angle = Math.atan2(dy, dx);
+        context.strokeStyle = color;
+        context.lineWidth = 2;
+        context.beginPath();
+        context.moveTo(fromx, fromy);
+        context.lineTo(tox, toy);
+        context.lineTo(tox - headlen * Math.cos(angle - Math.PI / 6), toy - headlen * Math.sin(angle - Math.PI / 6));
+        context.moveTo(tox, toy);
+        context.lineTo(tox - headlen * Math.cos(angle + Math.PI / 6), toy - headlen * Math.sin(angle + Math.PI / 6));
+        context.stroke();
+    }
+
+    sliderH.addEventListener('input', update);
+    sliderA.addEventListener('input', update);
+
+    // Initial call
+    setTimeout(update, 500);
+</script>
+
+</body>
+</html>
