@@ -1,0 +1,1193 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>كتابات قديمة عن الحركة (De Motu Antiquiora 1590) - غاليليو غاليلي</title>
+  
+  <!-- KaTeX CSS & JS -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
+
+  <style>
+    :root {
+      --bg-dark: #090d16;
+      --panel-bg: #111726;
+      --card-bg: #182238;
+      --accent-gold: #e5b567;
+      --accent-cyan: #38bdf8;
+      --accent-emerald: #34d399;
+      --accent-rose: #f43f5e;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border-color: #26334d;
+      --font-body: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      font-family: var(--font-body);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    header {
+      background: linear-gradient(180deg, #131c31 0%, var(--bg-dark) 100%);
+      padding: 14px 24px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .title-group h1 {
+      font-size: 1.35rem;
+      color: var(--accent-gold);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .title-group p {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .app-container {
+      display: grid;
+      grid-template-columns: 1fr 440px;
+      flex: 1;
+      min-height: calc(100vh - 72px);
+    }
+
+    @media (max-width: 1024px) {
+      .app-container {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Left Canvas Column */
+    .viewport-container {
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-dark);
+      position: relative;
+      border-left: 1px solid var(--border-color);
+    }
+
+    .canvas-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 18px;
+      background: rgba(17, 23, 38, 0.85);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border-color);
+      z-index: 10;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .mode-pills {
+      display: flex;
+      gap: 6px;
+      background: #0d1322;
+      padding: 4px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+    }
+
+    .mode-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 6px 12px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .mode-btn.active {
+      background: var(--accent-gold);
+      color: #0b0f19;
+      box-shadow: 0 0 10px rgba(229, 181, 103, 0.3);
+    }
+
+    .sim-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-action {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      padding: 6px 14px;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s;
+    }
+
+    .btn-action:hover {
+      background: #222f4c;
+      border-color: var(--accent-cyan);
+    }
+
+    .canvas-wrapper {
+      position: relative;
+      flex: 1;
+      min-height: 480px;
+      overflow: hidden;
+    }
+
+    canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+    }
+
+    canvas:active {
+      cursor: grabbing;
+    }
+
+    /* Live Telemetry Overlay */
+    .telemetry-card {
+      position: absolute;
+      bottom: 14px;
+      right: 14px;
+      background: rgba(17, 23, 38, 0.88);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 12px 16px;
+      font-size: 0.82rem;
+      color: var(--text-main);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+      max-width: 380px;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .telemetry-card h4 {
+      color: var(--accent-gold);
+      font-size: 0.85rem;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .telemetry-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px 12px;
+    }
+
+    /* Right Step-by-Step Panel */
+    .sidebar-panel {
+      background: var(--panel-bg);
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      max-height: calc(100vh - 72px);
+    }
+
+    .sidebar-section {
+      padding: 18px 20px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .sidebar-section h2 {
+      font-size: 1.05rem;
+      color: var(--accent-gold);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .controls-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    .control-item {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .control-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .control-header span:last-child {
+      color: var(--accent-cyan);
+      font-weight: bold;
+    }
+
+    input[type=range] {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 6px;
+      background: #1f2a40;
+      border-radius: 3px;
+      outline: none;
+    }
+
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--accent-gold);
+      cursor: pointer;
+      box-shadow: 0 0 6px rgba(229, 181, 103, 0.6);
+    }
+
+    select {
+      background: var(--card-bg);
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+      padding: 7px 10px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      outline: none;
+      cursor: pointer;
+    }
+
+    /* Step Cards */
+    .step-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 14px;
+      margin-bottom: 14px;
+      transition: all 0.25s;
+    }
+
+    .step-card.active {
+      border-color: var(--accent-cyan);
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.15);
+    }
+
+    .step-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .step-number {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--accent-cyan);
+      color: #0b0f19;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      font-size: 0.75rem;
+    }
+
+    .step-title {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .step-body {
+      font-size: 0.82rem;
+      line-height: 1.6;
+      color: var(--text-muted);
+    }
+
+    .math-block {
+      background: #0d1424;
+      padding: 8px 10px;
+      border-radius: 6px;
+      margin: 8px 0;
+      border-right: 3px solid var(--accent-gold);
+      font-size: 0.85rem;
+      overflow-x: auto;
+      direction: ltr;
+      text-align: left;
+    }
+
+    .quote-box {
+      font-style: italic;
+      color: #cbd5e1;
+      border-right: 3px solid var(--accent-emerald);
+      padding: 8px 12px;
+      background: rgba(52, 211, 153, 0.06);
+      border-radius: 0 6px 6px 0;
+      margin: 10px 0;
+      font-size: 0.8rem;
+      line-height: 1.6;
+    }
+
+    .flaw-box {
+      background: rgba(244, 63, 94, 0.08);
+      border: 1px solid rgba(244, 63, 94, 0.3);
+      border-radius: 8px;
+      padding: 12px;
+      margin-top: 12px;
+      font-size: 0.82rem;
+    }
+
+    .flaw-box h5 {
+      color: var(--accent-rose);
+      font-size: 0.86rem;
+      margin-bottom: 4px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="title-group">
+      <h1>
+        <span>كتابات قديمة عن الحركة (De Motu Antiquiora)</span>
+        <span style="font-size: 0.75rem; background: rgba(229,181,103,0.15); color: var(--accent-gold); border: 1px solid var(--accent-gold); border-radius: 4px; padding: 2px 6px;">1590 م</span>
+      </h1>
+      <p>غاليليو غاليلي (بيزا) — دحض السقوط الأرسطي بالطفو الأرخميدي، وتخفيف الجاذبية على السطح المائل</p>
+    </div>
+    <div style="font-size: 0.8rem; color: var(--text-muted); direction: ltr;">
+      Archimedean Dynamics vs Aristotelian Physics
+    </div>
+  </header>
+
+  <div class="app-container">
+    <!-- Viewport Canvas Left -->
+    <div class="viewport-container">
+      <div class="canvas-toolbar">
+        <div class="mode-pills">
+          <button class="mode-btn active" id="btnModeIncline" onclick="setMode('incline')">1. السطح المائل (الرافعة)</button>
+          <button class="mode-btn" id="btnModeBuoyancy" onclick="setMode('buoyancy')">2. الطفو الأرخميدي</button>
+          <button class="mode-btn" id="btnModeImpetus" onclick="setMode('impetus')">3. الحافز المعاكس</button>
+        </div>
+
+        <div class="sim-controls">
+          <button class="btn-action" id="btnPlayPause" onclick="togglePlay()">
+            <span id="playIcon">⏸</span> <span id="playText">إيقاف مؤقت</span>
+          </button>
+          <button class="btn-action" onclick="resetSim()">↺ إعادة البدء</button>
+        </div>
+      </div>
+
+      <div class="canvas-wrapper" id="canvasContainer">
+        <canvas id="simCanvas"></canvas>
+      </div>
+
+      <!-- Telemetry Readout -->
+      <div class="telemetry-card" id="telemetryBox">
+        <h4>
+          <span>قراءات القياس الهندسية</span>
+          <span style="color: var(--accent-cyan); font-family: monospace;" id="clockReadout">t = 0.00s</span>
+        </h4>
+        <div class="telemetry-grid" id="telemetryGrid">
+          <!-- Dynamically populated via JS -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Sidebar Content -->
+    <div class="sidebar-panel">
+      <!-- Interactive Parameters Controls -->
+      <div class="sidebar-section">
+        <h2>🎛️ المعاملات الفيزيائية والتجريبية</h2>
+        <div class="controls-grid" id="dynamicControls">
+          <!-- Populated by JS based on current mode -->
+        </div>
+      </div>
+
+      <!-- Historical Step-by-Step Proof -->
+      <div class="sidebar-section">
+        <h2>📜 خطوات البرهان الرياضي والفيزيائي</h2>
+
+        <!-- Step 1 -->
+        <div class="step-card active" id="cardStep1">
+          <div class="step-header">
+            <span class="step-number">1</span>
+            <span class="step-title">دحض أرسطو عبر هيدروستاتيكا أرخميدس</span>
+          </div>
+          <div class="step-body">
+            ادعى أرسطو أن سرعة السقوط $v \propto \frac{W}{R}$. برهن غاليليو أن المقاومة ليست مانعاً خمولياً فقط، بل قوة طفو تطرح وزناً مكافئاً لحجم الوسط المزاح $B = V \rho_{\text{med}}$. القوة المحركة ليست $W$ بل:
+            <div class="math-block">
+              $$F_{\text{eff}} = W - B = V(\rho_{\text{body}} - \rho_{\text{med}})$$
+            </div>
+            إذا تساوت الكثافتان ($\rho_1 = \rho_2$) ينعدم الميل للحركة نهائياً مهما بلغ وزن الجسم.
+          </div>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="step-card" id="cardStep2">
+          <div class="step-header">
+            <span class="step-number">2</span>
+            <span class="step-title">السطح المائل: تخفيف منتظم لجاذبية السقوط</span>
+          </div>
+          <div class="step-body">
+            استعار غاليليو مبدأ الروافع (جوردانوس دي نيموري): لقطع مسافة المنحدر $L$، لا يرتفع الجسم رأسياً إلا بمقدار $h$. الثقل الموازن المعلق $p$ يحقق التوازن السكوني إذا كافأ النسبة الهندسية:
+            <div class="math-block">
+              $$\frac{p}{W} = \frac{h}{L} \implies W_{\text{incline}} = W \cdot \frac{h}{L}$$
+            </div>
+            السطح المائل ليس إلا آلة لتخفيف الفعل الثقلي بنسبة هندسية ثابتة ومحكمة.
+          </div>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="step-card" id="cardStep3">
+          <div class="step-header">
+            <span class="step-number">3</span>
+            <span class="step-title">لغز التسارع: نظرية الحافز المعاكس (1590)</span>
+          </div>
+          <div class="step-body">
+            لتفسير سبب بطء الحركة في اللحظات الأولى بعد الإفلات، افترض غاليليو وجود "حافز معاكس" مكتسب من السكون أو الرفع $I(t)$، يضمحل سريعاً حتى يصل الجسم لسرعته المنتظمة:
+            <div class="math-block">
+              $$W_{\text{net}}(t) = W_{\text{eff}} - I_0 e^{-k t}$$
+            </div>
+            <div class="quote-box">
+              "إن الحركة على السطح المائل سقوط مقيد بنسب الروافع، وحافز السكون المعاكس يضمحل تدريجياً لتنال الطبيعة سرعتها الكاملة."
+            </div>
+          </div>
+        </div>
+
+        <!-- Epistemological Gap & Historical Note -->
+        <div class="flaw-box">
+          <h5>⚠️ الثغرة التي صححها غاليليو لاحقاً (1638)</h5>
+          خلط غاليليو في مخطوطة 1590 بين <strong>القوة والسرعة</strong> ($v \propto F_{\text{eff}}$) متأثراً بالكينماتيكا القديمة، واعتبر التسارع ظاهرة عابرة ومؤقتة. ولم يكتشف أن السقوط الطبيعي تسارع دائم ($s \propto t^2$) إلا بعد عقد كامل من التجارب الدقيقة في بادوا (1604).
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // --- Simulation State ---
+    const state = {
+      mode: 'incline', // 'incline', 'buoyancy', 'impetus'
+      running: true,
+      time: 0,
+      lastTimestamp: 0,
+      timeScale: 1.0,
+
+      // Incline Parameters
+      inclineLength: 12, // braccia
+      inclineHeight: 3.5, // braccia
+      ballWeight: 60, // libbre
+      counterweightActive: true,
+
+      // Hydrostatic Parameters
+      medium: 'water', // 'air', 'water', 'oil', 'vacuum'
+      sphere1Mat: 'lead', // Lead: 11.3
+      sphere2Mat: 'iron', // Iron: 7.8
+
+      // Impetus Simulation
+      impetusDecayRate: 1.8,
+      comparisonWithModern: true,
+
+      // Simulation positions
+      inclinePos: 0, // distance along incline (0 to L)
+      inclineVel: 0,
+      fall1Pos: 0,
+      fall2Pos: 0,
+      impetusPosGalileo: 0,
+      impetusPosModern: 0,
+      impetusVelGalileo: 0,
+      impetusVelModern: 0
+    };
+
+    // Material Densities (Specific Gravity approx)
+    const densities = {
+      lead: 11.3,
+      iron: 7.8,
+      wood: 0.7,
+      gold: 19.3
+    };
+
+    const mediumDensities = {
+      vacuum: 0.0,
+      air: 0.0012,
+      water: 1.0,
+      oil: 1.45
+    };
+
+    const canvas = document.getElementById('simCanvas');
+    const ctx = canvas.getContext('2d');
+    let animationFrameId = null;
+
+    // HiDPI Canvas setup
+    function resizeCanvas() {
+      const wrapper = document.getElementById('canvasContainer');
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = wrapper.clientWidth * dpr;
+      canvas.height = wrapper.clientHeight * dpr;
+      ctx.resetTransform();
+      ctx.scale(dpr, dpr);
+    }
+
+    window.addEventListener('resize', resizeCanvas);
+
+    // Mode Switching
+    function setMode(newMode) {
+      state.mode = newMode;
+      document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+      if (newMode === 'incline') document.getElementById('btnModeIncline').classList.add('active');
+      if (newMode === 'buoyancy') document.getElementById('btnModeBuoyancy').classList.add('active');
+      if (newMode === 'impetus') document.getElementById('btnModeImpetus').classList.add('active');
+
+      // Highlight step cards
+      document.querySelectorAll('.step-card').forEach(c => c.classList.remove('active'));
+      if (newMode === 'incline') document.getElementById('cardStep2').classList.add('active');
+      if (newMode === 'buoyancy') document.getElementById('cardStep1').classList.add('active');
+      if (newMode === 'impetus') document.getElementById('cardStep3').classList.add('active');
+
+      resetSim();
+      updateDynamicControls();
+      renderMathInElement(document.body);
+    }
+
+    function togglePlay() {
+      state.running = !state.running;
+      document.getElementById('playIcon').textContent = state.running ? '⏸' : '▶';
+      document.getElementById('playText').textContent = state.running ? 'إيقاف مؤقت' : 'تشغيل';
+    }
+
+    function resetSim() {
+      state.time = 0;
+      state.inclinePos = 0;
+      state.inclineVel = 0;
+      state.fall1Pos = 0;
+      state.fall2Pos = 0;
+      state.impetusPosGalileo = 0;
+      state.impetusPosModern = 0;
+      state.impetusVelGalileo = 0;
+      state.impetusVelModern = 0;
+      state.lastTimestamp = performance.now();
+    }
+
+    // Dynamic UI Controls depending on Mode
+    function updateDynamicControls() {
+      const container = document.getElementById('dynamicControls');
+      container.innerHTML = '';
+
+      if (state.mode === 'incline') {
+        container.innerHTML = `
+          <div class="control-item">
+            <div class="control-header">
+              <span>طول السطح المائل (L)</span>
+              <span id="valL">${state.inclineLength.toFixed(1)} braccia</span>
+            </div>
+            <input type="range" min="6" max="18" step="0.5" value="${state.inclineLength}" 
+              oninput="state.inclineLength = parseFloat(this.value); document.getElementById('valL').textContent = this.value + ' braccia'; resetSim();">
+          </div>
+          <div class="control-item">
+            <div class="control-header">
+              <span>ارتفاع السطح الرأسي (h)</span>
+              <span id="valH">${state.inclineHeight.toFixed(1)} braccia</span>
+            </div>
+            <input type="range" min="1" max="8" step="0.2" value="${state.inclineHeight}" 
+              oninput="state.inclineHeight = parseFloat(this.value); document.getElementById('valH').textContent = this.value + ' braccia'; resetSim();">
+          </div>
+          <div class="control-item">
+            <div class="control-header">
+              <span>وزن الجسم على المنحدر (W)</span>
+              <span id="valW">${state.ballWeight} libbre</span>
+            </div>
+            <input type="range" min="20" max="120" step="5" value="${state.ballWeight}" 
+              oninput="state.ballWeight = parseFloat(this.value); document.getElementById('valW').textContent = this.value + ' libbre'; resetSim();">
+          </div>
+          <div class="control-item">
+            <div class="control-header">
+              <span>توازن البكرة مع ثقل موازن (p)</span>
+            </div>
+            <select onchange="state.counterweightActive = (this.value === 'true'); resetSim();">
+              <option value="true" ${state.counterweightActive ? 'selected' : ''}>تفعيل الثقل الموازن p = W(h/L) [اتزان سكوني]</option>
+              <option value="false" ${!state.counterweightActive ? 'selected' : ''}>إفلات الجسم الحر للتدحرج/الانزلاق</option>
+            </select>
+          </div>
+        `;
+      } else if (state.mode === 'buoyancy') {
+        container.innerHTML = `
+          <div class="control-item">
+            <div class="control-header">
+              <span>وسط الغمر المائع (Medium)</span>
+            </div>
+            <select onchange="state.medium = this.value; resetSim();">
+              <option value="water" ${state.medium === 'water' ? 'selected' : ''}>ماء (Water: ρ = 1.00)</option>
+              <option value="air" ${state.medium === 'air' ? 'selected' : ''}>هواء (Air: ρ = 0.001)</option>
+              <option value="oil" ${state.medium === 'oil' ? 'selected' : ''}>زيت/عسل كثيف (Dense Fluid: ρ = 1.45)</option>
+              <option value="vacuum" ${state.medium === 'vacuum' ? 'selected' : ''}>فراغ تام (Vacuum: ρ = 0.00)</option>
+            </select>
+          </div>
+          <div class="control-item">
+            <div class="control-header">
+              <span>مادة الكرة الأولى (A)</span>
+            </div>
+            <select onchange="state.sphere1Mat = this.value; resetSim();">
+              <option value="lead" ${state.sphere1Mat === 'lead' ? 'selected' : ''}>رصاص (Lead: ρ = 11.3)</option>
+              <option value="iron" ${state.sphere1Mat === 'iron' ? 'selected' : ''}>حديد (Iron: ρ = 7.8)</option>
+              <option value="wood" ${state.sphere1Mat === 'wood' ? 'selected' : ''}>خشب (Wood: ρ = 0.7)</option>
+            </select>
+          </div>
+          <div class="control-item">
+            <div class="control-header">
+              <span>مادة الكرة الثانية (B)</span>
+            </div>
+            <select onchange="state.sphere2Mat = this.value; resetSim();">
+              <option value="iron" ${state.sphere2Mat === 'iron' ? 'selected' : ''}>حديد (Iron: ρ = 7.8)</option>
+              <option value="lead" ${state.sphere2Mat === 'lead' ? 'selected' : ''}>رصاص (Lead: ρ = 11.3)</option>
+              <option value="gold" ${state.sphere2Mat === 'gold' ? 'selected' : ''}>ذهب (Gold: ρ = 19.3)</option>
+            </select>
+          </div>
+        `;
+      } else if (state.mode === 'impetus') {
+        container.innerHTML = `
+          <div class="control-item">
+            <div class="control-header">
+              <span>معدل تلاشي الحافز المعاكس (Decay Rate k)</span>
+              <span id="valK">${state.impetusDecayRate.toFixed(1)} s⁻¹</span>
+            </div>
+            <input type="range" min="0.5" max="4.0" step="0.1" value="${state.impetusDecayRate}" 
+              oninput="state.impetusDecayRate = parseFloat(this.value); document.getElementById('valK').textContent = this.value + ' s⁻¹'; resetSim();">
+          </div>
+          <div class="control-item">
+            <div class="control-header">
+              <span>المقارنة مع النموذج النيوتني</span>
+            </div>
+            <select onchange="state.comparisonWithModern = (this.value === 'true');">
+              <option value="true" ${state.comparisonWithModern ? 'selected' : ''}>عرض غاليليو 1590 مقابل التسارع الحديث 1638/1687</option>
+              <option value="false" ${!state.comparisonWithModern ? 'selected' : ''}>نموذج غاليليو 1590 فقط</option>
+            </select>
+          </div>
+        `;
+      }
+    }
+
+    // Telemetry display updates
+    function updateTelemetry() {
+      const grid = document.getElementById('telemetryGrid');
+      document.getElementById('clockReadout').textContent = `t = ${state.time.toFixed(2)} s`;
+
+      if (state.mode === 'incline') {
+        const ratio = state.inclineHeight / state.inclineLength;
+        const pBal = state.ballWeight * ratio;
+        const thetaDeg = Math.asin(Math.min(1, ratio)) * 180 / Math.PI;
+
+        grid.innerHTML = `
+          <div><strong>نسبة التخفيف (h/L):</strong></div>
+          <div style="color:var(--accent-gold);">${ratio.toFixed(3)} (1/${(1/ratio).toFixed(2)})</div>
+          <div><strong>زاوية الميل θ:</strong></div>
+          <div>${thetaDeg.toFixed(1)}°</div>
+          <div><strong>ثقل الاتزان المقابل p:</strong></div>
+          <div style="color:var(--accent-cyan); font-weight:bold;">${pBal.toFixed(2)} libbre</div>
+          <div><strong>الثقل الفعال للمنحدر:</strong></div>
+          <div>${(state.ballWeight * ratio).toFixed(2)} libbre</div>
+        `;
+      } else if (state.mode === 'buoyancy') {
+        const rhoMed = mediumDensities[state.medium];
+        const rho1 = densities[state.sphere1Mat];
+        const rho2 = densities[state.sphere2Mat];
+
+        const eff1 = Math.max(0, rho1 - rhoMed);
+        const eff2 = Math.max(0, rho2 - rhoMed);
+        const galileoRatio = eff2 > 0 ? (eff1 / eff2).toFixed(3) : "∞";
+        const aristotleRatio = (rho1 / rho2).toFixed(3);
+
+        grid.innerHTML = `
+          <div><strong>كثافة الوسط (ρ₂):</strong></div>
+          <div>${rhoMed.toFixed(4)}</div>
+          <div><strong>الميل للنزول A (ρ₁-ρ₂):</strong></div>
+          <div style="color:var(--accent-cyan);">${eff1.toFixed(2)}</div>
+          <div><strong>الميل للنزول B (ρ₁-ρ₂):</strong></div>
+          <div style="color:var(--accent-rose);">${eff2.toFixed(2)}</div>
+          <div><strong>نسبة السرعة (غاليليو):</strong></div>
+          <div style="color:var(--accent-gold); font-weight:bold;">${galileoRatio}</div>
+          <div><strong>توقع أرسطو (W₁/W₂):</strong></div>
+          <div style="color:var(--text-muted);">${aristotleRatio}</div>
+        `;
+      } else if (state.mode === 'impetus') {
+        const I_t = Math.exp(-state.impetusDecayRate * state.time);
+        const v_gal = 1 - I_t; // approaches constant terminal speed
+        const v_mod = state.time * 0.8; // uniformly accelerated
+
+        grid.innerHTML = `
+          <div><strong>الحافز المتبقي I(t):</strong></div>
+          <div style="color:var(--accent-rose);">${I_t.toFixed(3)}</div>
+          <div><strong>سرعة غاليليو 1590:</strong></div>
+          <div style="color:var(--accent-gold);">${v_gal.toFixed(3)} (مقيدة)</div>
+          <div><strong>السرعة الحديثة (تراكمية):</strong></div>
+          <div style="color:var(--accent-cyan);">${v_mod.toFixed(3)} (متسارعة)</div>
+          <div><strong>طبيعة التسارع:</strong></div>
+          <div>عابر ومؤقت (1590)</div>
+        `;
+      }
+    }
+
+    // --- Vector Draw Helper ---
+    function drawArrow(ctx, fromX, fromY, toX, toY, color, label) {
+      const headlen = 8;
+      const dx = toX - fromX;
+      const dy = toY - fromY;
+      const angle = Math.atan2(dy, dx);
+      const length = Math.sqrt(dx * dx + dy * dy);
+
+      if (length < 3) return;
+
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = 2;
+
+      ctx.beginPath();
+      ctx.moveTo(fromX, fromY);
+      ctx.lineTo(toX, toY);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(toX, toY);
+      ctx.lineTo(toX - headlen * Math.cos(angle - Math.PI / 6), toY - headlen * Math.sin(angle - Math.PI / 6));
+      ctx.lineTo(toX - headlen * Math.cos(angle + Math.PI / 6), toY - headlen * Math.sin(angle + Math.PI / 6));
+      ctx.closePath();
+      ctx.fill();
+
+      if (label) {
+        ctx.font = '11px sans-serif';
+        ctx.fillStyle = color;
+        ctx.fillText(label, toX + 6 * Math.cos(angle), toY + 6 * Math.sin(angle));
+      }
+      ctx.restore();
+    }
+
+    // --- Mode 1: Incline Rendering ---
+    function renderIncline(ctx, width, height, dt) {
+      const originX = 100;
+      const groundY = height - 120;
+      const maxDrawLength = width - 260;
+      
+      const L_real = state.inclineLength;
+      const h_real = state.inclineHeight;
+      const ratio = h_real / L_real;
+
+      // Scale geometry to canvas
+      const scale = maxDrawLength / 18; // scale factor
+      const L_px = L_real * scale;
+      const h_px = h_real * scale;
+      const base_px = Math.sqrt(Math.max(10, L_px * L_px - h_px * h_px));
+
+      const topX = originX;
+      const topY = groundY - h_px;
+      const bottomX = originX + base_px;
+      const bottomY = groundY;
+
+      const angle = Math.atan2(h_px, base_px);
+
+      // Physics update
+      if (!state.counterweightActive && state.running) {
+        const accel = 9.8 * ratio * 20; // visual acceleration
+        state.inclineVel += accel * dt;
+        state.inclinePos += state.inclineVel * dt;
+        if (state.inclinePos > L_px) {
+          state.inclinePos = L_px;
+          state.inclineVel = 0;
+        }
+      } else if (state.counterweightActive) {
+        // slight equilibrium oscillation for realism
+        state.inclinePos = 0.45 * L_px + Math.sin(state.time * 2) * 2;
+      }
+
+      // Draw Ground
+      ctx.strokeStyle = '#26334d';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(40, groundY);
+      ctx.lineTo(width - 40, groundY);
+      ctx.stroke();
+
+      // Draw Wooden Wedge
+      ctx.fillStyle = 'rgba(30, 41, 67, 0.6)';
+      ctx.strokeStyle = '#e5b567';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(topX, groundY);
+      ctx.lineTo(topX, topY);
+      ctx.lineTo(bottomX, bottomY);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Dimension Lines for h and L
+      // Height h (left vertical)
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(topX - 25, topY);
+      ctx.lineTo(topX - 25, groundY);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      drawArrow(ctx, topX - 25, groundY, topX - 25, topY, '#38bdf8', `h = ${h_real.toFixed(1)} br.`);
+
+      // Length L (hypotenuse dimension)
+      ctx.save();
+      ctx.font = '12px sans-serif';
+      ctx.fillStyle = '#e5b567';
+      ctx.fillText(`L = ${L_real.toFixed(1)} braccia`, (topX + bottomX) / 2 - 20, (topY + bottomY) / 2 - 20);
+      ctx.restore();
+
+      // Ball on Incline
+      const ballR = 18;
+      const s = state.inclinePos;
+      const ballCenterAlong = s;
+      const bx = topX + Math.cos(angle) * ballCenterAlong + Math.sin(angle) * ballR;
+      const by = topY + Math.sin(angle) * ballCenterAlong - Math.cos(angle) * ballR;
+
+      // Pulley at top
+      const pulleyR = 14;
+      const pulleyCenter = { x: topX - 4, y: topY - 4 };
+      ctx.fillStyle = '#475569';
+      ctx.beginPath();
+      ctx.arc(pulleyCenter.x, pulleyCenter.y, pulleyR, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#e5b567';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // String and Counterweight
+      if (state.counterweightActive) {
+        // String from ball to pulley
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(bx - Math.cos(angle) * ballR, by - Math.sin(angle) * ballR);
+        ctx.lineTo(pulleyCenter.x, pulleyCenter.y - pulleyR + 3);
+        ctx.lineTo(topX - 35, pulleyCenter.y + 70 + (state.inclinePos * 0.4));
+        ctx.stroke();
+
+        // Counterweight block p = W * (h/L)
+        const cwX = topX - 35;
+        const cwY = pulleyCenter.y + 70 + (state.inclinePos * 0.4);
+        const cwSize = 24;
+        ctx.fillStyle = '#38bdf8';
+        ctx.fillRect(cwX - cwSize / 2, cwY, cwSize, cwSize * 1.3);
+        ctx.strokeStyle = '#f1f5f9';
+        ctx.strokeRect(cwX - cwSize / 2, cwY, cwSize, cwSize * 1.3);
+
+        ctx.fillStyle = '#f1f5f9';
+        ctx.font = '11px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(`p = ${(state.ballWeight * ratio).toFixed(1)}`, cwX, cwY + cwSize * 1.3 + 14);
+        ctx.fillText('أرطال (موازن)', cwX, cwY + cwSize * 1.3 + 26);
+      }
+
+      // Draw Ball
+      ctx.save();
+      const grad = ctx.createRadialGradient(bx - 4, by - 4, 3, bx, by, ballR);
+      grad.addColorStop(0, '#fef08a');
+      grad.addColorStop(1, '#ca8a04');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(bx, by, ballR, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#fde047';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.restore();
+
+      // Vector Decomposition Arrows on Ball
+      const vecScale = 0.9;
+      const W_mag = state.ballWeight * vecScale;
+      const W_inc_mag = W_mag * ratio;
+
+      // Absolute Weight W (Straight Down)
+      drawArrow(ctx, bx, by, bx, by + W_mag, '#f43f5e', `W = ${state.ballWeight} libbre`);
+
+      // Parallel component along incline (W * h/L)
+      drawArrow(ctx, bx, by, 
+        bx + Math.cos(angle) * W_inc_mag, 
+        by + Math.sin(angle) * W_inc_mag, 
+        '#34d399', `W(h/L) = ${(state.ballWeight * ratio).toFixed(1)}`);
+
+      // Explanatory annotations
+      ctx.font = '13px sans-serif';
+      ctx.fillStyle = '#94a3b8';
+      ctx.textAlign = 'left';
+      ctx.fillText('نموذج الرافعة لغاليليو (1590): الشغل الافتراضي يفرض التناسب: p/W = h/L', 50, 45);
+    }
+
+    // --- Mode 2: Archimedean Buoyancy Rendering ---
+    function renderBuoyancy(ctx, width, height, dt) {
+      const tankWidth = 140;
+      const tankHeight = height - 160;
+      const tank1X = width / 2 - tankWidth - 40;
+      const tank2X = width / 2 + 40;
+      const tankY = 70;
+
+      const rhoMed = mediumDensities[state.medium];
+      const rho1 = densities[state.sphere1Mat];
+      const rho2 = densities[state.sphere2Mat];
+
+      // Effective accelerations
+      const eff1 = Math.max(0, rho1 - rhoMed);
+      const eff2 = Math.max(0, rho2 - rhoMed);
+
+      if (state.running) {
+        // Fall distance proportional to (rho - rho_med)
+        const fallSpeedMultiplier = 35;
+        state.fall1Pos += eff1 * fallSpeedMultiplier * dt;
+        state.fall2Pos += eff2 * fallSpeedMultiplier * dt;
+
+        const maxFall = tankHeight - 50;
+        if (state.fall1Pos > maxFall) state.fall1Pos = maxFall;
+        if (state.fall2Pos > maxFall) state.fall2Pos = maxFall;
+      }
+
+      // Draw Fluid Tanks
+      const drawTank = (tx, title, matName, densityVal, fallPos, colorAccent) => {
+        // Tank glass
+        ctx.fillStyle = state.medium === 'vacuum' ? '#0b101c' : 
+                        state.medium === 'water' ? 'rgba(56, 189, 248, 0.15)' :
+                        state.medium === 'oil' ? 'rgba(234, 179, 8, 0.2)' : 'rgba(255, 255, 255, 0.03)';
+        ctx.fillRect(tx, tankY, tankWidth, tankHeight);
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = 3;
+        ctx.strokeRect(tx, tankY, tankWidth, tankHeight);
+
+        // Fluid Level Lines
+        if (state.medium !== 'vacuum') {
+          ctx.strokeStyle = 'rgba(56, 189, 248, 0.6)';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(tx, tankY + 20);
+          ctx.lineTo(tx + tankWidth, tankY + 20);
+          ctx.stroke();
+        }
+
+        // Sphere
+        const r = 20;
+        const sx = tx + tankWidth / 2;
+        const sy = tankY + 35 + fallPos;
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(sx, sy, r, 0, Math.PI * 2);
+        ctx.fillStyle = colorAccent;
+        ctx.fill();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        ctx.restore();
+
+        // Buoyancy and Gravity vectors
+        const gravLen = Math.min(60, densityVal * 4.5);
+        const buoyLen = Math.min(60, rhoMed * 25);
+        drawArrow(ctx, sx, sy, sx, sy + gravLen, '#f43f5e', 'W');
+        if (rhoMed > 0) {
+          drawArrow(ctx, sx, sy, sx, sy - buoyLen, '#38bdf8', 'B');
+        }
+
+        // Header info
+        ctx.fillStyle = '#f1f5f9';
+        ctx.font = 'bold 12px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(title, tx + tankWidth / 2, tankY - 24);
+        ctx.font = '11px sans-serif';
+        ctx.fillStyle = '#94a3b8';
+        ctx.fillText(`${matName} (ρ = ${densityVal})`, tx + tankWidth / 2, tankY - 8);
+      };
+
+      drawTank(tank1X, 'الجسم الأول (A)', state.sphere1Mat, rho1, state.fall1Pos, '#e2e8f0');
+      drawTank(tank2X, 'الجسم الثاني (B)', state.sphere2Mat, rho2, state.fall2Pos, '#ca8a04');
+
+      // Aristotle vs Galileo comparative badge
+      ctx.textAlign = 'center';
+      ctx.font = '13px sans-serif';
+      ctx.fillStyle = '#e5b567';
+      ctx.fillText(`الوسط الحالي: ${state.medium.toUpperCase()} (كثافة الوسط ρ = ${rhoMed})`, width / 2, height - 50);
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '11px sans-serif';
+      ctx.fillText('أرسطو: السرعة تتبع الوزن المطلق W / المقاومة | غاليليو 1590: السرعة تتبع فرق الكثافتين (ρ - ρ₀)', width / 2, height - 30);
+    }
+
+    // --- Mode 3: Impetus Contrarius vs Modern Acceleration Rendering ---
+    function renderImpetus(ctx, width, height, dt) {
+      const graphX = 80;
+      const graphY = 60;
+      const graphW = width - 160;
+      const graphH = height - 160;
+
+      // Draw Coordinate Axes
+      ctx.strokeStyle = '#475569';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      // Y axis (Velocity)
+      ctx.moveTo(graphX, graphY);
+      ctx.lineTo(graphX, graphY + graphH);
+      // X axis (Time)
+      ctx.lineTo(graphX + graphW, graphY + graphH);
+      ctx.stroke();
+
+      // Axis Labels
+      ctx.font = '12px sans-serif';
+      ctx.fillStyle = '#94a3b8';
+      ctx.textAlign = 'right';
+      ctx.fillText('السرعة (v)', graphX - 10, graphY + 15);
+      ctx.textAlign = 'center';
+      ctx.fillText('الزمن (t)', graphX + graphW / 2, graphY + graphH + 30);
+
+      // Plot curves
+      // Galileo 1590: v(t) = v_terminal * (1 - exp(-k * t))
+      // Modern: v(t) = a * t
+      const maxPlotT = 6.0;
+      const v_terminal_px = graphH * 0.55;
+
+      // Draw Galileo 1590 Curve (Golden)
+      ctx.strokeStyle = '#e5b567';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      for (let px = 0; px <= graphW; px += 4) {
+        const tVal = (px / graphW) * maxPlotT;
+        const vVal = (1 - Math.exp(-state.impetusDecayRate * tVal)) * v_terminal_px;
+        const py = (graphY + graphH) - vVal;
+        if (px === 0) ctx.moveTo(graphX + px, py);
+        else ctx.lineTo(graphX + px, py);
+      }
+      ctx.stroke();
+
+      // Draw Asymptote for Galileo
+      ctx.setLineDash([5, 5]);
+      ctx.strokeStyle = 'rgba(229, 181, 103, 0.4)';
+      ctx.beginPath();
+      ctx.moveTo(graphX, (graphY + graphH) - v_terminal_px);
+      ctx.lineTo(graphX + graphW, (graphY + graphH) - v_terminal_px);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = '#e5b567';
+      ctx.font = '11px sans-serif';
+      ctx.fillText('السرعة الحدية الطبيعية الثابتة (غاليليو 1590)', graphX + graphW - 130, (graphY + graphH) - v_terminal_px - 8);
+
+      // Draw Modern Curve if enabled (Cyan)
+      if (state.comparisonWithModern) {
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        for (let px = 0; px <= graphW; px += 4) {
+          const tVal = (px / graphW) * maxPlotT;
+          const vVal = (tVal / maxPlotT) * graphH * 0.9;
+          const py = (graphY + graphH) - vVal;
+          if (px === 0) ctx.moveTo(graphX + px, py);
+          else ctx.lineTo(graphX + px, py);
+        }
+        ctx.stroke();
+
+        ctx.fillStyle = '#38bdf8';
+        ctx.fillText('التسارع المنتظم المستمر (غاليليو 1638 ونيوتن: v = g·t)', graphX + 220, graphY + 30);
+      }
+
+      // Animated Current Time Cursor
+      const currentSimT = (state.time % maxPlotT);
+      const curX = graphX + (currentSimT / maxPlotT) * graphW;
+      const galV = (1 - Math.exp(-state.impetusDecayRate * currentSimT)) * v_terminal_px;
+      const curGalY = (graphY + graphH) - galV;
+
+      // Draw current cursor vertical line
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.2)';
+      ctx.setLineDash([2, 4]);
+      ctx.beginPath();
+      ctx.moveTo(curX, graphY);
+      ctx.lineTo(curX, graphY + graphH);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Point on Galileo curve
+      ctx.fillStyle = '#e5b567';
+      ctx.beginPath();
+      ctx.arc(curX, curGalY, 6, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Point on Modern curve
+      if (state.comparisonWithModern) {
+        const modV = (currentSimT / maxPlotT) * graphH * 0.9;
+        const curModY = (graphY + graphH) - modV;
+        ctx.fillStyle = '#38bdf8';
+        ctx.beginPath();
+        ctx.arc(curX, curModY, 6, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Legend & explanation at bottom
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '11.5px sans-serif';
+      ctx.fillText('• يفسر غاليليو 1590 بطء الانطلاق بوجود "حافز معاكس" يضمحل تدريجياً: W_net(t) = W_eff - I₀ e^(-kt)', 80, height - 30);
+    }
+
+    // --- Main Loop ---
+    function animate(timestamp) {
+      if (!state.lastTimestamp) state.lastTimestamp = timestamp;
+      const dt = Math.min((timestamp - state.lastTimestamp) / 1000, 0.1);
+      state.lastTimestamp = timestamp;
+
+      if (state.running) {
+        state.time += dt * state.timeScale;
+      }
+
+      // Clear Canvas
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Render Active Mode
+      const w = canvas.clientWidth;
+      const h = canvas.clientHeight;
+
+      if (state.mode === 'incline') {
+        renderIncline(ctx, w, h, dt);
+      } else if (state.mode === 'buoyancy') {
+        renderBuoyancy(ctx, w, h, dt);
+      } else if (state.mode === 'impetus') {
+        renderImpetus(ctx, w, h, dt);
+      }
+
+      updateTelemetry();
+      animationFrameId = requestAnimationFrame(animate);
+    }
+
+    // Initialize App
+    window.addEventListener('DOMContentLoaded', () => {
+      resizeCanvas();
+      updateDynamicControls();
+      renderMathInElement(document.body, {
+        delimiters: [
+          { left: "$$", right: "$$", display: true },
+          { left: "$", right: "$", display: false }
+        ]
+      });
+      animationFrameId = requestAnimationFrame(animate);
+    });
+  </script>
+</body>
+</html>
