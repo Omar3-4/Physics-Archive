@@ -1,0 +1,1284 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>لغز الكون (1596) - يوهانس كبلر | Mysterium Cosmographicum</title>
+  
+  <!-- KaTeX CSS & JS -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.8/katex.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.8/katex.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.8/contrib/auto-render.min.js"></script>
+
+  <style>
+    :root {
+      --bg-dark: #090d16;
+      --panel-bg: rgba(15, 23, 42, 0.85);
+      --panel-border: #1e293b;
+      --accent-gold: #fbbf24;
+      --accent-cyan: #38bdf8;
+      --accent-red: #f87171;
+      --accent-green: #34d399;
+      --accent-purple: #c084fc;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Header */
+    header {
+      background: linear-gradient(180deg, rgba(15, 23, 42, 0.95), rgba(9, 13, 22, 0.95));
+      border-bottom: 1px solid #1e293b;
+      padding: 12px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 10;
+    }
+
+    .title-group h1 {
+      font-size: 1.35rem;
+      color: var(--accent-gold);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .title-group p {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .header-badges {
+      display: flex;
+      gap: 8px;
+    }
+
+    .badge {
+      background: rgba(251, 191, 36, 0.1);
+      border: 1px solid rgba(251, 191, 36, 0.3);
+      color: var(--accent-gold);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 500;
+    }
+
+    /* Main Container */
+    .workspace {
+      display: flex;
+      flex: 1;
+      height: calc(100vh - 68px);
+      position: relative;
+    }
+
+    /* Canvas side (Left in LTR, Right in RTL visually) */
+    .viewport-container {
+      flex: 1.25;
+      position: relative;
+      background: radial-gradient(circle at center, #111827 0%, #090d16 100%);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    #mainCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
+    }
+
+    #mainCanvas:active {
+      cursor: grabbing;
+    }
+
+    /* Floating Canvas Overlay Controls */
+    .canvas-overlay {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      background: rgba(15, 23, 42, 0.75);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--panel-border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      z-index: 5;
+      max-width: 280px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+    }
+
+    .overlay-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 0.8rem;
+    }
+
+    .overlay-row label {
+      color: var(--text-muted);
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 6px;
+    }
+
+    button {
+      background: #1e293b;
+      color: var(--text-main);
+      border: 1px solid #334155;
+      padding: 5px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.8rem;
+      transition: all 0.2s;
+    }
+
+    button:hover {
+      background: #334155;
+      border-color: var(--accent-gold);
+      color: var(--accent-gold);
+    }
+
+    button.active {
+      background: rgba(251, 191, 36, 0.2);
+      border-color: var(--accent-gold);
+      color: var(--accent-gold);
+      font-weight: bold;
+    }
+
+    input[type=range] {
+      accent-color: var(--accent-gold);
+      height: 4px;
+      background: #334155;
+      border-radius: 2px;
+      cursor: pointer;
+    }
+
+    /* HUD overlay at bottom of canvas */
+    .canvas-hud {
+      position: absolute;
+      bottom: 14px;
+      left: 14px;
+      right: 14px;
+      background: rgba(15, 23, 42, 0.8);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--panel-border);
+      border-radius: 10px;
+      padding: 10px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      z-index: 5;
+    }
+
+    .hud-metrics {
+      display: flex;
+      gap: 16px;
+      font-size: 0.8rem;
+    }
+
+    .metric-item {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .metric-label {
+      color: var(--text-muted);
+      font-size: 0.7rem;
+    }
+
+    .metric-value {
+      color: var(--accent-cyan);
+      font-weight: bold;
+      font-family: monospace;
+    }
+
+    /* Sidebar Content Panel */
+    .info-panel {
+      flex: 1;
+      background: var(--panel-bg);
+      backdrop-filter: blur(12px);
+      border-right: 1px solid var(--panel-border);
+      overflow-y: auto;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    /* Section Cards */
+    .card {
+      background: rgba(30, 41, 59, 0.5);
+      border: 1px solid var(--panel-border);
+      border-radius: 10px;
+      padding: 16px;
+      transition: border-color 0.3s;
+    }
+
+    .card:hover {
+      border-color: rgba(251, 191, 36, 0.4);
+    }
+
+    .card-title {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--accent-gold);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-title .icon {
+      font-size: 1.1rem;
+    }
+
+    .quote-box {
+      border-right: 3px solid var(--accent-gold);
+      padding: 8px 12px;
+      background: rgba(251, 191, 36, 0.05);
+      font-style: italic;
+      color: #e2e8f0;
+      font-size: 0.88rem;
+      line-height: 1.6;
+      border-radius: 0 6px 6px 0;
+    }
+
+    p.text-body {
+      font-size: 0.88rem;
+      line-height: 1.65;
+      color: #cbd5e1;
+      margin-top: 6px;
+    }
+
+    /* Steps list */
+    .steps-container {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .step-item {
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 10px 14px;
+      cursor: pointer;
+      transition: all 0.25s;
+    }
+
+    .step-item:hover, .step-item.active {
+      border-color: var(--accent-cyan);
+      background: rgba(56, 189, 248, 0.1);
+    }
+
+    .step-item.active {
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.25);
+    }
+
+    .step-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .step-content {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-top: 6px;
+      line-height: 1.5;
+    }
+
+    .math-block {
+      background: rgba(0, 0, 0, 0.35);
+      padding: 8px;
+      border-radius: 6px;
+      margin-top: 6px;
+      direction: ltr;
+      text-align: center;
+    }
+
+    /* Comparison Table */
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.78rem;
+      margin-top: 10px;
+    }
+
+    table.data-table th, table.data-table td {
+      border: 1px solid #334155;
+      padding: 6px 8px;
+      text-align: center;
+    }
+
+    table.data-table th {
+      background: rgba(30, 41, 59, 0.8);
+      color: var(--accent-gold);
+    }
+
+    table.data-table tr:hover {
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
+      .workspace {
+        flex-direction: column;
+        height: auto;
+      }
+      .viewport-container {
+        height: 60vh;
+        min-height: 420px;
+      }
+      .info-panel {
+        max-height: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navigation Bar -->
+  <header>
+    <div class="title-group">
+      <h1>
+        <span>🪐</span> لغز الكون (1596) - يوهانس كبلر
+      </h1>
+      <p>Mysterium Cosmographicum: التناغم الهندسي والمجسمات الأفلاطونية المحفورة بين الأفلاك</p>
+    </div>
+    <div class="header-badges">
+      <span class="badge">هندسة إقليدية</span>
+      <span class="badge">Anima Motrix</span>
+      <span class="badge">1596 م</span>
+    </div>
+  </header>
+
+  <!-- Main Interactive Area -->
+  <main class="workspace">
+    
+    <!-- 3D Canvas Viewport -->
+    <div class="viewport-container">
+      <canvas id="mainCanvas"></canvas>
+
+      <!-- Floating Controls -->
+      <div class="canvas-overlay">
+        <div class="overlay-row">
+          <label>نمط العرض:</label>
+          <div class="btn-group">
+            <button id="btnViewAll" class="active">الكل مجمّع</button>
+            <button id="btnViewStep">خطوة بخطوة</button>
+          </div>
+        </div>
+        <div class="overlay-row">
+          <label>دوران المشهد:</label>
+          <div class="btn-group">
+            <button id="btnPlayPause">إيقاف</button>
+            <button id="btnResetCam">إعادة ضبط</button>
+          </div>
+        </div>
+        <div class="overlay-row">
+          <label>سرعة المحاكاة:</label>
+          <input type="range" id="speedSlider" min="0.1" max="2.5" step="0.1" value="1.0">
+        </div>
+        <div class="overlay-row">
+          <label>التكبير (Zoom):</label>
+          <input type="range" id="zoomSlider" min="0.4" max="2.2" step="0.05" value="1.0">
+        </div>
+        <div class="overlay-row">
+          <label>إظهار الأفلاك المضيئة:</label>
+          <input type="checkbox" id="chkSpheres" checked>
+        </div>
+        <div class="overlay-row">
+          <label>إشعاع القوة الشمسية (Anima):</label>
+          <input type="checkbox" id="chkAnima" checked>
+        </div>
+      </div>
+
+      <!-- Bottom HUD Status -->
+      <div class="canvas-hud">
+        <div class="hud-metrics">
+          <div class="metric-item">
+            <span class="metric-label">المجسم النشط</span>
+            <span class="metric-value" id="hudPolyhedron">جميع المجسمات (5)</span>
+          </div>
+          <div class="metric-item">
+            <span class="metric-label">الكوكبان المحيطان</span>
+            <span class="metric-value" id="hudPlanets">زحل ← عطارد</span>
+          </div>
+          <div class="metric-item">
+            <span class="metric-label">نسبة كبلر النظرية (r / R)</span>
+            <span class="metric-value" id="hudRatioTheory">--</span>
+          </div>
+          <div class="metric-item">
+            <span class="metric-label">بيانات كوبرنيكوس الرصدية</span>
+            <span class="metric-value" id="hudRatioObs">--</span>
+          </div>
+        </div>
+        <div style="font-size:0.75rem; color:var(--text-muted);">
+          اسحب بالفأرة لتدوير المشهد | عجلة الفأرة للتكبير
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Side Information & Interactive Proof Panel -->
+    <aside class="info-panel">
+
+      <!-- Historical Context -->
+      <div class="card">
+        <div class="card-title">
+          <span class="icon">📜</span> صوت كبلر ورؤيته الكونية
+        </div>
+        <div class="quote-box">
+          "لقد نويت أن أثبت أن الله، عند خلقه للكون وتنظيمه لترتيب العالم، كان يضع في اعتباره الأجسام الهندسية الخمسة المنتظمة التي اشتهرت منذ زمن فيثاغورس وأفلاطون، وأنه وفقاً لنسبها رتب عدد الأفلاك وفواصلها ونسب حركاتها".
+        </div>
+        <p class="text-body">
+          تساءل كبلر عن العلة الفيزيائية والجمالية: لماذا توجد ستة كواكب كوبرنيكية فقط؟ ولماذا تفصل بينها هذه المسافات غير المتساوية بالذات؟ فكانت إجابته تكمن في وجود <strong>خمسة مجسمات منتظمة فقط</strong> في الفضاء الإقليدي ثلاثي الأبعاد، تملأ تماماً الفجوات بين الكرات السماوية الست.
+        </p>
+      </div>
+
+      <!-- Step by step Polyhedra Nesting -->
+      <div class="card">
+        <div class="card-title">
+          <span class="icon">📐</span> تسلسل حشر المجسمات والأفلاك
+        </div>
+        <div class="steps-container">
+
+          <!-- Step 1: Cube -->
+          <div class="step-item active" data-step="0">
+            <div class="step-header">
+              <span style="color:#f59e0b;">1. زحل ← المكعب (Cube) ← المشتري</span>
+              <span style="font-size:0.75rem; color:#94a3b8;">r/R = 0.577</span>
+            </div>
+            <div class="step-content">
+              تُحصر كرة المشتري داخل المكعب لتمس أوجهه الستة، بينما تلامس رؤوس المكعب الثمانية كرة زحل الخارجية.
+              <div class="math-block">
+                $$\frac{r}{R} = \frac{a/2}{\sqrt{3}\,a/2} = \frac{1}{\sqrt{3}} \approx 0.577$$
+              </div>
+            </div>
+          </div>
+
+          <!-- Step 2: Tetrahedron -->
+          <div class="step-item" data-step="1">
+            <div class="step-header">
+              <span style="color:#ef4444;">2. المشتري ← رباعي الأوجه (Tetrahedron) ← المريخ</span>
+              <span style="font-size:0.75rem; color:#94a3b8;">r/R = 0.333</span>
+            </div>
+            <div class="step-content">
+              يُدرج رباعي الأوجه داخل فلك المشتري لتمس كراته رؤوسه، وتمس أوجهه الأربعة كرة المريخ في الداخل.
+              <div class="math-block">
+                $$\frac{r}{R} = \frac{1}{3} \approx 0.333$$
+              </div>
+            </div>
+          </div>
+
+          <!-- Step 3: Dodecahedron -->
+          <div class="step-item" data-step="2">
+            <div class="step-header">
+              <span style="color:#10b981;">3. المريخ ← اثنا عشر وجهاً (Dodecahedron) ← الأرض</span>
+              <span style="font-size:0.75rem; color:#94a3b8;">r/R = 0.795</span>
+            </div>
+            <div class="step-content">
+              المجسم الخماسي المنتظم ذو 12 وجهاً يفصل بين المريخ وفلك الأرض الداعم للحياة.
+              <div class="math-block">
+                $$\frac{r}{R} = \sqrt{\frac{5 + 2\sqrt{5}}{15}} \approx 0.795$$
+              </div>
+            </div>
+          </div>
+
+          <!-- Step 4: Icosahedron -->
+          <div class="step-item" data-step="3">
+            <div class="step-header">
+              <span style="color:#8b5cf6;">4. الأرض ← عشرون وجهاً (Icosahedron) ← الزهرة</span>
+              <span style="font-size:0.75rem; color:#94a3b8;">r/R = 0.795</span>
+            </div>
+            <div class="step-content">
+              المجسم ذو 20 وجهاً مثلثاً يُوضع داخل فلك الأرض، وتمس أوجهه الداخلية كرة مدار كوكب الزهرة.
+              <div class="math-block">
+                $$\frac{r}{R} = \frac{3+\sqrt{5}}{\sqrt{30+6\sqrt{5}}} \approx 0.795$$
+              </div>
+            </div>
+          </div>
+
+          <!-- Step 5: Octahedron -->
+          <div class="step-item" data-step="4">
+            <div class="step-header">
+              <span style="color:#38bdf8;">5. الزهرة ← ثماني الأوجه (Octahedron) ← عطارد</span>
+              <span style="font-size:0.75rem; color:#94a3b8;">r/R = 0.577</span>
+            </div>
+            <div class="step-content">
+              المجسم الأخير ذو الأوجه الثمانية يحصر في جوفه فلك عطارد الأقرب إلى شمس المركز والينبوع المنير.
+              <div class="math-block">
+                $$\frac{r}{R} = \frac{1}{\sqrt{3}} \approx 0.577$$
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Comparison with Copernican data -->
+      <div class="card">
+        <div class="card-title">
+          <span class="icon">📊</span> المقارنة الحسابية: نظرية كبلر مقابل رصد كوبرنيكوس
+        </div>
+        <p class="text-body">
+          قارن كبلر حساباته الصرفة للمجسمات مع حسابات نيكولاس كوبرنيكوس الفلكية:
+        </p>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>المجسم الفاصل</th>
+              <th>الكوكبان</th>
+              <th>النسبة الهندسية $r/R$</th>
+              <th>رصد كوبرنيكوس</th>
+              <th>الخطأ النسبي</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>المكعب</td>
+              <td>المشتري / زحل</td>
+              <td>$0.577$</td>
+              <td>$0.568$</td>
+              <td>$+1.6\%$</td>
+            </tr>
+            <tr>
+              <td>رباعي الأوجه</td>
+              <td>المريخ / المشتري</td>
+              <td>$0.333$</td>
+              <td>$0.290$</td>
+              <td>$+14.8\%$</td>
+            </tr>
+            <tr>
+              <td>اثنا عشر وجهاً</td>
+              <td>الأرض / المريخ</td>
+              <td>$0.795$</td>
+              <td>$0.757$</td>
+              <td>$+5.0\%$</td>
+            </tr>
+            <tr>
+              <td>عشرون وجهاً</td>
+              <td>الزهرة / الأرض</td>
+              <td>$0.795$</td>
+              <td>$0.723$</td>
+              <td>$+9.9\%$</td>
+            </tr>
+            <tr>
+              <td>ثماني الأوجه</td>
+              <td>عطارد / الزهرة</td>
+              <td>$0.577$</td>
+              <td>$0.537$</td>
+              <td>$+7.4\%$</td>
+            </tr>
+          </tbody>
+        </table>
+        <p class="text-body" style="font-size:0.8rem; margin-top:8px; color:var(--text-muted);">
+          * اعتبر كبلر أن هذا التقارب المذهل دليل قاطع على العمارة الهندسية الإلهية، وبرر الفروق بضرورة وجود سمك (thickness) لكرات الأفلاك يستوعب حركتي الأوج والحضيض.
+        </p>
+      </div>
+
+      <!-- Physical significance and Anima Motrix -->
+      <div class="card">
+        <div class="card-title">
+          <span class="icon">☀️</span> القوة المحركة (Anima Motrix) والعدسة الحديثة
+        </div>
+        <p class="text-body">
+          لم يكتفِ كبلر بالهندسة، بل افترض وجود <strong>قوة محركة (Anima Motrix)</strong> تفيض من الشمس وتدور معها، دافعة الكواكب في مساراتها. ولأن شدة هذه القوة تتضاءل كلما ابتعدنا عن المركز، فإن الكواكب البعيدة (كزحل) تتحرك ببطء مقارنة بالقريبة (كعطارد).
+        </p>
+        <p class="text-body" style="margin-top:6px;">
+          <strong>الثغرة الكبرى:</strong> محاولة حشر مسارات الكواكب في دوائر تامة ومجسمات مصمتة. كشفت أرصاد تيكو براهي فائقة الدقة لاحقاً استحالة التطابق، مما اضطر كبلر لنبذ الدوائر واكتشاف مداره الإهليلجي في كتابه الخالد <em>Astronomia Nova</em> (1609).
+        </p>
+      </div>
+
+    </aside>
+  </main>
+
+  <script>
+    // --- 3D Vector & Matrix Math Utilities ---
+    const V3 = {
+      create: (x, y, z) => ({ x: x || 0, y: y || 0, z: z || 0 }),
+      normalize: (v) => {
+        const len = Math.hypot(v.x, v.y, v.z) || 1;
+        return { x: v.x / len, y: v.y / len, z: v.z / len };
+      },
+      scale: (v, s) => ({ x: v.x * s, y: v.y * s, z: v.z * s }),
+      add: (a, b) => ({ x: a.x + b.x, y: a.y + b.y, z: a.z + b.z }),
+      dot: (a, b) => a.x * b.x + a.y * b.y + a.z * b.z,
+      cross: (a, b) => ({
+        x: a.y * b.z - a.z * b.y,
+        y: a.z * b.x - a.x * b.z,
+        z: a.x * b.y - a.y * b.x
+      })
+    };
+
+    // --- Polyhedra Geometry Generators (Normalized circumradius = 1.0) ---
+    function makeCube() {
+      const s = 1 / Math.sqrt(3);
+      const vertices = [
+        V3.create(-s, -s, -s), V3.create(s, -s, -s),
+        V3.create(s, s, -s), V3.create(-s, s, -s),
+        V3.create(-s, -s, s), V3.create(s, -s, s),
+        V3.create(s, s, s), V3.create(-s, s, s)
+      ];
+      const edges = [
+        [0, 1], [1, 2], [2, 3], [3, 0],
+        [4, 5], [5, 6], [6, 7], [7, 4],
+        [0, 4], [1, 5], [2, 6], [3, 7]
+      ];
+      const faces = [
+        [0, 1, 2, 3], [5, 4, 7, 6],
+        [4, 0, 3, 7], [1, 5, 6, 2],
+        [3, 2, 6, 7], [4, 5, 1, 0]
+      ];
+      return { vertices, edges, faces, inradiusRatio: 1 / Math.sqrt(3) };
+    }
+
+    function makeTetrahedron() {
+      const v = [
+        V3.create(1, 1, 1),
+        V3.create(-1, -1, 1),
+        V3.create(-1, 1, -1),
+        V3.create(1, -1, -1)
+      ].map(p => V3.normalize(p));
+      const edges = [
+        [0, 1], [0, 2], [0, 3],
+        [1, 2], [2, 3], [3, 1]
+      ];
+      const faces = [
+        [0, 1, 2], [0, 3, 1],
+        [0, 2, 3], [1, 3, 2]
+      ];
+      return { vertices: v, edges, faces, inradiusRatio: 1 / 3 };
+    }
+
+    function makeOctahedron() {
+      const vertices = [
+        V3.create(1, 0, 0), V3.create(-1, 0, 0),
+        V3.create(0, 1, 0), V3.create(0, -1, 0),
+        V3.create(0, 0, 1), V3.create(0, 0, -1)
+      ];
+      const edges = [
+        [0, 2], [2, 1], [1, 3], [3, 0],
+        [0, 4], [2, 4], [1, 4], [3, 4],
+        [0, 5], [2, 5], [1, 5], [3, 5]
+      ];
+      const faces = [
+        [0, 2, 4], [2, 1, 4], [1, 3, 4], [3, 0, 4],
+        [2, 0, 5], [1, 2, 5], [3, 1, 5], [0, 3, 5]
+      ];
+      return { vertices, edges, faces, inradiusRatio: 1 / Math.sqrt(3) };
+    }
+
+    function makeIcosahedron() {
+      const phi = (1 + Math.sqrt(5)) / 2;
+      const raw = [];
+      for (let s1 of [-1, 1]) {
+        for (let s2 of [-1, 1]) {
+          raw.push(V3.create(0, s1, s2 * phi));
+          raw.push(V3.create(s1, s2 * phi, 0));
+          raw.push(V3.create(s2 * phi, 0, s1));
+        }
+      }
+      const vertices = raw.map(V3.normalize);
+      const edges = [];
+      const faces = [];
+      for (let i = 0; i < vertices.length; i++) {
+        for (let j = i + 1; j < vertices.length; j++) {
+          const d = Math.hypot(vertices[i].x - vertices[j].x, vertices[i].y - vertices[j].y, vertices[i].z - vertices[j].z);
+          if (Math.abs(d - 1.05146) < 0.1) {
+            edges.push([i, j]);
+          }
+        }
+      }
+      // Simple face generation for icosahedron
+      for (let i = 0; i < vertices.length; i++) {
+        for (let j = i + 1; j < vertices.length; j++) {
+          for (let k = j + 1; k < vertices.length; k++) {
+            const d1 = Math.hypot(vertices[i].x - vertices[j].x, vertices[i].y - vertices[j].y, vertices[i].z - vertices[j].z);
+            const d2 = Math.hypot(vertices[j].x - vertices[k].x, vertices[j].y - vertices[k].y, vertices[j].z - vertices[k].z);
+            const d3 = Math.hypot(vertices[k].x - vertices[i].x, vertices[k].y - vertices[i].y, vertices[k].z - vertices[i].z);
+            if (Math.abs(d1 - 1.05146) < 0.1 && Math.abs(d2 - 1.05146) < 0.1 && Math.abs(d3 - 1.05146) < 0.1) {
+              faces.push([i, j, k]);
+            }
+          }
+        }
+      }
+      const inradiusRatio = Math.sqrt(3) * (3 + Math.sqrt(5)) / 12 / (Math.sqrt(10 + 2 * Math.sqrt(5)) / 4);
+      return { vertices, edges, faces, inradiusRatio };
+    }
+
+    function makeDodecahedron() {
+      // Dodecahedron is dual to icosahedron
+      const ico = makeIcosahedron();
+      const vertices = [];
+      for (let face of ico.faces) {
+        let center = V3.create(0, 0, 0);
+        for (let idx of face) {
+          center = V3.add(center, ico.vertices[idx]);
+        }
+        vertices.push(V3.normalize(center));
+      }
+      const edges = [];
+      for (let i = 0; i < vertices.length; i++) {
+        for (let j = i + 1; j < vertices.length; j++) {
+          const d = Math.hypot(vertices[i].x - vertices[j].x, vertices[i].y - vertices[j].y, vertices[i].z - vertices[j].z);
+          if (Math.abs(d - 0.7136) < 0.1) {
+            edges.push([i, j]);
+          }
+        }
+      }
+      const inradiusRatio = Math.sqrt((5 + 2 * Math.sqrt(5)) / 15);
+      return { vertices, edges, faces: [], inradiusRatio };
+    }
+
+    // --- Kepler's System Structure Definition ---
+    // Outer Sphere -> Polyhedron -> Inner Sphere
+    const SPHERES_DATA = [
+      { name: 'زحل (Saturn)', color: '#fbbf24', radius: 100 },
+      { name: 'المشتري (Jupiter)', color: '#f97316', radius: 100 * (1 / Math.sqrt(3)) }, // 57.7
+      { name: 'المريخ (Mars)', color: '#ef4444', radius: 100 * (1 / Math.sqrt(3)) * (1 / 3) }, // 19.24
+      { name: 'الأرض (Earth)', color: '#10b981', radius: 100 * (1 / Math.sqrt(3)) * (1 / 3) * Math.sqrt((5 + 2 * Math.sqrt(5)) / 15) }, // 15.29
+      { name: 'الزهرة (Venus)', color: '#c084fc', radius: 100 * (1 / Math.sqrt(3)) * (1 / 3) * Math.sqrt((5 + 2 * Math.sqrt(5)) / 15) * Math.sqrt((5 + 2 * Math.sqrt(5)) / 15) }, // 12.15
+      { name: 'عطارد (Mercury)', color: '#38bdf8', radius: 100 * (1 / Math.sqrt(3)) * (1 / 3) * Math.sqrt((5 + 2 * Math.sqrt(5)) / 15) * Math.sqrt((5 + 2 * Math.sqrt(5)) / 15) * (1 / Math.sqrt(3)) } // 7.01
+    ];
+
+    const POLYHEDRA_DATA = [
+      {
+        name: 'المكعب (Cube)',
+        builder: makeCube,
+        color: '#f59e0b',
+        outerSphere: 0,
+        innerSphere: 1,
+        ratioTheory: '1 / √3 ≈ 0.577',
+        ratioObs: '0.568',
+        planets: 'زحل ← المشتري'
+      },
+      {
+        name: 'رباعي الأوجه (Tetrahedron)',
+        builder: makeTetrahedron,
+        color: '#ef4444',
+        outerSphere: 1,
+        innerSphere: 2,
+        ratioTheory: '1 / 3 ≈ 0.333',
+        ratioObs: '0.290',
+        planets: 'المشتري ← المريخ'
+      },
+      {
+        name: 'اثنا عشر وجهاً (Dodecahedron)',
+        builder: makeDodecahedron,
+        color: '#10b981',
+        outerSphere: 2,
+        innerSphere: 3,
+        ratioTheory: '0.795',
+        ratioObs: '0.757',
+        planets: 'المريخ ← الأرض'
+      },
+      {
+        name: 'عشرون وجهاً (Icosahedron)',
+        builder: makeIcosahedron,
+        color: '#8b5cf6',
+        outerSphere: 3,
+        innerSphere: 4,
+        ratioTheory: '0.795',
+        ratioObs: '0.723',
+        planets: 'الأرض ← الزهرة'
+      },
+      {
+        name: 'ثماني الأوجه (Octahedron)',
+        builder: makeOctahedron,
+        color: '#38bdf8',
+        outerSphere: 4,
+        innerSphere: 5,
+        ratioTheory: '1 / √3 ≈ 0.577',
+        ratioObs: '0.537',
+        planets: 'الزهرة ← عطارد'
+      }
+    ];
+
+    // Build models
+    POLYHEDRA_DATA.forEach(p => {
+      p.geometry = p.builder();
+    });
+
+    // --- State variables ---
+    let viewMode = 'all'; // 'all' or 'step'
+    let currentStep = 0;
+    let isPlaying = true;
+    let speed = 1.0;
+    let zoom = 1.0;
+    let showSpheres = true;
+    let showAnima = true;
+
+    // Camera angles
+    let rotX = 0.45;
+    let rotY = -0.55;
+    let isDragging = false;
+    let lastMouseX = 0;
+    let lastMouseY = 0;
+
+    let animTime = 0;
+
+    // Canvas setup
+    const canvas = document.getElementById('mainCanvas');
+    const ctx = canvas.getContext('2d');
+
+    function resizeCanvas() {
+      const container = canvas.parentElement;
+      canvas.width = container.clientWidth * window.devicePixelRatio;
+      canvas.height = container.clientHeight * window.devicePixelRatio;
+      ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    // --- Interaction Handlers ---
+    canvas.addEventListener('mousedown', (e) => {
+      isDragging = true;
+      lastMouseX = e.clientX;
+      lastMouseY = e.clientY;
+    });
+
+    window.addEventListener('mouseup', () => {
+      isDragging = false;
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (!isDragging) return;
+      const dx = e.clientX - lastMouseX;
+      const dy = e.clientY - lastMouseY;
+      rotY += dx * 0.008;
+      rotX += dy * 0.008;
+      rotX = Math.max(-Math.PI / 2 + 0.05, Math.min(Math.PI / 2 - 0.05, rotX));
+      lastMouseX = e.clientX;
+      lastMouseY = e.clientY;
+    });
+
+    canvas.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      zoom += e.deltaY * -0.001;
+      zoom = Math.max(0.3, Math.min(3.5, zoom));
+      document.getElementById('zoomSlider').value = zoom;
+    });
+
+    // Touch support for mobile/tablets
+    canvas.addEventListener('touchstart', (e) => {
+      if (e.touches.length === 1) {
+        isDragging = true;
+        lastMouseX = e.touches[0].clientX;
+        lastMouseY = e.touches[0].clientY;
+      }
+    });
+
+    window.addEventListener('touchend', () => {
+      isDragging = false;
+    });
+
+    window.addEventListener('touchmove', (e) => {
+      if (!isDragging || e.touches.length !== 1) return;
+      const dx = e.touches[0].clientX - lastMouseX;
+      const dy = e.touches[0].clientY - lastMouseY;
+      rotY += dx * 0.008;
+      rotX += dy * 0.008;
+      rotX = Math.max(-Math.PI / 2 + 0.05, Math.min(Math.PI / 2 - 0.05, rotX));
+      lastMouseX = e.touches[0].clientX;
+      lastMouseY = e.touches[0].clientY;
+    });
+
+    // UI Buttons and Sliders
+    document.getElementById('btnPlayPause').addEventListener('click', (e) => {
+      isPlaying = !isPlaying;
+      e.target.textContent = isPlaying ? 'إيقاف' : 'تشغيل';
+      e.target.classList.toggle('active', !isPlaying);
+    });
+
+    document.getElementById('btnResetCam').addEventListener('click', () => {
+      rotX = 0.45;
+      rotY = -0.55;
+      zoom = 1.0;
+      document.getElementById('zoomSlider').value = 1.0;
+    });
+
+    document.getElementById('speedSlider').addEventListener('input', (e) => {
+      speed = parseFloat(e.target.value);
+    });
+
+    document.getElementById('zoomSlider').addEventListener('input', (e) => {
+      zoom = parseFloat(e.target.value);
+    });
+
+    document.getElementById('chkSpheres').addEventListener('change', (e) => {
+      showSpheres = e.target.checked;
+    });
+
+    document.getElementById('chkAnima').addEventListener('change', (e) => {
+      showAnima = e.target.checked;
+    });
+
+    const btnAll = document.getElementById('btnViewAll');
+    const btnStep = document.getElementById('btnViewStep');
+
+    btnAll.addEventListener('click', () => {
+      viewMode = 'all';
+      btnAll.classList.add('active');
+      btnStep.classList.remove('active');
+      updateHUD();
+    });
+
+    btnStep.addEventListener('click', () => {
+      viewMode = 'step';
+      btnStep.classList.add('active');
+      btnAll.classList.remove('active');
+      updateHUD();
+    });
+
+    const stepItems = document.querySelectorAll('.step-item');
+    stepItems.forEach(item => {
+      item.addEventListener('click', () => {
+        const step = parseInt(item.getAttribute('data-step'));
+        setStep(step);
+      });
+    });
+
+    function setStep(step) {
+      currentStep = step;
+      viewMode = 'step';
+      btnStep.classList.add('active');
+      btnAll.classList.remove('active');
+
+      stepItems.forEach(el => el.classList.remove('active'));
+      stepItems[step].classList.add('active');
+      stepItems[step].scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+      updateHUD();
+    }
+
+    function updateHUD() {
+      const poly = POLYHEDRA_DATA[currentStep];
+      if (viewMode === 'all') {
+        document.getElementById('hudPolyhedron').textContent = 'جميع المجسمات متداخلة (5)';
+        document.getElementById('hudPlanets').textContent = 'من زحل إلى عطارد';
+        document.getElementById('hudRatioTheory').textContent = 'وفق هندسة الأجسام الخمسة';
+        document.getElementById('hudRatioObs').textContent = 'بيانات كوبرنيكوس الدائرية';
+      } else {
+        document.getElementById('hudPolyhedron').textContent = poly.name;
+        document.getElementById('hudPlanets').textContent = poly.planets;
+        document.getElementById('hudRatioTheory').textContent = poly.ratioTheory;
+        document.getElementById('hudRatioObs').textContent = poly.ratioObs;
+      }
+    }
+
+    // --- 3D Projection Engine ---
+    function project(p, cx, cy, scale) {
+      // Rotate Y then X
+      const cosY = Math.cos(rotY), sinY = Math.sin(rotY);
+      const x1 = p.x * cosY + p.z * sinY;
+      const z1 = -p.x * sinY + p.z * cosY;
+
+      const cosX = Math.cos(rotX), sinX = Math.sin(rotX);
+      const y2 = p.y * cosX - z1 * sinX;
+      const z2 = p.y * sinX + z1 * cosX;
+
+      const fov = 450;
+      const cameraDistance = 350;
+      const depth = cameraDistance + z2;
+      const factor = (depth > 10 ? fov / depth : 1) * scale * zoom;
+
+      return {
+        x: cx + x1 * factor,
+        y: cy + y2 * factor,
+        z: z2,
+        scaleFactor: factor
+      };
+    }
+
+    // Draw circular ring / sphere wire in 3D
+    function draw3DCircle(radius, color, cx, cy, scale, alpha = 0.25, isEquator = true) {
+      ctx.save();
+      ctx.beginPath();
+      const segments = 48;
+      for (let i = 0; i <= segments; i++) {
+        const theta = (i / segments) * Math.PI * 2;
+        const pt = isEquator
+          ? V3.create(Math.cos(theta) * radius, 0, Math.sin(theta) * radius)
+          : V3.create(Math.cos(theta) * radius, Math.sin(theta) * radius, 0);
+        const proj = project(pt, cx, cy, scale);
+        if (i === 0) ctx.moveTo(proj.x, proj.y);
+        else ctx.lineTo(proj.x, proj.y);
+      }
+      ctx.strokeStyle = color;
+      ctx.globalAlpha = alpha;
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Draw Sol / Sun at the center
+    function drawSun(cx, cy, scale, t) {
+      const proj = project(V3.create(0, 0, 0), cx, cy, scale);
+      const sunRad = 10 * zoom;
+
+      // Outer pulsating glow
+      const glowRad = sunRad * (2.2 + 0.3 * Math.sin(t * 3));
+      const grad = ctx.createRadialGradient(proj.x, proj.y, 2, proj.x, proj.y, glowRad);
+      grad.addColorStop(0, 'rgba(253, 224, 71, 0.9)');
+      grad.addColorStop(0.3, 'rgba(245, 158, 11, 0.5)');
+      grad.addColorStop(1, 'rgba(245, 158, 11, 0)');
+
+      ctx.save();
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(proj.x, proj.y, glowRad, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Sun body
+      ctx.fillStyle = '#fef08a';
+      ctx.beginPath();
+      ctx.arc(proj.x, proj.y, sunRad, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Label
+      ctx.fillStyle = '#fef08a';
+      ctx.font = '10px Tahoma';
+      ctx.textAlign = 'center';
+      ctx.fillText('الشمس (Sol)', proj.x, proj.y + sunRad + 14);
+      ctx.restore();
+    }
+
+    // Draw "Anima Motrix" radiation lines flowing outwards
+    function drawAnimaMotrix(cx, cy, scale, t) {
+      if (!showAnima) return;
+      ctx.save();
+      const numRays = 16;
+      ctx.lineWidth = 1;
+      for (let i = 0; i < numRays; i++) {
+        const baseAngle = (i / numRays) * Math.PI * 2 + t * 0.4;
+        const maxDist = 110;
+        const pulse = ((t * 25 + i * (maxDist / numRays)) % maxDist);
+
+        const pt1 = V3.create(Math.cos(baseAngle) * 5, 0, Math.sin(baseAngle) * 5);
+        const pt2 = V3.create(Math.cos(baseAngle) * pulse, 0, Math.sin(baseAngle) * pulse);
+
+        const pr1 = project(pt1, cx, cy, scale);
+        const pr2 = project(pt2, cx, cy, scale);
+
+        // Alpha falls off with 1/r representing weakening of anima motrix
+        const alpha = Math.max(0, 0.4 * (1 - pulse / maxDist));
+        ctx.strokeStyle = `rgba(251, 191, 36, ${alpha})`;
+        ctx.beginPath();
+        ctx.moveTo(pr1.x, pr1.y);
+        ctx.lineTo(pr2.x, pr2.y);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // Draw Polyhedron Wireframe & Semi-transparent faces
+    function drawPolyhedron(polyData, outerR, cx, cy, scale, opacity = 1.0) {
+      const geom = polyData.geometry;
+      const pts = geom.vertices.map(v => {
+        const scaled = V3.scale(v, outerR);
+        return project(scaled, cx, cy, scale);
+      });
+
+      ctx.save();
+      ctx.lineWidth = 1.5;
+
+      // Draw faces if available
+      if (geom.faces && geom.faces.length > 0) {
+        for (let face of geom.faces) {
+          const p0 = pts[face[0]];
+          const p1 = pts[face[1]];
+          const p2 = pts[face[2]];
+
+          // Backface normal calculation in screen space
+          const crossZ = (p1.x - p0.x) * (p2.y - p0.y) - (p1.y - p0.y) * (p2.x - p0.x);
+          const isFront = crossZ > 0;
+
+          ctx.beginPath();
+          ctx.moveTo(p0.x, p0.y);
+          for (let k = 1; k < face.length; k++) {
+            ctx.lineTo(pts[face[k]].x, pts[face[k]].y);
+          }
+          ctx.closePath();
+
+          ctx.fillStyle = polyData.color;
+          ctx.globalAlpha = (isFront ? 0.08 : 0.03) * opacity;
+          ctx.fill();
+        }
+      }
+
+      // Draw Edges
+      ctx.strokeStyle = polyData.color;
+      ctx.globalAlpha = 0.85 * opacity;
+      for (let edge of geom.edges) {
+        const p1 = pts[edge[0]];
+        const p2 = pts[edge[1]];
+        ctx.beginPath();
+        ctx.moveTo(p1.x, p1.y);
+        ctx.lineTo(p2.x, p2.y);
+        ctx.stroke();
+      }
+
+      // Draw small glowing vertices
+      ctx.fillStyle = '#ffffff';
+      ctx.globalAlpha = 0.9 * opacity;
+      for (let p of pts) {
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.restore();
+    }
+
+    // Draw orbiting planets
+    function drawPlanets(cx, cy, scale, t) {
+      SPHERES_DATA.forEach((planet, index) => {
+        // Anima motrix rule: speed decreases with distance (approx Keplerian)
+        const orbitalPeriodFactor = 0.8 / Math.pow(planet.radius / 30, 1.2);
+        const theta = t * orbitalPeriodFactor * 1.5 + index * 1.8;
+
+        const pos = V3.create(Math.cos(theta) * planet.radius, 0, Math.sin(theta) * planet.radius);
+        const pr = project(pos, cx, cy, scale);
+
+        ctx.save();
+        // Planet body
+        ctx.fillStyle = planet.color;
+        ctx.beginPath();
+        const pSize = Math.max(3.5, 5.5 - index * 0.4);
+        ctx.arc(pr.x, pr.y, pSize, 0, Math.PI * 2);
+        ctx.fill();
+
+        // White core highlight
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(pr.x - pSize * 0.25, pr.y - pSize * 0.25, pSize * 0.35, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Planet text label in single-step mode or for major planets
+        if (viewMode === 'step' || index === 0 || index === 5) {
+          ctx.fillStyle = planet.color;
+          ctx.font = '11px Tahoma';
+          ctx.fillText(planet.name.split(' ')[0], pr.x + 8, pr.y - 6);
+        }
+
+        ctx.restore();
+      });
+    }
+
+    // --- Main Render Loop ---
+    function render() {
+      const rect = canvas.getBoundingClientRect();
+      const cx = rect.width / 2;
+      const cy = rect.height / 2;
+      const scale = Math.min(rect.width, rect.height) / 240;
+
+      // Clear Canvas
+      ctx.clearRect(0, 0, rect.width, rect.height);
+
+      if (isPlaying) {
+        animTime += 0.016 * speed;
+      }
+
+      // 1. Draw Anima Motrix (radial solar force)
+      drawAnimaMotrix(cx, cy, scale, animTime);
+
+      // 2. Render Platonic Solids & Spheres
+      if (viewMode === 'all') {
+        // Render all 5 nested polyhedra from outer to inner
+        POLYHEDRA_DATA.forEach((poly, idx) => {
+          const outerR = SPHERES_DATA[poly.outerSphere].radius;
+          drawPolyhedron(poly, outerR, cx, cy, scale, 0.7);
+
+          if (showSpheres) {
+            draw3DCircle(outerR, SPHERES_DATA[poly.outerSphere].color, cx, cy, scale, 0.22, true);
+            draw3DCircle(outerR, SPHERES_DATA[poly.outerSphere].color, cx, cy, scale, 0.08, false);
+          }
+        });
+
+        // Innermost sphere (Mercury)
+        if (showSpheres) {
+          const innR = SPHERES_DATA[5].radius;
+          draw3DCircle(innR, SPHERES_DATA[5].color, cx, cy, scale, 0.35, true);
+        }
+
+      } else {
+        // Step Mode: Focus on current polyhedra pair
+        const poly = POLYHEDRA_DATA[currentStep];
+        const outerR = SPHERES_DATA[poly.outerSphere].radius;
+        const innerR = SPHERES_DATA[poly.innerSphere].radius;
+
+        // Draw Polyhedron with prominent opacity
+        drawPolyhedron(poly, outerR, cx, cy, scale, 1.0);
+
+        if (showSpheres) {
+          // Circumscribed sphere
+          draw3DCircle(outerR, SPHERES_DATA[poly.outerSphere].color, cx, cy, scale, 0.45, true);
+          draw3DCircle(outerR, SPHERES_DATA[poly.outerSphere].color, cx, cy, scale, 0.2, false);
+
+          // Inscribed sphere
+          draw3DCircle(innerR, SPHERES_DATA[poly.innerSphere].color, cx, cy, scale, 0.6, true);
+          draw3DCircle(innerR, SPHERES_DATA[poly.innerSphere].color, cx, cy, scale, 0.25, false);
+        }
+
+        // Contextual faint background of other solids
+        POLYHEDRA_DATA.forEach((otherPoly, idx) => {
+          if (idx !== currentStep) {
+            const oR = SPHERES_DATA[otherPoly.outerSphere].radius;
+            drawPolyhedron(otherPoly, oR, cx, cy, scale, 0.12);
+          }
+        });
+      }
+
+      // 3. Draw Orbiting Planets
+      drawPlanets(cx, cy, scale, animTime);
+
+      // 4. Draw Central Sun
+      drawSun(cx, cy, scale, animTime);
+
+      requestAnimationFrame(render);
+    }
+
+    // Initialize KaTeX auto-render & HUD
+    document.addEventListener("DOMContentLoaded", () => {
+      renderMathInElement(document.body, {
+        delimiters: [
+          { left: "$$", right: "$$", display: true },
+          { left: "$", right: "$", display: false }
+        ],
+        throwOnError: false
+      });
+      updateHUD();
+      requestAnimationFrame(render);
+    });
+  </script>
+</body>
+</html>
