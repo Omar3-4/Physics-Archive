@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>غاليليو غاليلي: الميكانيكا (1597) - محاكاة تفاعلية</title>
+    
+    <!-- KaTeX for Mathematical Rendering -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body);"></script>
+
+    <style>
+        :root {
+            --bg-color: #090d16;
+            --panel-bg: #121826;
+            --accent-color: #4cc9f0;
+            --text-color: #e0e0e0;
+            --highlight: #f72585;
+            --gold: #ffb703;
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            padding: 1rem 2rem;
+            background: linear-gradient(90deg, #1a1a2e, #16213e);
+            border-bottom: 1px solid #333;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .main-container {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        #canvas-container {
+            flex: 1;
+            position: relative;
+            background-color: var(--bg-color);
+            cursor: crosshair;
+        }
+
+        canvas {
+            display: block;
+        }
+
+        #sidebar {
+            width: 400px;
+            background-color: var(--panel-bg);
+            border-right: 1px solid #333;
+            overflow-y: auto;
+            padding: 20px;
+            box-shadow: -5px 0 15px rgba(0,0,0,0.5);
+            z-index: 10;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-right: 4px solid var(--accent-color);
+            transition: transform 0.2s;
+        }
+
+        .card:hover {
+            transform: scale(1.02);
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        h1, h2, h3 {
+            margin-top: 0;
+            color: var(--gold);
+        }
+
+        .controls {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            background: rgba(18, 24, 38, 0.85);
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid #444;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            min-width: 250px;
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            font-size: 0.85rem;
+            margin-bottom: 5px;
+            color: var(--accent-color);
+        }
+
+        input[type=range] {
+            width: 100%;
+            cursor: pointer;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        button {
+            flex: 1;
+            padding: 8px;
+            background: var(--accent-color);
+            border: none;
+            border-radius: 4px;
+            color: #000;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            opacity: 0.9;
+        }
+
+        .math-block {
+            background: rgba(0,0,0,0.3);
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+            text-align: center;
+            direction: ltr;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            background: var(--highlight);
+            margin-bottom: 10px;
+        }
+
+        .mode-selector {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 15px;
+        }
+
+        .mode-btn {
+            font-size: 0.8rem;
+            background: #333;
+            color: white;
+        }
+
+        .mode-btn.active {
+            background: var(--gold);
+            color: black;
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 900px) {
+            .main-container { flex-direction: column; }
+            #sidebar { width: 100%; height: 40%; border-right: none; border-top: 1px solid #333; }
+            #canvas-container { height: 60%; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div>
+        <h2 style="margin:0; font-size: 1.4rem;">غاليليو غاليلي: الميكانيكا (1597)</h2>
+        <small style="color: #888;">مبدأ الإزاحات الافتراضية والآلات البسيطة</small>
+    </div>
+    <div style="text-align: left; direction: ltr;">
+        <span style="color: var(--gold);">Le Mecaniche</span>
+    </div>
+</header>
+
+<div class="main-container">
+    <!-- Sidebar with Proof Steps -->
+    <aside id="sidebar">
+        <div class="card">
+            <span class="status-badge">السياق التاريخي</span>
+            <h3>وحدة الآلات البسيطة</h3>
+            <p>في عام 1597، أدرك غاليليو أن الرافعة، السطح المائل، والبرغي ليست أدوات منفصلة، بل تخضع لمبدأ كوني واحد:</p>
+            <p style="font-style: italic; color: var(--accent-color);">"ما نربحه في القوة، نخسره في المسافة."</p>
+        </div>
+
+        <div class="card">
+            <span class="status-badge">البرهان الهندسي</span>
+            <h3>السطح المائل</h3>
+            <p>لرفع ثقل $W$ إلى ارتفاع $h$ عبر مسار مائل $s$:</p>
+            <div class="math-block">
+                \frac{\Delta h}{\Delta s} = \frac{h}{s}
+            </div>
+            <p>القوة المطلوبة $F$ تتناسب مع الارتفاع الرأسي المقطوع، وليس طول المسار.</p>
+        </div>
+
+        <div class="card">
+            <span class="status-badge">المبدأ الجوهري</span>
+            <h3>الإزاحات الافتراضية</h3>
+            <p>ينص غاليليو على أن التوازن يحدث عندما يكون "العزم" متساوياً:</p>
+            <div class="math-block">
+                F \cdot \Delta s = W \cdot \Delta h
+            </div>
+            <p>هذا هو حجر الأساس لما نسميه اليوم "الشغل الميكانيكي".</p>
+        </div>
+
+        <div class="card">
+            <span class="status-badge">العدسة الحديثة</span>
+            <h3>حفظ الطاقة</h3>
+            <p>نعبر عن رؤية غاليليو اليوم بمبدأ الشغل الافتراضي للأنظمة الساكنة:</p>
+            <div class="math-block">
+                \sum F_i \cdot \delta r_i = 0
+            </div>
+            <p>حيث أهمل غاليليو الاحتكاك معتبراً الآلة "مثالية".</p>
+        </div>
+    </aside>
+
+    <!-- Interactive Canvas Area -->
+    <main id="canvas-container">
+        <canvas id="physicsCanvas"></canvas>
+
+        <div class="controls">
+            <div class="mode-selector">
+                <button class="mode-btn active" onclick="setMode('plane')">السطح المائل</button>
+                <button class="mode-btn" onclick="setMode('lever')">الرافعة (العتلة)</button>
+            </div>
+
+            <div id="plane-controls">
+                <div class="control-group">
+                    <label id="label-angle">زاوية الميل: 30°</label>
+                    <input type="range" id="input-angle" min="5" max="75" value="30">
+                </div>
+                <div class="control-group">
+                    <label id="label-weight">الثقل (W): 1000 رطل</label>
+                    <input type="range" id="input-weight" min="100" max="2000" value="1000">
+                </div>
+            </div>
+
+            <div id="lever-controls" style="display:none;">
+                <div class="control-group">
+                    <label id="label-ratio">نسبة الذراع (L1/L2): 2.0</label>
+                    <input type="range" id="input-ratio" min="0.5" max="5" step="0.1" value="2">
+                </div>
+            </div>
+
+            <div class="btn-group">
+                <button id="btn-play" onclick="togglePlay()">تشغيل / إيقاف</button>
+                <button onclick="resetSim()">إعادة ضبط</button>
+            </div>
+            
+            <div id="live-math" style="font-size: 0.85rem; border-top: 1px solid #444; padding-top: 10px; direction: ltr;">
+                <!-- Dynamic math updates here -->
+            </div>
+        </div>
+    </main>
+</div>
+
+<script>
+    const canvas = document.getElementById('physicsCanvas');
+    const ctx = canvas.getContext('2d');
+    const liveMath = document.getElementById('live-math');
+    
+    let width, height;
+    let animationId;
+    let isPlaying = false;
+    let mode = 'plane'; // 'plane' or 'lever'
+    let time = 0;
+
+    // Simulation State
+    const state = {
+        angle: 30 * Math.PI / 180,
+        weight: 1000,
+        ratio: 2,
+        progress: 0,
+        force: 0
+    };
+
+    function resize() {
+        width = canvas.clientWidth;
+        height = canvas.clientHeight;
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = width * dpr;
+        canvas.height = height * dpr;
+        ctx.scale(dpr, dpr);
+    }
+
+    window.addEventListener('resize', resize);
+    resize();
+
+    // UI Handlers
+    document.getElementById('input-angle').addEventListener('input', (e) => {
+        state.angle = e.target.value * Math.PI / 180;
+        document.getElementById('label-angle').innerText = `زاوية الميل: ${e.target.value}°`;
+        resetSim();
+    });
+
+    document.getElementById('input-weight').addEventListener('input', (e) => {
+        state.weight = parseInt(e.target.value);
+        document.getElementById('label-weight').innerText = `الثقل (W): ${state.weight} رطل`;
+        resetSim();
+    });
+
+    document.getElementById('input-ratio').addEventListener('input', (e) => {
+        state.ratio = parseFloat(e.target.value);
+        document.getElementById('label-ratio').innerText = `نسبة الذراع (L1/L2): ${state.ratio.toFixed(1)}`;
+        resetSim();
+    });
+
+    function setMode(m) {
+        mode = m;
+        document.querySelectorAll('.mode-btn').forEach(btn => btn.classList.remove('active'));
+        event.target.classList.add('active');
+        document.getElementById('plane-controls').style.display = m === 'plane' ? 'block' : 'none';
+        document.getElementById('lever-controls').style.display = m === 'lever' ? 'block' : 'none';
+        resetSim();
+    }
+
+    function togglePlay() {
+        isPlaying = !isPlaying;
+    }
+
+    function resetSim() {
+        state.progress = 0;
+        time = 0;
+        if (!isPlaying) draw();
+    }
+
+    function drawInclinedPlane() {
+        const margin = 100;
+        const planeWidth = width * 0.6;
+        const startX = margin;
+        const startY = height - margin;
+        
+        const endX = startX + planeWidth;
+        const endY = startY - planeWidth * Math.tan(state.angle);
+        
+        // Draw Ground
+        ctx.strokeStyle = '#444';
+        ctx.setLineDash([5, 5]);
+        ctx.beginPath();
+        ctx.moveTo(startX - 50, startY);
+        ctx.lineTo(endX + 50, startY);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Draw Plane
+        ctx.strokeStyle = varColor('--accent-color');
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(startX, startY);
+        ctx.lineTo(endX, endY);
+        ctx.lineTo(endX, startY);
+        ctx.closePath();
+        ctx.stroke();
+        ctx.fillStyle = 'rgba(76, 201, 240, 0.1)';
+        ctx.fill();
+
+        // Calculate Force
+        state.force = state.weight * Math.sin(state.angle);
+        const h = (startY - endY);
+        const s = Math.sqrt(Math.pow(planeWidth, 2) + Math.pow(h, 2));
+
+        // Draw Weight
+        const currentS = state.progress * s;
+        const posX = startX + currentS * Math.cos(state.angle);
+        const posY = startY - currentS * Math.sin(state.angle);
+
+        ctx.save();
+        ctx.translate(posX, posY);
+        ctx.rotate(-state.angle);
+        ctx.fillStyle = varColor('--gold');
+        ctx.fillRect(-25, -50, 50, 50);
+        ctx.strokeStyle = '#fff';
+        ctx.strokeRect(-25, -50, 50, 50);
+        ctx.restore();
+
+        // Draw Vectors
+        drawVector(posX, posY, posX, posY + 80, '#ff4d4d', 'W'); // Gravity
+        drawVector(posX, posY, posX - 60 * Math.cos(state.angle), posY + 60 * Math.sin(state.angle), varColor('--highlight'), 'F'); // Applied Force
+
+        // Update Math Readout
+        liveMath.innerHTML = `
+            F = W \\cdot \\sin(\\theta) = ${state.weight} \\cdot \\sin(${(state.angle * 180 / Math.PI).toFixed(0)}^\\circ) = ${state.force.toFixed(1)} \\text{ lb} <br>
+            \\Delta h / \\Delta s = ${(Math.sin(state.angle)).toFixed(2)}
+        `;
+        renderMathInElement(liveMath);
+    }
+
+    function drawLever() {
+        const centerX = width / 2;
+        const centerY = height / 2 + 50;
+        const totalLen = width * 0.6;
+        
+        const L2 = totalLen / (1 + state.ratio);
+        const L1 = totalLen - L2;
+        
+        const angle = Math.sin(time * 0.5) * 0.2 * (isPlaying ? 1 : 0);
+        
+        // Fulcrum
+        ctx.fillStyle = '#666';
+        ctx.beginPath();
+        ctx.moveTo(centerX, centerY);
+        ctx.lineTo(centerX - 20, centerY + 40);
+        ctx.lineTo(centerX + 20, centerY + 40);
+        ctx.fill();
+
+        // Lever Arm
+        ctx.save();
+        ctx.translate(centerX, centerY);
+        ctx.rotate(angle);
+        
+        ctx.strokeStyle = varColor('--accent-color');
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.moveTo(-L1, 0);
+        ctx.lineTo(L2, 0);
+        ctx.stroke();
+
+        // Weights
+        const W = state.weight;
+        const F = W / state.ratio;
+
+        // Weight W (Right)
+        ctx.fillStyle = varColor('--gold');
+        const wSize = 40;
+        ctx.fillRect(L2 - wSize/2, 0, wSize, wSize);
+        
+        // Force F (Left)
+        ctx.fillStyle = varColor('--highlight');
+        const fSize = 40 * (F/W + 0.2);
+        ctx.fillRect(-L1 - fSize/2, 0, fSize, fSize);
+
+        ctx.restore();
+
+        // Labels
+        ctx.fillStyle = '#fff';
+        ctx.fillText(`W = ${W}`, centerX + L2, centerY + 80);
+        ctx.fillText(`F = ${F.toFixed(1)}`, centerX - L1, centerY + 80);
+
+        liveMath.innerHTML = `
+            F \\cdot L_1 = W \\cdot L_2 \\implies F = W \\cdot (L_2 / L_1) <br>
+            F = ${W} \\cdot (1 / ${state.ratio.toFixed(1)}) = ${F.toFixed(1)} \\text{ lb}
+        `;
+        renderMathInElement(liveMath);
+    }
+
+    function drawVector(x1, y1, x2, y2, color, label) {
+        ctx.strokeStyle = color;
+        ctx.fillStyle = color;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+
+        // Arrowhead
+        const angle = Math.atan2(y2 - y1, x2 - x1);
+        ctx.beginPath();
+        ctx.moveTo(x2, y2);
+        ctx.lineTo(x2 - 10 * Math.cos(angle - Math.PI / 6), y2 - 10 * Math.sin(angle - Math.PI / 6));
+        ctx.lineTo(x2 - 10 * Math.cos(angle + Math.PI / 6), y2 - 10 * Math.sin(angle + Math.PI / 6));
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.font = 'bold 14px Arial';
+        ctx.fillText(label, x2 + 5, y2 + 5);
+    }
+
+    function varColor(name) {
+        return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    }
+
+    function draw() {
+        ctx.clearRect(0, 0, width, height);
+        
+        if (mode === 'plane') {
+            drawInclinedPlane();
+            if (isPlaying) {
+                state.progress += 0.005;
+                if (state.progress > 1) state.progress = 0;
+            }
+        } else {
+            drawLever();
+            if (isPlaying) time += 0.05;
+        }
+
+        animationId = requestAnimationFrame(draw);
+    }
+
+    // Start
+    draw();
+</script>
+
+</body>
+</html>
