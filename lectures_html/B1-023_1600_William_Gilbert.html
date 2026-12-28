@@ -1,0 +1,1223 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>De Magnete (1600) — ويليام جيلبرت: التيريلا والميل المغناطيسي</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+  <style>
+    :root {
+      --bg-deep: #090d16;
+      --bg-panel: #0f1626;
+      --bg-card: #141d31;
+      --bg-card-hover: #1a253d;
+      --border-subtle: rgba(148, 163, 184, 0.16);
+      --border-active: rgba(56, 189, 248, 0.6);
+      --text-main: #e2e8f0;
+      --text-muted: #94a3b8;
+      --accent-cyan: #38bdf8;
+      --accent-gold: #f59e0b;
+      --accent-rose: #f43f5e;
+      --accent-emerald: #10b981;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-deep);
+      color: var(--text-main);
+      font-family: "Segoe UI", "Tahoma", "Noto Sans Arabic", system-ui, -apple-system, sans-serif;
+      line-height: 1.65;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    .katex {
+      direction: ltr;
+      unicode-bidi: isolate;
+    }
+    .katex-display {
+      direction: ltr;
+      unicode-bidi: isolate;
+      margin: 0.65rem 0;
+      overflow-x: auto;
+      overflow-y: hidden;
+    }
+
+    /* Top Header */
+    header {
+      background: linear-gradient(180deg, rgba(15, 22, 38, 0.98) 0%, rgba(9, 13, 22, 0.95) 100%);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 0.85rem 1.4rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .title-block {
+      display: flex;
+      flex-direction: column;
+      gap: 0.15rem;
+    }
+
+    .title-block h1 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #f8fafc;
+      letter-spacing: 0.01em;
+    }
+
+    .title-block .subtitle {
+      font-size: 0.82rem;
+      color: var(--accent-cyan);
+      direction: ltr;
+      text-align: right;
+      unicode-bidi: plaintext;
+    }
+
+    .badge-row {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      font-size: 0.76rem;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      color: var(--accent-cyan);
+      font-weight: 600;
+    }
+
+    .badge.gold {
+      background: rgba(245, 158, 11, 0.12);
+      border-color: rgba(245, 158, 11, 0.35);
+      color: var(--accent-gold);
+    }
+
+    /* Main Split Layout */
+    .main-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: minmax(0, 1.32fr) minmax(340px, 0.92fr);
+      gap: 0;
+      min-height: calc(100vh - 68px);
+    }
+
+    /* Left Side: Canvas & Controls */
+    .lab-pane {
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-deep);
+      border-left: 1px solid var(--border-subtle);
+      padding: 1rem;
+      gap: 0.85rem;
+    }
+
+    .canvas-wrapper {
+      position: relative;
+      flex: 1;
+      min-height: 410px;
+      background: #090d16;
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.65);
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    canvas:active {
+      cursor: grabbing;
+    }
+
+    .canvas-overlay-hint {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      background: rgba(9, 13, 22, 0.82);
+      border: 1px solid var(--border-subtle);
+      backdrop-filter: blur(6px);
+      padding: 0.35rem 0.7rem;
+      border-radius: 8px;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .canvas-mode-pill {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      display: flex;
+      background: rgba(15, 22, 38, 0.88);
+      border: 1px solid var(--border-subtle);
+      border-radius: 9px;
+      overflow: hidden;
+      backdrop-filter: blur(6px);
+    }
+
+    .mode-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 0.35rem 0.75rem;
+      font-size: 0.78rem;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .mode-btn.active {
+      background: rgba(56, 189, 248, 0.2);
+      color: #f8fafc;
+      font-weight: 600;
+    }
+
+    /* Live KaTeX Readout Bar */
+    .readout-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.65rem;
+    }
+
+    .readout-box {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 0.55rem 0.75rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      min-height: 66px;
+    }
+
+    .readout-label {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      margin-bottom: 0.2rem;
+    }
+
+    .readout-math {
+      font-size: 0.95rem;
+      color: #f8fafc;
+      direction: ltr;
+    }
+
+    /* Controls Deck */
+    .controls-deck {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 0.85rem 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .btn-play {
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 0.5rem 1rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: transform 0.15s ease, filter 0.2s ease;
+      min-width: 112px;
+      justify-content: center;
+    }
+
+    .btn-play:hover {
+      filter: brightness(1.12);
+    }
+
+    .btn-play.paused {
+      background: linear-gradient(135deg, #d97706, #b45309);
+    }
+
+    .btn-reset {
+      background: rgba(148, 163, 184, 0.12);
+      color: var(--text-main);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 0.48rem 0.85rem;
+      font-size: 0.82rem;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    .btn-reset:hover {
+      background: rgba(148, 163, 184, 0.22);
+    }
+
+    .slider-group {
+      flex: 1;
+      min-width: 185px;
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .slider-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: var(--text-main);
+    }
+
+    .slider-header .val {
+      color: var(--accent-cyan);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      direction: ltr;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent-cyan);
+      cursor: pointer;
+      height: 6px;
+    }
+
+    .toggles-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.9rem;
+      padding-top: 0.35rem;
+      border-top: 1px solid rgba(148, 163, 184, 0.1);
+    }
+
+    .toggle-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .toggle-item input {
+      accent-color: var(--accent-cyan);
+      cursor: pointer;
+    }
+
+    /* Right Side: Proof & Lecture Cards */
+    .proof-pane {
+      background: var(--bg-panel);
+      padding: 1rem 1.15rem 1.5rem;
+      overflow-y: auto;
+      max-height: calc(100vh - 68px);
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .quote-card {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.08), rgba(15, 22, 38, 0.8));
+      border: 1px solid rgba(245, 158, 11, 0.28);
+      border-right: 4px solid var(--accent-gold);
+      border-radius: 10px;
+      padding: 0.8rem 0.95rem;
+      font-size: 0.86rem;
+      color: #fde68a;
+    }
+
+    .quote-card .quote-author {
+      display: block;
+      margin-top: 0.35rem;
+      font-size: 0.76rem;
+      color: var(--accent-gold);
+      font-weight: 600;
+    }
+
+    .section-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--accent-cyan);
+      letter-spacing: 0.03em;
+      margin-top: 0.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .section-label span.hint {
+      font-weight: 400;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    .step-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 11px;
+      padding: 0.85rem 0.95rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      position: relative;
+    }
+
+    .step-card:hover {
+      background: var(--bg-card-hover);
+      border-color: rgba(56, 189, 248, 0.38);
+      transform: translateY(-1px);
+    }
+
+    .step-card.active {
+      background: rgba(56, 189, 248, 0.09);
+      border-color: var(--border-active);
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.2);
+    }
+
+    .step-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.4rem;
+    }
+
+    .step-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: #f8fafc;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: rgba(56, 189, 248, 0.18);
+      color: var(--accent-cyan);
+      font-size: 0.76rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .step-card.active .step-num {
+      background: var(--accent-cyan);
+      color: #090d16;
+    }
+
+    .step-angle-tag {
+      font-size: 0.73rem;
+      padding: 0.15rem 0.5rem;
+      border-radius: 6px;
+      background: rgba(148, 163, 184, 0.14);
+      color: var(--text-muted);
+      direction: ltr;
+    }
+
+    .step-body {
+      font-size: 0.85rem;
+      color: #cbd5e1;
+      line-height: 1.65;
+    }
+
+    .info-card {
+      background: rgba(20, 29, 49, 0.7);
+      border: 1px solid var(--border-subtle);
+      border-radius: 11px;
+      padding: 0.85rem 0.95rem;
+    }
+
+    .info-card h3 {
+      font-size: 0.88rem;
+      color: var(--accent-emerald);
+      margin-bottom: 0.35rem;
+    }
+
+    .info-card.gap h3 {
+      color: var(--accent-rose);
+    }
+
+    .info-card.question h3 {
+      color: var(--accent-gold);
+    }
+
+    .info-card p {
+      font-size: 0.83rem;
+      color: #cbd5e1;
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 980px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+      .lab-pane {
+        border-left: none;
+        border-bottom: 1px solid var(--border-subtle);
+      }
+      .canvas-wrapper {
+        min-height: 360px;
+      }
+      .proof-pane {
+        max-height: none;
+      }
+      .readout-strip {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="title-block">
+      <h1>عن المغناطيس والأجسام المغناطيسية، وعن مغناطيس الأرض الكبير (1600)</h1>
+      <div class="subtitle">De Magnete, Magneticisque Corporibus, et de Magno Magnete Tellure — William Gilbert</div>
+    </div>
+    <div class="badge-row">
+      <span class="badge">نموذج التيريلا &amp; الفيرسوريوم</span>
+      <span class="badge gold">Orbis Virtutis</span>
+    </div>
+  </header>
+
+  <main class="main-grid">
+    <!-- Left Interactive Lab Pane -->
+    <section class="lab-pane">
+      <div class="canvas-wrapper" id="canvasWrapper">
+        <canvas id="simCanvas"></canvas>
+        <div class="canvas-mode-pill" role="group" aria-label="نموذج العرض">
+          <button class="mode-btn active" id="btnTerrella" type="button">التيريلا (حجر المغناطيس)</button>
+          <button class="mode-btn" id="btnEarth" type="button">كوكب الأرض (المغناطيس الكبير)</button>
+        </div>
+        <div class="canvas-overlay-hint">اسحب الإبرة على السطح لتغيير خط العرض $\phi$</div>
+      </div>
+
+      <!-- Live KaTeX Parameter Readouts -->
+      <div class="readout-strip">
+        <div class="readout-box">
+          <div class="readout-label">خط العرض المغناطيسي</div>
+          <div class="readout-math" id="readoutPhi"></div>
+        </div>
+        <div class="readout-box">
+          <div class="readout-label">قانون الميل المغناطيسي (جيلبرت)</div>
+          <div class="readout-math" id="readoutLaw"></div>
+        </div>
+        <div class="readout-box">
+          <div class="readout-label">توهن المجال في نطاق القوة</div>
+          <div class="readout-math" id="readoutDipole"></div>
+        </div>
+      </div>
+
+      <!-- Interactive Controls -->
+      <div class="controls-deck">
+        <div class="controls-row">
+          <button class="btn-play" id="btnPlayPause" type="button">⏸ إيقاف مؤقت</button>
+          <button class="btn-reset" id="btnReset" type="button">إعادة ضبط</button>
+
+          <div class="slider-group">
+            <div class="slider-header">
+              <span>خط العرض المغناطيسي ($\phi$)</span>
+              <span class="val" id="valPhi">+45.0°</span>
+            </div>
+            <input type="range" id="sliderPhi" min="-90" max="90" step="0.5" value="45" />
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-header">
+              <span>بُعد الراصد / نطاق القوة ($r / R$)</span>
+              <span class="val" id="valRadius">1.00 R</span>
+            </div>
+            <input type="range" id="sliderRadius" min="1.00" max="2.20" step="0.02" value="1.00" />
+          </div>
+        </div>
+
+        <div class="toggles-row">
+          <label class="toggle-item">
+            <input type="checkbox" id="chkFieldLines" checked />
+            <span>خطوط المجال (ثنائي القطب)</span>
+          </label>
+          <label class="toggle-item">
+            <input type="checkbox" id="chkOrbis" checked />
+            <span>نطاق القوة (Orbis Virtutis)</span>
+          </label>
+          <label class="toggle-item">
+            <input type="checkbox" id="chkVectors" checked />
+            <span>مركّبتا الميل ($B_\parallel, B_\perp$)</span>
+          </label>
+          <label class="toggle-item">
+            <input type="checkbox" id="chkFlux" checked />
+            <span>حركة التدفق المغناطيسي</span>
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Step-by-Step Proof & Lecture Pane -->
+    <aside class="proof-pane">
+      <div class="quote-card">
+        «إن الكرة الأرضية نفسها هي مغناطيس عظيم، ولها قطبان متميزان، تماماً كما في حجر المغناطيس الكروي الذي نسميه (تيريلا)، حيث تتوجه الإبر المغناطيسية نحو أقطابها بفعل قوة ذاتية متأصلة، وليس بفعل تأثيرات النجوم أو الجبال البعيدة.»
+        <span class="quote-author">— ويليام جيلبرت، De Magnete (1600)</span>
+      </div>
+
+      <div class="info-card">
+        <h3>الفروض والأسس التجريبية</h3>
+        <p>
+          انطلق جيلبرت من فرضية <strong>المحاكاة الفيزيائية</strong>: خصائص كرة صغيرة من حجر المغناطيس الطبيعي (<strong>التيريلا</strong>) هي ذاتها خصائص الأرض ككل. كما صاغ مفهوم <strong>نطاق القوة (Orbis Virtutis)</strong> لوصف الحيز الفضائي المحيط بالمغناطيس الذي تظهر فيه آثار الجذب والتوجيه دون تلامس مادي، ممهدًا لمفهوم «المجال».
+        </p>
+      </div>
+
+      <div class="section-label">
+        <span>خطوات البرهان الهندسي بالتيريلا والفيرسوريوم</span>
+        <span class="hint">انقر على أي خطوة لمحاكاتها</span>
+      </div>
+
+      <!-- Step 1 -->
+      <div class="step-card" data-phi="90" data-r="1.00" id="step1">
+        <div class="step-header">
+          <div class="step-title"><span class="step-num">١</span>تحديد القطبين المغناطيسيين</div>
+          <span class="step-angle-tag">$\phi = +90^\circ \Rightarrow I = 90^\circ$</span>
+        </div>
+        <div class="step-body">
+          شكّل جيلبرت حجر المغناطيس على هيئة كرة كاملة (التيريلا)، وحدد قطبيها باستخدام إبرة <strong>الفيرسوريوم (Versorium)</strong> المتوازنة بدقة؛ فعند القطب الشمالي تقف الإبرة عموديةً تماماً نحو مركز الكرة ($I = 90^\circ$) لأن المركبة الأفقية تنعدم.
+        </div>
+      </div>
+
+      <!-- Step 2 -->
+      <div class="step-card" data-phi="0" data-r="1.00" id="step2">
+        <div class="step-header">
+          <div class="step-title"><span class="step-num">٢</span>خط الاستواء المغناطيسي</div>
+          <span class="step-angle-tag">$\phi = 0^\circ \Rightarrow I = 0^\circ$</span>
+        </div>
+        <div class="step-body">
+          عند وضع الإبرة عند منتصف المسافة بين القطبين (خط استواء التيريلا حيث $\phi = 0^\circ$)، تنعدم المركبة القطرية الداخلة وتستقر الإبرة موازيةً تماماً للمستوى المماس للسطح، أي أن زاوية الميل تساوي صفراً ($I = 0^\circ$).
+        </div>
+      </div>
+
+      <!-- Step 3 -->
+      <div class="step-card active" data-phi="45" data-r="1.00" id="step3">
+        <div class="step-header">
+          <div class="step-title"><span class="step-num">٣</span>الميل المغناطيسي وعلاقة التماس</div>
+          <span class="step-angle-tag">$\tan(I) = 2\tan(\phi)$</span>
+        </div>
+        <div class="step-body">
+          عند تحريك الفيرسوريوم من خط الاستواء نحو القطب، تميل الإبرة نحو الداخل بزاوية $I$ تزداد باطّراد. هندسياً، تتناسب المركبة العمودية مع $2\sin\phi$ والمركبة الأفقية المماسة مع $\cos\phi$، ومن ثم تتحقق العلاقة:
+          $$ \tan(I) = 2 \tan(\phi) $$
+          فعند $\phi = 45^\circ$ نجد $\tan(I) = 2$ أي $I \approx 63.4^\circ$.
+        </div>
+      </div>
+
+      <!-- Step 4 -->
+      <div class="step-card" data-phi="51.5" data-r="1.00" data-mode="earth" id="step4">
+        <div class="step-header">
+          <div class="step-title"><span class="step-num">٤</span>التطابق مع قياسات الملاحين</div>
+          <span class="step-angle-tag">$\phi \approx 51.5^\circ \Rightarrow I \approx 68^\circ$</span>
+        </div>
+        <div class="step-body">
+          قارن جيلبرت سلوك الإبرة على سطح التيريلا مع أرصاد الملاحين (مثل روبرت نورمان في لندن) فوجد تطابقاً تاماً في زاوية غوص البوصلة تحت الأفق. وبما أن التيريلا مغناطيس دائم ثنائي القطب، استنتج بالضرورة أن الأرض ذاتها مغناطيس عملاق ثنائي القطب.
+        </div>
+      </div>
+
+      <!-- Modern Lens -->
+      <div class="info-card" data-phi="35" data-r="1.65" id="stepModern" style="cursor:pointer;">
+        <h3>العدسة الحديثة: ثنائي القطب ونظرية الدينامو</h3>
+        <p>
+          ينشأ مجال الأرض من حركة الحديد المنصهر في اللب الخارجي. ويمثل نموذج التيريلا تقريباً من الدرجة الأولى لثنائي القطب المغناطيسي، حيث تتناقص شدة المجال $B$ مع مكعب المسافة $r$ عن المركز:
+          $$ B \propto \frac{1}{r^3} $$
+          (حرّك منزلق $r/R$ أو انقر هنا لملاحظة تضاؤل $B$ داخل نطاق القوة).
+        </p>
+      </div>
+
+      <!-- Gap & Unanswered Question -->
+      <div class="info-card gap">
+        <h3>الثغرة التي لم يرها المؤلف</h3>
+        <p>
+          ظنّ جيلبرت أن المغناطيسية هي «روح» الأرض والمحرّك المباشر لدورانها اليومي حول محورها، كما اعتقد أن الأقطاب المغناطيسية ثابتة أبدياً مع الكتل الصخرية، وهو ما نقضه هنري غيليبراند عام 1635 باكتشاف التغير العلماني لموقع الأقطاب.
+        </p>
+      </div>
+
+      <div class="info-card question">
+        <h3>السؤال المعلَّق (تمهيد لفيزياء كيبلر)</h3>
+        <p>
+          إذا كانت الأرض مغناطيساً يبثّ «نطاق قوة» يؤثر عن بُعد، فهل يمكن أن تكون الشمس أيضاً مغناطيساً عملاقاً يرسل خيوطاً مغناطيسية تحرّك الكواكب في مداراتها؟ هذا السؤال هو ما التقطه يوهانس كيبلر ليضع أول ديناميكا فلكية.
+        </p>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    window.addEventListener("DOMContentLoaded", () => {
+      // Auto-render static KaTeX in the document
+      if (typeof renderMathInElement === "function") {
+        renderMathInElement(document.body, {
+          delimiters: [
+            { left: "$$", right: "$$", display: true },
+            { left: "$", right: "$", display: false }
+          ],
+          throwOnError: false
+        });
+      }
+
+      const canvas = document.getElementById("simCanvas");
+      const wrapper = document.getElementById("canvasWrapper");
+      const ctx = canvas.getContext("2d");
+
+      // UI Elements
+      const sliderPhi = document.getElementById("sliderPhi");
+      const sliderRadius = document.getElementById("sliderRadius");
+      const valPhi = document.getElementById("valPhi");
+      const valRadius = document.getElementById("valRadius");
+      const btnPlayPause = document.getElementById("btnPlayPause");
+      const btnReset = document.getElementById("btnReset");
+      const btnTerrella = document.getElementById("btnTerrella");
+      const btnEarth = document.getElementById("btnEarth");
+
+      const chkFieldLines = document.getElementById("chkFieldLines");
+      const chkOrbis = document.getElementById("chkOrbis");
+      const chkVectors = document.getElementById("chkVectors");
+      const chkFlux = document.getElementById("chkFlux");
+
+      const readoutPhi = document.getElementById("readoutPhi");
+      const readoutLaw = document.getElementById("readoutLaw");
+      const readoutDipole = document.getElementById("readoutDipole");
+
+      const stepCards = Array.from(document.querySelectorAll(".step-card"));
+      const stepModern = document.getElementById("stepModern");
+
+      // Simulation State
+      const state = {
+        phiDeg: 45,
+        targetPhiDeg: null,
+        rRatio: 1.0,
+        targetRRatio: null,
+        isPlaying: true,
+        sweepDir: 1,
+        mode: "terrella", // 'terrella' | 'earth'
+        showFieldLines: true,
+        showOrbis: true,
+        showVectors: true,
+        showFlux: true,
+        time: 0,
+        dragging: false,
+        lastKatexUpdate: 0,
+        dpr: Math.min(window.devicePixelRatio || 1, 2),
+        width: 800,
+        height: 500
+      };
+
+      // Physics helper: dip angle I in radians from latitude phi in radians
+      function computeDipRadians(phiRad) {
+        // B_r (inward) ~ 2 sin(phi), B_theta (northward tangent) ~ cos(phi)
+        // tan(I) = 2 tan(phi), using atan2 handles poles smoothly:
+        return Math.atan2(2 * Math.sin(phiRad), Math.cos(phiRad));
+      }
+
+      // Render dynamic KaTeX readouts
+      function updateReadouts(force = false) {
+        const now = performance.now();
+        if (!force && now - state.lastKatexUpdate < 70) return;
+        state.lastKatexUpdate = now;
+
+        const phiRad = (state.phiDeg * Math.PI) / 180;
+        const dipRad = computeDipRadians(phiRad);
+        const dipDeg = (dipRad * 180) / Math.PI;
+        const relB = 1 / Math.pow(state.rRatio, 3);
+
+        valPhi.textContent = (state.phiDeg >= 0 ? "+" : "") + state.phiDeg.toFixed(1) + "°";
+        valRadius.textContent = state.rRatio.toFixed(2) + " R";
+
+        if (typeof katex !== "undefined") {
+          const phiStr = (state.phiDeg >= 0 ? "+" : "") + state.phiDeg.toFixed(1) + "^\\circ";
+          const dipStr = (dipDeg >= 0 ? "+" : "") + dipDeg.toFixed(1) + "^\\circ";
+          const tanPhiStr = Math.abs(Math.abs(state.phiDeg) - 90) < 0.2
+            ? "\\infty"
+            : Math.tan(phiRad).toFixed(2);
+          const tanIStr = Math.abs(Math.abs(state.phiDeg) - 90) < 0.2
+            ? "\\infty"
+            : Math.tan(dipRad).toFixed(2);
+
+          katex.render(`\\phi = ${phiStr} \\;\\Rightarrow\\; I = ${dipStr}`, readoutPhi, { throwOnError: false });
+          katex.render(`\\tan(I) = ${tanIStr} = 2\\,(${tanPhiStr})`, readoutLaw, { throwOnError: false });
+          katex.render(`r = ${state.rRatio.toFixed(2)}R \\;\\Rightarrow\\; B/B_0 = ${relB.toFixed(3)}`, readoutDipole, { throwOnError: false });
+        }
+      }
+
+      function setMode(mode) {
+        state.mode = mode;
+        btnTerrella.classList.toggle("active", mode === "terrella");
+        btnEarth.classList.toggle("active", mode === "earth");
+      }
+
+      function setPlayState(playing) {
+        state.isPlaying = playing;
+        btnPlayPause.textContent = playing ? "⏸ إيقاف مؤقت" : "▶ تشغيل";
+        btnPlayPause.classList.toggle("paused", !playing);
+      }
+
+      function highlightCard(activeEl) {
+        stepCards.forEach((c) => c.classList.remove("active"));
+        if (activeEl && activeEl.classList.contains("step-card")) {
+          activeEl.classList.add("active");
+        }
+      }
+
+      // Event Listeners
+      btnPlayPause.addEventListener("click", () => {
+        state.targetPhiDeg = null;
+        state.targetRRatio = null;
+        setPlayState(!state.isPlaying);
+      });
+
+      btnReset.addEventListener("click", () => {
+        state.phiDeg = 45;
+        state.rRatio = 1.0;
+        state.targetPhiDeg = null;
+        state.targetRRatio = null;
+        sliderPhi.value = 45;
+        sliderRadius.value = 1.0;
+        setMode("terrella");
+        setPlayState(true);
+        highlightCard(document.getElementById("step3"));
+        updateReadouts(true);
+      });
+
+      btnTerrella.addEventListener("click", () => setMode("terrella"));
+      btnEarth.addEventListener("click", () => setMode("earth"));
+
+      sliderPhi.addEventListener("input", () => {
+        state.targetPhiDeg = null;
+        state.phiDeg = parseFloat(sliderPhi.value);
+        if (state.isPlaying) setPlayState(false);
+        updateReadouts(true);
+      });
+
+      sliderRadius.addEventListener("input", () => {
+        state.targetRRatio = null;
+        state.rRatio = parseFloat(sliderRadius.value);
+        updateReadouts(true);
+      });
+
+      chkFieldLines.addEventListener("change", () => (state.showFieldLines = chkFieldLines.checked));
+      chkOrbis.addEventListener("change", () => (state.showOrbis = chkOrbis.checked));
+      chkVectors.addEventListener("change", () => (state.showVectors = chkVectors.checked));
+      chkFlux.addEventListener("change", () => (state.showFlux = chkFlux.checked));
+
+      // Step cards click interaction
+      function bindCardClick(el) {
+        el.addEventListener("click", () => {
+          highlightCard(el);
+          const phiAttr = el.getAttribute("data-phi");
+          const rAttr = el.getAttribute("data-r");
+          const modeAttr = el.getAttribute("data-mode");
+          if (phiAttr !== null) {
+            state.targetPhiDeg = parseFloat(phiAttr);
+            setPlayState(false);
+          }
+          if (rAttr !== null) {
+            state.targetRRatio = parseFloat(rAttr);
+          }
+          if (modeAttr) {
+            setMode(modeAttr);
+          }
+        });
+      }
+      stepCards.forEach(bindCardClick);
+      bindCardClick(stepModern);
+
+      // Resize Handling
+      function resizeCanvas() {
+        const rect = wrapper.getBoundingClientRect();
+        state.dpr = Math.min(window.devicePixelRatio || 1, 2);
+        state.width = Math.max(300, rect.width);
+        state.height = Math.max(320, rect.height);
+        canvas.width = Math.floor(state.width * state.dpr);
+        canvas.height = Math.floor(state.height * state.dpr);
+        ctx.setTransform(state.dpr, 0, 0, state.dpr, 0, 0);
+      }
+
+      const resizeObserver = new ResizeObserver(resizeCanvas);
+      resizeObserver.observe(wrapper);
+      resizeCanvas();
+
+      // Pointer Dragging on Canvas to set Latitude phi & distance r
+      function getGeometryMetrics() {
+        const cx = state.width * 0.44;
+        const cy = state.height * 0.52;
+        const R = Math.min(state.width * 0.25, state.height * 0.29);
+        return { cx, cy, R };
+      }
+
+      function handlePointer(e) {
+        const rect = canvas.getBoundingClientRect();
+        const px = e.clientX - rect.left;
+        const py = e.clientY - rect.top;
+        const { cx, cy, R } = getGeometryMetrics();
+        const dx = px - cx;
+        const dy = cy - py; // +y up
+        // Calculate latitude on right hemisphere (or mirror into [-90, 90] cleanly)
+        const dist = Math.hypot(dx, dy);
+        const rawLat = Math.atan2(dy, Math.abs(dx) < 2 && Math.abs(dy) > 0 ? 0.001 : Math.max(0, dx));
+        // If user drags to left side, clamp x >= 0 for right-side observer clarity
+        let phiDeg = (Math.atan2(dy, Math.max(0.001, dx)) * 180) / Math.PI;
+        phiDeg = Math.max(-90, Math.min(90, phiDeg));
+        state.phiDeg = Math.round(phiDeg * 2) / 2;
+        sliderPhi.value = state.phiDeg;
+
+        // Also allow radial distance adjustment if holding outside R
+        if (dist > R * 1.04) {
+          const rNew = Math.max(1.0, Math.min(2.2, dist / R));
+          state.rRatio = Math.round(rNew * 50) / 50;
+          sliderRadius.value = state.rRatio;
+        } else if (dist < R * 0.98) {
+          state.rRatio = 1.0;
+          sliderRadius.value = 1.0;
+        }
+        state.targetPhiDeg = null;
+        state.targetRRatio = null;
+        updateReadouts(true);
+      }
+
+      canvas.addEventListener("pointerdown", (e) => {
+        state.dragging = true;
+        canvas.setPointerCapture(e.pointerId);
+        if (state.isPlaying) setPlayState(false);
+        handlePointer(e);
+      });
+
+      canvas.addEventListener("pointermove", (e) => {
+        if (!state.dragging) return;
+        handlePointer(e);
+      });
+
+      canvas.addEventListener("pointerup", (e) => {
+        state.dragging = false;
+        if (canvas.hasPointerCapture(e.pointerId)) {
+          canvas.releasePointerCapture(e.pointerId);
+        }
+      });
+
+      // Drawing Helpers
+      function drawArrow(x1, y1, x2, y2, color, lineWidth = 2, headSize = 8) {
+        const dx = x2 - x1;
+        const dy = y2 - y1;
+        const len = Math.hypot(dx, dy);
+        if (len < 2) return;
+        const angle = Math.atan2(dy, dx);
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.fillStyle = color;
+        ctx.lineWidth = lineWidth;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(x2, y2);
+        ctx.lineTo(x2 - headSize * Math.cos(angle - Math.PI / 6), y2 - headSize * Math.sin(angle - Math.PI / 6));
+        ctx.lineTo(x2 - headSize * Math.cos(angle + Math.PI / 6), y2 - headSize * Math.sin(angle + Math.PI / 6));
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawBackgroundGrid() {
+        ctx.save();
+        ctx.strokeStyle = "rgba(148, 163, 184, 0.045)";
+        ctx.lineWidth = 1;
+        const step = 36;
+        for (let x = 0; x < state.width; x += step) {
+          ctx.beginPath();
+          ctx.moveTo(x, 0);
+          ctx.lineTo(x, state.height);
+          ctx.stroke();
+        }
+        for (let y = 0; y < state.height; y += step) {
+          ctx.beginPath();
+          ctx.moveTo(0, y);
+          ctx.lineTo(state.width, y);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      function drawOrbisVirtutis(cx, cy, R) {
+        if (!state.showOrbis) return;
+        const maxOrbisR = R * 2.35;
+        const grad = ctx.createRadialGradient(cx, cy, R * 0.9, cx, cy, maxOrbisR);
+        grad.addColorStop(0, "rgba(56, 189, 248, 0.19)");
+        grad.addColorStop(0.45, "rgba(56, 189, 248, 0.07)");
+        grad.addColorStop(1, "rgba(56, 189, 248, 0.0)");
+
+        ctx.save();
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(cx, cy, maxOrbisR, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Concentric Orbis rings showing 1/r^3 decay zones
+        const rings = [1.4, 1.8, 2.2];
+        rings.forEach((mult, idx) => {
+          ctx.beginPath();
+          ctx.setLineDash([4, 6]);
+          ctx.strokeStyle = `rgba(56, 189, 248, ${0.22 - idx * 0.055})`;
+          ctx.lineWidth = 1;
+          ctx.arc(cx, cy, R * mult, 0, Math.PI * 2);
+          ctx.stroke();
+        });
+        ctx.setLineDash([]);
+
+        ctx.fillStyle = "rgba(125, 211, 252, 0.68)";
+        ctx.font = "600 11px Segoe UI, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("Orbis Virtutis (نطاق القوة)", cx, cy + R * 2.22);
+        ctx.restore();
+      }
+
+      function drawDipoleFieldLines(cx, cy, R) {
+        if (!state.showFieldLines) return;
+        const shells = [1.55, 2.05, 2.7, 3.6];
+        ctx.save();
+
+        shells.forEach((Lratio, sIdx) => {
+          const L = R * Lratio;
+          [-1, 1].forEach((side) => {
+            // Draw field curve r = L cos^2(lambda) for r >= R
+            ctx.beginPath();
+            let started = false;
+            const pts = [];
+            for (let deg = -88; deg <= 88; deg += 2) {
+              const lam = (deg * Math.PI) / 180;
+              const r = L * Math.cos(lam) * Math.cos(lam);
+              if (r >= R * 0.96) {
+                const x = cx + side * r * Math.cos(lam);
+                const y = cy - r * Math.sin(lam);
+                pts.push({ x, y, lam });
+                if (!started) {
+                  ctx.moveTo(x, y);
+                  started = true;
+                } else {
+                  ctx.lineTo(x, y);
+                }
+              }
+            }
+            ctx.strokeStyle = `rgba(56, 189, 248, ${0.36 - sIdx * 0.06})`;
+            ctx.lineWidth = 1.4;
+            ctx.stroke();
+
+            // Animated flux pulses moving from South (-y) to North (+y)
+            if (state.showFlux && pts.length > 5) {
+              const phase = ((state.time * 0.42 + sIdx * 0.27) % 1);
+              const idx = Math.floor(phase * (pts.length - 2));
+              const p1 = pts[idx];
+              const p2 = pts[idx + 1];
+              const ang = Math.atan2(p2.y - p1.y, p2.x - p1.x);
+
+              ctx.save();
+              ctx.translate(p1.x, p1.y);
+              ctx.rotate(ang);
+              ctx.fillStyle = "rgba(125, 211, 252, 0.92)";
+              ctx.beginPath();
+              ctx.moveTo(5, 0);
+              ctx.lineTo(-4, -3.2);
+              ctx.lineTo(-2, 0);
+              ctx.lineTo(-4, 3.2);
+              ctx.closePath();
+              ctx.fill();
+              ctx.restore();
+            }
+          });
+        });
+
+        // Polar vertical field lines emerging from South and entering North
+        drawArrow(cx, cy + R * 1.95, cx, cy + R * 1.05, "rgba(56, 189, 248, 0.48)", 1.5, 7);
+        drawArrow(cx, cy - R * 1.05, cx, cy - R * 1.95, "rgba(56, 189, 248, 0.48)", 1.5, 7);
+        ctx.restore();
+      }
+
+      function drawTerrellaOrEarth(cx, cy, R) {
+        ctx.save();
+
+        // Outer subtle rim glow
+        ctx.beginPath();
+        ctx.arc(cx, cy, R, 0, Math.PI * 2);
+
+        if (state.mode === "terrella") {
+          // Dark magnetite / lodestone sphere with metallic crystalline sheen
+          const grad = ctx.createRadialGradient(cx - R * 0.3, cy - R * 0.3, R * 0.12, cx, cy, R);
+          grad.addColorStop(0, "#475569");
+          grad.addColorStop(0.45, "#242f42");
+          grad.addColorStop(0.85, "#141c2b");
+          grad.addColorStop(1, "#0b111d");
+          ctx.fillStyle = grad;
+          ctx.fill();
+
+          // Subtle lodestone texture veins
+          ctx.save();
+          ctx.clip();
+          ctx.strokeStyle = "rgba(148, 163, 184, 0.12)";
+          ctx.lineWidth = 1.2;
+          for (let i = -3; i <= 3; i++) {
+            ctx.beginPath();
+            ctx.ellipse(cx + i * R * 0.18, cy, R * 0.55, R * 0.95, 0.35, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+          ctx.restore();
+        } else {
+          // Earth mode: deep ocean & stylized continents
+          const grad = ctx.createRadialGradient(cx - R * 0.3, cy - R * 0.3, R * 0.1, cx, cy, R);
+          grad.addColorStop(0, "#1d4ed8");
+          grad.addColorStop(0.55, "#1e3a8a");
+          grad.addColorStop(1, "#0b193d");
+          ctx.fillStyle = grad;
+          ctx.fill();
+
+          // Stylized continents clipped inside sphere
+          ctx.save();
+          ctx.clip();
+          ctx.fillStyle = "rgba(16, 185, 129, 0.42)";
+          // Eurasia / Africa-like blobs
+          ctx.beginPath();
+          ctx.ellipse(cx + R * 0.25, cy - R * 0.28, R * 0.34, R * 0.22, -0.25, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.beginPath();
+          ctx.ellipse(cx + R * 0.18, cy + R * 0.15, R * 0.18, R * 0.28, 0.2, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.beginPath();
+          ctx.ellipse(cx - R * 0.42, cy - R * 0.15, R * 0.24, R * 0.32, 0.3, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // Crisp sphere border
+        ctx.strokeStyle = "rgba(148, 163, 184, 0.45)";
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+
+        // Magnetic Equator line
+        ctx.beginPath();
+        ctx.setLineDash([5, 4]);
+        ctx.strokeStyle = "rgba(245, 158, 11, 0.55)";
+        ctx.lineWidth = 1.4;
+        ctx.moveTo(cx - R, cy);
+        ctx.lineTo(cx + R, cy);
+        ctx.stroke();
+
+        // Magnetic Axis N-S
+        ctx.beginPath();
+        ctx.strokeStyle = "rgba(226, 232, 240, 0.28)";
+        ctx.moveTo(cx, cy - R - 10);
+        ctx.lineTo(cx, cy + R + 10);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // North & South Pole markers
+        ctx.fillStyle = "#f43f5e";
+        ctx.beginPath();
+        ctx.arc(cx, cy - R, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#38bdf8";
+        ctx.beginPath();
+        ctx.arc(cx, cy + R, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.font = "700 12px Segoe UI, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#fda4af";
+        ctx.fillText("N (القطب الشمالي)", cx, cy - R - 16);
+        ctx.fillStyle = "#7dd3fc";
+        ctx.fillText("S (القطب الجنوبي)", cx, cy + R + 24);
+
+        // Equator label on left
+        ctx.fillStyle = "rgba(251, 191, 36, 0.85)";
+        ctx.font = "600 11px Segoe UI, sans-serif";
+        ctx.textAlign = "right";
+        ctx.fillText("خط الاستواء (φ=0°)", cx - R - 10, cy + 4);
+
+        ctx.restore();
+      }
+
+      function drawVersoriumAndGeometry(cx, cy, R) {
+        const phiRad = (state.phiDeg * Math.PI) / 180;
+        const dipRad = computeDipRadians(phiRad);
+        const r = R * state.rRatio;
+
+        // Point P on sphere / probe position
+        const px = cx + r * Math.cos(phiRad);
+        const py = cy - r * Math.sin(phiRad);
+
+        // Radial unit vector outward: u_r = (cos(phi), -sin(phi)) in canvas coords
+        const urx = Math.cos(phiRad);
+        const ury = -Math.sin(phiRad);
+
+        // Northward horizontal tangent unit vector: u_phi = (-sin(phi), -cos(phi)) in canvas coords
+        // Check: at phi=0, u_phi = (0, -1) pointing UP (toward North pole).
+        // At phi=90, u_phi = (-1, 0) pointing LEFT (tangent at North pole).
+        const upx = -Math.sin(phiRad);
+        const upy = -Math.cos(phiRad);
+
+        ctx.save();
+
+        // 1. Radius line from center to P
+        ctx.beginPath();
+        ctx.strokeStyle = "rgba(226, 232, 240, 0.45)";
+        ctx.setLineDash([4, 4]);
+        ctx.lineWidth = 1.4;
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(px, py);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Latitude arc phi at center
+        if (Math.abs(state.phiDeg) > 1) {
+          ctx.beginPath();
+          ctx.strokeStyle = "#f59e0b";
+          ctx.lineWidth = 2;
+          const arcR = Math.min(44, R * 0.4);
+          if (phiRad > 0) {
+            ctx.arc(cx, cy, arcR, -phiRad, 0);
+          } else {
+            ctx.arc(cx, cy, arcR, 0, -phiRad);
+          }
+          ctx.stroke();
+
+          ctx.fillStyle = "#fbbf24";
+          ctx.font = "700 12px Segoe UI, sans-serif";
+          ctx.textAlign = "left";
+          const midPhi = phiRad * 0.5;
+          ctx.fillText(`φ=${state.phiDeg.toFixed(0)}°`, cx + (arcR + 8) * Math.cos(midPhi), cy - (arcR + 8) *
