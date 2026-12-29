@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>توماس هاريوت (1601–1602): الانكسار وحركة المقذوفات</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cairo:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+  <style>
+    :root {
+      --bg-deep: #060911;
+      --bg-canvas: #090d16;
+      --bg-panel: #0e1422;
+      --bg-card: #131b2e;
+      --bg-card-hover: #18233b;
+      --border-subtle: #1e293b;
+      --border-accent: #334155;
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --gold: #f59e0b;
+      --gold-light: #fbbf24;
+      --cyan: #38bdf8;
+      --emerald: #34d399;
+      --rose: #fb7185;
+      --violet: #a78bfa;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-deep);
+      color: var(--text-primary);
+      font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+      line-height: 1.65;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Header */
+    .app-header {
+      background: linear-gradient(180deg, #0d1424 0%, #090d16 100%);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 14px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .title-block {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .title-eyebrow {
+      font-size: 0.78rem;
+      color: var(--gold-light);
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .title-eyebrow .latin-tag {
+      font-family: 'Amiri', serif;
+      font-style: italic;
+      color: var(--cyan);
+      font-size: 0.88rem;
+      font-weight: 400;
+    }
+
+    .app-header h1 {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      line-height: 1.35;
+    }
+
+    .mode-switcher {
+      display: flex;
+      background: var(--bg-deep);
+      border: 1px solid var(--border-accent);
+      border-radius: 12px;
+      padding: 4px;
+      gap: 4px;
+    }
+
+    .mode-btn {
+      font-family: 'Cairo', sans-serif;
+      font-size: 0.88rem;
+      font-weight: 700;
+      padding: 8px 16px;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .mode-btn:hover {
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .mode-btn.active {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.22), rgba(56, 189, 248, 0.16));
+      color: var(--gold-light);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      box-shadow: 0 2px 10px rgba(245, 158, 11, 0.12);
+    }
+
+    /* Main 2-column workspace: force LTR grid so Left = Canvas, Right = Proof Cards */
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1.38fr) minmax(340px, 1fr);
+      gap: 18px;
+      padding: 18px 22px 24px;
+      max-width: 1620px;
+      margin: 0 auto;
+      direction: ltr;
+      align-items: start;
+    }
+
+    /* Left Side: Canvas & Controls */
+    .canvas-column {
+      direction: rtl;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.45);
+    }
+
+    .canvas-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .transport-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn {
+      font-family: 'Cairo', sans-serif;
+      font-size: 0.84rem;
+      font-weight: 700;
+      padding: 6px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border-accent);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.18s ease;
+    }
+
+    .btn:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--cyan);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #d97706, #b45309);
+      border-color: var(--gold);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      border-color: var(--gold-light);
+    }
+
+    .btn-toggle.active {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+
+    .preset-pills {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .preset-label {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-left: 2px;
+    }
+
+    .pill-btn {
+      font-family: 'Cairo', sans-serif;
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border-accent);
+      background: rgba(15, 23, 42, 0.8);
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .pill-btn:hover,
+    .pill-btn.active {
+      border-color: var(--gold);
+      color: var(--gold-light);
+      background: rgba(245, 158, 11, 0.12);
+    }
+
+    .canvas-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10.6;
+      min-height: 360px;
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    #simCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .canvas-badge {
+      position: absolute;
+      top: 10px;
+      right: 12px;
+      background: rgba(9, 13, 22, 0.82);
+      backdrop-filter: blur(6px);
+      border: 1px solid var(--border-accent);
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: 0.78rem;
+      color: var(--gold-light);
+      pointer-events: none;
+    }
+
+    /* Live KaTeX Parameter Readout */
+    .readout-panel {
+      background: #090e1a;
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .readout-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+      gap: 8px;
+    }
+
+    .metric-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 6px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .metric-label {
+      font-size: 0.74rem;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .metric-value {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--cyan);
+      direction: ltr;
+      text-align: left;
+    }
+
+    .metric-value.gold { color: var(--gold-light); }
+    .metric-value.emerald { color: var(--emerald); }
+    .metric-value.rose { color: var(--rose); }
+
+    .live-equation-bar {
+      background: rgba(19, 27, 46, 0.75);
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      border-radius: 8px;
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.92rem;
+    }
+
+    .live-equation-title {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--emerald);
+    }
+
+    .live-equation-katex {
+      direction: ltr;
+      color: var(--text-primary);
+      font-size: 0.95rem;
+    }
+
+    /* Sliders */
+    .sliders-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+
+    .slider-control {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .slider-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .slider-val {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.82rem;
+      color: var(--gold-light);
+      direction: ltr;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      background: #1e293b;
+      border-radius: 999px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--gold-light);
+      border: 2px solid #090d16;
+      box-shadow: 0 0 8px rgba(245, 158, 11, 0.5);
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--gold-light);
+      border: 2px solid #090d16;
+      cursor: pointer;
+    }
+
+    /* Right Side: Step-by-Step Proof Panel */
+    .proof-column {
+      direction: rtl;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.45);
+      max-height: calc(100vh - 108px);
+      overflow-y: auto;
+    }
+
+    .proof-column::-webkit-scrollbar {
+      width: 6px;
+    }
+    .proof-column::-webkit-scrollbar-thumb {
+      background: var(--border-accent);
+      border-radius: 999px;
+    }
+
+    .quote-box {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.08), rgba(19, 27, 46, 0.9));
+      border-right: 3px solid var(--gold);
+      border-radius: 10px;
+      padding: 10px 13px;
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+    }
+
+    .quote-box strong {
+      color: var(--gold-light);
+      display: block;
+      margin-bottom: 3px;
+      font-size: 0.84rem;
+    }
+
+    .quote-text {
+      font-family: 'Amiri', serif;
+      font-size: 0.96rem;
+      color: #e2e8f0;
+      line-height: 1.65;
+    }
+
+    .proof-nav-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-bottom: 4px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .proof-heading {
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: var(--cyan);
+    }
+
+    .step-nav-pills {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .step-dot {
+      font-family: 'Cairo', sans-serif;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 6px;
+      border: 1px solid var(--border-accent);
+      background: var(--bg-card);
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .step-dot.active {
+      background: rgba(56, 189, 248, 0.2);
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+
+    .cards-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .proof-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 12px 14px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      position: relative;
+    }
+
+    .proof-card:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--border-accent);
+      transform: translateY(-1px);
+    }
+
+    .proof-card.active {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.12), rgba(19, 27, 46, 0.95));
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.25), 0 8px 20px rgba(0, 0, 0, 0.35);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+
+    .step-badge {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      background: rgba(245, 158, 11, 0.15);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      color: var(--gold-light);
+      font-weight: 800;
+      font-size: 0.82rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .proof-card.active .step-badge {
+      background: var(--cyan);
+      border-color: var(--cyan);
+      color: #060911;
+    }
+
+    .card-title {
+      font-size: 0.93rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .card-body {
+      font-size: 0.85rem;
+      color: #cbd5e1;
+      line-height: 1.7;
+    }
+
+    .card-math {
+      margin-top: 8px;
+      background: rgba(6, 9, 17, 0.65);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 6px 10px;
+      text-align: center;
+      direction: ltr;
+      overflow-x: auto;
+      color: var(--text-primary);
+    }
+
+    .card-math .katex-display {
+      margin: 0.2em 0;
+    }
+
+    .modern-lens-card {
+      background: rgba(52, 211, 153, 0.06);
+      border: 1px solid rgba(52, 211, 153, 0.25);
+      border-radius: 10px;
+      padding: 10px 13px;
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+    }
+
+    .modern-lens-card strong {
+      color: var(--emerald);
+      display: block;
+      margin-bottom: 3px;
+    }
+
+    /* KaTeX dark mode tweaks */
+    .katex {
+      font-size: 1.02em;
+    }
+
+    @media (max-width: 1024px) {
+      .workspace {
+        grid-template-columns: 1fr;
+        padding: 12px;
+      }
+      .proof-column {
+        max-height: none;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .app-header {
+        padding: 12px 14px;
+      }
+      .app-header h1 {
+        font-size: 1.05rem;
+      }
+      .mode-btn {
+        font-size: 0.78rem;
+        padding: 7px 10px;
+      }
+      .canvas-stage {
+        aspect-ratio: 4 / 3.3;
+        min-height: 290px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="title-block">
+      <div class="title-eyebrow">
+        <span>توماس هاريوت (1601–1602) • Add MS 6788–6789</span>
+        <span class="latin-tag">De Reflexione et Refractione &amp; De Motu Ballistico</span>
+      </div>
+      <h1>المختبر الهندسي التفاعلي: قانون الجيب في الانكسار ومسار المقذوفات القطعي</h1>
+    </div>
+
+    <div class="mode-switcher" role="tablist" aria-label="اختر المسألة">
+      <button class="mode-btn active" id="btnModeRefraction" data-mode="refraction" role="tab" aria-selected="true">
+        <span>1. قانون الجيب في الانكسار</span>
+      </button>
+      <button class="mode-btn" id="btnModeProjectile" data-mode="projectile" role="tab" aria-selected="false">
+        <span>2. القطع المكافئ للمقذوفات</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- LEFT SIDE: Interactive Canvas + Sliders + Play/Pause -->
+    <section class="canvas-column" aria-label="المحاكاة الهندسية التفاعلية">
+      <div class="canvas-toolbar">
+        <div class="transport-controls">
+          <button class="btn btn-primary" id="btnPlayPause">
+            <span id="playIcon">⏸</span>
+            <span id="playLabel">إيقاف مؤقت</span>
+          </button>
+          <button class="btn" id="btnReset">إعادة ضبط</button>
+          <button class="btn btn-toggle" id="btnExtraToggle"></button>
+        </div>
+
+        <div class="preset-pills" id="presetContainer"></div>
+      </div>
+
+      <div class="canvas-stage">
+        <canvas id="simCanvas"></canvas>
+        <div class="canvas-badge" id="canvasStepBadge">العرض الهندسي الكامل</div>
+      </div>
+
+      <!-- Live KaTeX Parameter Readouts -->
+      <div class="readout-panel">
+        <div class="readout-grid" id="metricsGrid"></div>
+        <div class="live-equation-bar">
+          <span class="live-equation-title" id="liveEqTitle">المطابقة الهندسية اللحظية:</span>
+          <span class="live-equation-katex" id="liveEqFormula"></span>
+        </div>
+      </div>
+
+      <!-- Sliders -->
+      <div class="sliders-grid" id="slidersGrid"></div>
+    </section>
+
+    <!-- RIGHT SIDE: Step-by-Step Proof Cards -->
+    <aside class="proof-column" aria-label="خطوات البرهان الهندسي">
+      <div class="quote-box">
+        <strong>صوت المؤلف — مخطوطات يوليو 1601 (Add MS 6789)</strong>
+        <div class="quote-text" id="authorQuote"></div>
+      </div>
+
+      <div class="proof-nav-bar">
+        <div class="proof-heading" id="proofHeading"></div>
+        <div class="step-nav-pills" id="stepNavPills"></div>
+      </div>
+
+      <div class="cards-list" id="cardsList"></div>
+
+      <div class="modern-lens-card" id="modernLensCard"></div>
+    </aside>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ============================================================
+      // STATE MANAGEMENT
+      // ============================================================
+      const state = {
+        mode: 'refraction', // 'refraction' | 'projectile'
+        playing: true,
+        activeStep: 0, // 0 = show all cleanly, 1..5 = highlight specific step
+        time: 0,
+        lastTimestamp: 0,
+        // Mode 1: Refraction
+        refraction: {
+          angleI: 45, // degrees
+          k: 4 / 3,   // R2 / R1
+          sweepAngle: false,
+          sweepPhase: 0.785
+        },
+        // Mode 2: Projectile
+        projectile: {
+          alpha: 38,     // launch angle in degrees
+          L: 2000,       // latus rectum in meters (R_max = L/2 = 1000 m)
+          tFrac: 0.56,   // normalized time t / t_flight in [0.05, 1.0]
+          showComplementary: true
+        }
+      };
+
+      // ============================================================
+      // HISTORICAL PROOF CONTENT (ARABIC + KATEX)
+      // ============================================================
+      const CONTENT = {
+        refraction: {
+          heading: 'أولاً: برهان قانون الجيب في الانكسار (يوليو 1601)',
+          quote: '«إن النسبة بين جيب زاوية السقوط وجيب زاوية الانكسار عند انتقال الشعاع من وسط شفاف إلى آخر تظل نسبة ثابتة لا تتغير بتغير الميل.»',
+          extraToggleLabel: 'تحريك زاوية السقوط',
+          presets: [
+            { label: 'ماء (30°)', i: 30, k: 4 / 3 },
+            { label: 'ماء (45°)', i: 45, k: 4 / 3 },
+            { label: 'ماء (60°)', i: 60, k: 4 / 3 },
+            { label: 'زجاج (k=1.50)', i: 45, k: 1.5 },
+            { label: 'ماس (k=2.40)', i: 50, k: 2.4 }
+          ],
+          steps: [
+            {
+              num: 1,
+              title: 'السطح الفاصل والعمود المقام والسقوط',
+              body: 'نرسم الخط العمودي $NN\'$ ماراً بنقطة السقوط $O$ عمودياً على السطح الفاصل الأفقي. يسقط الشعاع في الوسط الأقل كثافة ليصل إلى $O$ صانعاً زاوية سقوط $i$ مع العمود $ON$.',
+              math: '$$\\angle N O \\text{ (incident)} = i$$'
+            },
+            {
+              num: 2,
+              title: 'الدائرة الصغرى وجيب زاوية السقوط ($CR$)',
+              body: 'نمد الشعاع الساقط على استقامته داخل الوسط الأكثف ليقطع الدائرة الصغرى (نصف قطرها $R_1$) في $C$. وبالتقابل بالرأس تصنع $OC$ زاوية $i$ مع $ON\'$، فيكون طول العمود المسقط $CR$ هو الجيب الكلاسيكي لزاوية السقوط:',
+              math: '$$CR = R_1 \\sin i$$'
+            },
+            {
+              num: 3,
+              title: 'بناء المستطيل الهندسي ($CRSD$)',
+              body: 'من $C$ نرسم مستقيماً موازياً للعمود $NN\'$ متجهاً للأسفل ليقطع الدائرة الكبرى (نصف قطرها $R_2 = k R_1$) في $D$. وبإسقاط عمود $DS$ على $ON\'$ يتشكل المستطيل $CRSD$، فيتطابق الضلعان المتقابلان:',
+              math: '$$DS = CR$$'
+            },
+            {
+              num: 4,
+              title: 'الشعاع المنكسر وجيب الانكسار ($DS$)',
+              body: 'نصل نقطة السقوط $O$ بالنقطة $D$، فيمثل $OD$ مسار الشعاع المنكسر، وتكون زاويته مع $ON\'$ هي زاوية الانكسار $r$. ولأن $D$ على الدائرة الكبرى ذات نصف القطر $R_2$، فإن:',
+              math: '$$DS = R_2 \\sin r$$'
+            },
+            {
+              num: 5,
+              title: 'استنتاج قانون الجيب في الانكسار',
+              body: 'بمساواة التعبيرين لطول القطعة الواحدة ($DS = CR$) نحصل فوراً على القانون العام للانكسار الذي سبق به هاريوت سنيل بعشرين عاماً وديكارت بستة وثلاثين عاماً:',
+              math: '$$R_1 \\sin i = R_2 \\sin r \\implies \\frac{\\sin i}{\\sin r} = \\frac{R_2}{R_1} = k$$'
+            }
+          ],
+          modernLens: '<strong>العدسة الحديثة والتطبيق (1601):</strong> يصاغ قانون هاريوت اليوم بصورة $n_1 \\sin\\theta_1 = n_2 \\sin\\theta_2$ حيث $k = n_2/n_1 = v_1/v_2$. وبوضع $k = 4/3$ للماء وجد هاريوت أن $i = 30^\\circ \\to r \\approx 22^\\circ 01\'$، و$i = 45^\\circ \\to r \\approx 32^\\circ 02\'$، و$i = 60^\\circ \\to r \\approx 40^\\circ 30\'$.'
