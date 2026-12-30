@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مبرهنة أوتار غاليليو (1602) | Galileo's Chord Theorem</title>
+    
+    <!-- KaTeX for Mathematical Rendering -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body);"></script>
+
+    <style>
+        :root {
+            --bg-color: #090d16;
+            --panel-bg: #121826;
+            --accent-color: #4cc9f0;
+            --text-color: #e0e0e0;
+            --highlight: #f72585;
+            --math-color: #72efdd;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Layout */
+        #main-container {
+            display: flex;
+            width: 100%;
+            height: 100%;
+        }
+
+        #canvas-section {
+            flex: 1;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border-left: 1px solid #2d3748;
+        }
+
+        #info-section {
+            width: 450px;
+            background-color: var(--panel-bg);
+            padding: 20px;
+            overflow-y: auto;
+            box-shadow: -5px 0 15px rgba(0,0,0,0.5);
+            border-right: 1px solid #2d3748;
+        }
+
+        canvas {
+            background-color: #090d16;
+            cursor: crosshair;
+            max-width: 95%;
+            max-height: 80vh;
+        }
+
+        /* UI Elements */
+        .controls {
+            margin-top: 20px;
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            background: rgba(255,255,255,0.05);
+            padding: 15px;
+            border-radius: 8px;
+        }
+
+        .slider-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        input[type=range] {
+            width: 150px;
+            accent-color: var(--accent-color);
+        }
+
+        button {
+            background: var(--accent-color);
+            border: none;
+            color: #000;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            opacity: 0.8;
+            transform: scale(1.05);
+        }
+
+        /* Content Styling */
+        h1 { color: var(--accent-color); font-size: 1.4rem; margin-bottom: 10px; }
+        h2 { color: var(--highlight); font-size: 1.1rem; margin-top: 20px; }
+        .step-card {
+            background: rgba(255,255,255,0.03);
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            border-right: 4px solid var(--accent-color);
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+        .math-block {
+            color: var(--math-color);
+            text-align: center;
+            margin: 10px 0;
+        }
+        .historical-note {
+            font-style: italic;
+            font-size: 0.85rem;
+            color: #888;
+            border-top: 1px solid #333;
+            padding-top: 10px;
+        }
+
+        .readout {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(0,0,0,0.7);
+            padding: 10px;
+            border-radius: 5px;
+            font-family: monospace;
+            border: 1px solid var(--accent-color);
+        }
+    </style>
+</head>
+<body>
+
+<div id="main-container">
+    <!-- Sidebar with Proof Steps -->
+    <div id="info-section">
+        <h1>رسالة غاليليو إلى غويدوبالدو (1602)</h1>
+        <p class="historical-note">
+            في 29 نوفمبر 1602، كتب غاليليو لصديقه دل مونتي مبرهناً أن زمن السقوط عبر أي وتر في دائرة رأسية ثابت.
+        </p>
+
+        <div class="step-card">
+            <h2>1. الهندسة الإقليدية</h2>
+            نعتبر دائرة رأسية قطرها $AB$. أي نقطة $C$ على المحيط تشكل مثلثاً قائماً $\triangle ACB$ لأن الزاوية المحيطية المرسومة على القطر قائمة.
+        </div>
+
+        <div class="step-card">
+            <h2>2. علاقة الوسط المتناسب</h2>
+            بإسقاط عمود من $C$ على القطر عند $D$، نجد من تشابه المثلثات أن:
+            <div class="math-block">$$CB^2 = AB \cdot DB$$</div>
+            أي أن طول الوتر هو الوسط المتناسب بين القطر والارتفاع الرأسي.
+        </div>
+
+        <div class="step-card">
+            <h2>3. فيزياء المستوى المائل</h2>
+            التسارع على الوتر $a = g \cos(\theta)$. وبما أن المسافة المقطوعة من السكون هي $s = \frac{1}{2}at^2$، فإن زمن الهبوط على الوتر $CB$ يُعطى بـ:
+            <div class="math-block">$$t_{CB} = \sqrt{\frac{2 \cdot CB}{g \cdot \cos(\theta)}}$$</div>
+        </div>
+
+        <div class="step-card">
+            <h2>4. النتيجة المذهلة</h2>
+            بما أن $CB = AB \cos(\theta)$، فإن:
+            <div class="math-block">$$t_{CB} = \sqrt{\frac{2 \cdot AB \cos(\theta)}{g \cos(\theta)}} = \sqrt{\frac{2 \cdot AB}{g}}$$</div>
+            وهذا هو تماماً زمن السقوط الحر عبر القطر $AB$. الزمن لا يعتمد على الزاوية $\theta$!
+        </div>
+
+        <div class="step-card">
+            <h2>5. ملاحظة هوغنز</h2>
+            لاحقاً في 1659، أثبت هوغنز أن هذا التساوي ينطبق على الأوتار المستقيمة فقط، أما الأقواس الدائرية فليست "إيزوكرونية" تماماً، والمنحنى المثالي هو "السيكلويد".
+        </div>
+    </div>
+
+    <!-- Canvas Section -->
+    <div id="canvas-section">
+        <div class="readout" id="readout">
+            الزمن (t): 0.000s<br>
+            الزاوية (θ): 30°
+        </div>
+        
+        <canvas id="galileoCanvas"></canvas>
+
+        <div class="controls">
+            <div class="slider-group">
+                <label>زاوية الوتر (θ)</label>
+                <input type="range" id="angleSlider" min="5" max="85" value="45">
+            </div>
+            <div class="slider-group">
+                <label>الجاذبية (g)</label>
+                <input type="range" id="gravitySlider" min="5" max="20" value="9.8" step="0.1">
+            </div>
+            <button id="playBtn">تشغيل</button>
+            <button id="resetBtn">إعادة ضبط</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const canvas = document.getElementById('galileoCanvas');
+    const ctx = canvas.getContext('2d');
+    const playBtn = document.getElementById('playBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const angleSlider = document.getElementById('angleSlider');
+    const gravitySlider = document.getElementById('gravitySlider');
+    const readout = document.getElementById('readout');
+
+    // Simulation Constants
+    let width, height, centerX, centerY, radius;
+    let isPlaying = false;
+    let time = 0;
+    let dt = 0.008; // Time step
+    
+    // Physics State
+    let g = 9.81;
+    let theta = 45 * Math.PI / 180; // Angle from vertical
+    let scale = 150; // Pixels per meter
+
+    function initCanvas() {
+        width = canvas.parentElement.clientWidth;
+        height = canvas.parentElement.clientHeight * 0.8;
+        canvas.width = width;
+        canvas.height = height;
+        centerX = width / 2;
+        centerY = height / 2;
+        radius = Math.min(width, height) * 0.4;
+    }
+
+    window.addEventListener('resize', initCanvas);
+    initCanvas();
+
+    function draw() {
+        ctx.clearRect(0, 0, width, height);
+
+        // Coordinates
+        const topY = centerY - radius;
+        const bottomY = centerY + radius;
+        const diameter = 2 * radius;
+        
+        // 1. Draw Vertical Circle
+        ctx.beginPath();
+        ctx.arc(centerX, centerY, radius, 0, Math.PI * 2);
+        ctx.strokeStyle = '#2d3748';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // 2. Draw Vertical Diameter (AB)
+        ctx.beginPath();
+        ctx.moveTo(centerX, topY);
+        ctx.lineTo(centerX, bottomY);
+        ctx.setLineDash([5, 5]);
+        ctx.strokeStyle = '#4a5568';
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // 3. Calculate Chord Point C
+        // Chord starts at C on circumference and ends at B (bottom)
+        // Angle theta is between diameter and chord
+        const chordLength = diameter * Math.cos(theta);
+        const Cx = centerX - chordLength * Math.sin(theta);
+        const Cy = bottomY - chordLength * Math.cos(theta);
+
+        // 4. Draw Chord (CB)
+        ctx.beginPath();
+        ctx.moveTo(Cx, Cy);
+        ctx.lineTo(centerX, bottomY);
+        ctx.strokeStyle = varColor('--accent-color');
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        // 5. Draw Horizontal Projection (CD)
+        ctx.beginPath();
+        ctx.moveTo(Cx, Cy);
+        ctx.lineTo(centerX, Cy);
+        ctx.strokeStyle = '#f72585';
+        ctx.setLineDash([2, 2]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Labels
+        ctx.fillStyle = '#fff';
+        ctx.font = '16px Arial';
+        ctx.fillText('A (الأعلى)', centerX - 20, topY - 10);
+        ctx.fillText('B (الأسفل)', centerX - 20, bottomY + 25);
+        ctx.fillText('C', Cx - 20, Cy);
+        ctx.fillText('D', centerX + 10, Cy + 5);
+
+        // 6. Physics Animation
+        const totalTime = Math.sqrt((2 * diameter / scale) / (g / scale)); // Normalized time
+        
+        // Ball 1: Free fall on Diameter (starts at A)
+        let fallDist1 = 0.5 * g * Math.pow(time, 2) * scale;
+        if (fallDist1 > diameter) fallDist1 = diameter;
+        
+        ctx.beginPath();
+        ctx.arc(centerX, topY + fallDist1, 8, 0, Math.PI * 2);
+        ctx.fillStyle = '#fff';
+        ctx.fill();
+        ctx.shadowBlur = 15;
+        ctx.shadowColor = '#fff';
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+
+        // Ball 2: Slide on Chord (starts at C)
+        const accelChord = g * Math.cos(theta);
+        let slideDist = 0.5 * accelChord * Math.pow(time, 2) * scale;
+        if (slideDist > chordLength) slideDist = chordLength;
+
+        const ball2X = Cx + slideDist * Math.sin(theta);
+        const ball2Y = Cy + slideDist * Math.cos(theta);
+
+        ctx.beginPath();
+        ctx.arc(ball2X, ball2Y, 8, 0, Math.PI * 2);
+        ctx.fillStyle = varColor('--accent-color');
+        ctx.fill();
+        ctx.shadowBlur = 15;
+        ctx.shadowColor = varColor('--accent-color');
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+
+        // Update Readout
+        readout.innerHTML = `
+            الزمن: ${(time).toFixed(3)} ثانية<br>
+            الزاوية θ: ${(theta * 180 / Math.PI).toFixed(1)}°<br>
+            الجاذبية g: ${g.toFixed(2)} م/ث²
+        `;
+
+        if (isPlaying) {
+            time += dt;
+            // Stop when both reach bottom
+            if (fallDist1 >= diameter && slideDist >= chordLength) {
+                isPlaying = false;
+                playBtn.innerText = 'تشغيل';
+            }
+            requestAnimationFrame(draw);
+        }
+    }
+
+    function varColor(name) {
+        return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    }
+
+    playBtn.addEventListener('click', () => {
+        if (time >= Math.sqrt((2 * (2*radius) / scale) / (g / scale))) {
+            time = 0;
+        }
+        isPlaying = !isPlaying;
+        playBtn.innerText = isPlaying ? 'إيقاف' : 'تشغيل';
+        if (isPlaying) draw();
+    });
+
+    resetBtn.addEventListener('click', () => {
+        isPlaying = false;
+        time = 0;
+        playBtn.innerText = 'تشغيل';
+        draw();
+    });
+
+    angleSlider.addEventListener('input', (e) => {
+        theta = e.target.value * Math.PI / 180;
+        if (!isPlaying) draw();
+    });
+
+    gravitySlider.addEventListener('input', (e) => {
+        g = parseFloat(e.target.value);
+        if (!isPlaying) draw();
+    });
+
+    // Initial Draw
+    draw();
+
+</script>
+
+</body>
+</html>
