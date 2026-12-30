@@ -1,0 +1,82 @@
+name: Physics Archive V2 (Lectures & Weekly Synthesis)
+
+on:
+  schedule:
+    # السبت والاثنين والأربعاء الساعة 6:00 صباحاً بتوقيت مصر (UTC+2) يوافق 04:00 UTC
+    - cron: '0 4 * * 6,1,3'
+    # الجمعة الساعة 6:00 صباحاً بتوقيت مصر (UTC+2) يوافق 04:00 UTC -> ملخص الأسبوع
+    - cron: '0 4 * * 5'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'نوع التشغيل المطلوب'
+        required: true
+        default: 'lecture'
+        type: choice
+        options:
+          - lecture
+          - weekly
+
+permissions:
+  contents: write
+
+jobs:
+  run-v2:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+          cache-dependency-path: v2/requirements.txt
+
+      - name: Check Python syntax
+        run: python -m py_compile v2/generate_lecture_v2.py v2/weekly_synthesis.py
+
+      - name: Install Python dependencies
+        run: pip install -r v2/requirements.txt
+
+      - name: Cache APT packages (Pandoc, XeLaTeX, Fonts)
+        id: apt-cache
+        uses: actions/cache@v4
+        with:
+          path: /var/cache/apt/archives
+          key: ${{ runner.os }}-apt-texlive-v2
+
+      - name: Install Pandoc, XeLaTeX, and Amiri Arabic Font
+        if: ${{ github.event.inputs.mode != 'weekly' && github.event.schedule != '0 4 * * 5' }}
+        run: |
+          if [ "${{ steps.apt-cache.outputs.cache-hit }}" != "true" ]; then
+            sudo apt-get update
+            sudo apt-get install -y --download-only pandoc texlive-xetex texlive-lang-arabic fonts-hosny-amiri
+          fi
+          sudo dpkg -i -E --force-depends /var/cache/apt/archives/*.deb || true
+          sudo apt-get install -fy
+
+      - name: Run V2 generator or weekly synthesis
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GMAIL_USER: ${{ secrets.GMAIL_USER }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          SUBSCRIBERS_LIST: ${{ secrets.SUBSCRIBERS_LIST }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: |
+          if [ "${{ github.event.inputs.mode }}" = "weekly" ] || [ "${{ github.event.schedule }}" = "0 4 * * 5" ]; then
+            python v2/weekly_synthesis.py
+          else
+            python v2/generate_lecture_v2.py
+          fi
+
+      - name: Commit and push v2 archive updates
+        run: |
+          git config --local user.email "github-actions[bot]@users.noreply.github.com"
+          git config --local user.name "github-actions[bot]"
+          git add v2/
+          git commit -m "Update Physics Archive V2" || exit 0
+          git push
