@@ -3,6 +3,7 @@ import html as html_lib
 import os
 import re
 import smtplib
+import sys
 from datetime import datetime, timedelta
 from email.message import EmailMessage
 
@@ -53,7 +54,7 @@ def build_index_url(github_repository):
     return f"https://{owner.lower()}.github.io/v2/lectures_html/index.html"
 
 
-def call_gemini(prompt, api_key, max_tokens=8192, temperature=0.3):
+def call_gemini(prompt, api_key, max_tokens=8192, temperature=0.3, timeout=90):
     models = ["gemini-4-hydrogen", "gemini-3.8-flash", "gemini-3-flash-preview", "gemini-3.5-flash-lite"]
     for model in models:
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
@@ -62,18 +63,19 @@ def call_gemini(prompt, api_key, max_tokens=8192, temperature=0.3):
             "generationConfig": {"temperature": temperature, "maxOutputTokens": max_tokens}
         }
         try:
-            res = requests.post(url, json=payload, timeout=180)
+            print(f"Calling {model}...", flush=True)
+            res = requests.post(url, json=payload, timeout=timeout)
             if res.status_code == 200:
                 data = res.json()
                 parts = data.get("candidates", [{}])[0].get("content", {}).get("parts", [])
                 text = "\n".join(p["text"] for p in parts if "text" in p and not p.get("thought", False)).strip()
                 if len(text) > 50:
-                    print(f"Generated weekly synthesis via {model} ({len(text)} chars)")
+                    print(f"Generated weekly synthesis via {model} ({len(text)} chars)", flush=True)
                     return text
             else:
-                print(f"WARNING {model} failed with HTTP {res.status_code}")
+                print(f"WARNING {model} failed with HTTP {res.status_code}", flush=True)
         except Exception as e:
-            print(f"WARNING {model} request exception: {e}")
+            print(f"WARNING {model} request exception: {e}", flush=True)
     raise RuntimeError("All Gemini models failed.")
 
 
@@ -295,6 +297,8 @@ def send_weekly_telegram(config, subject, synthesis_md, index_url):
 
 
 def main():
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(line_buffering=True)
     config = load_env_config()
     df = pd.read_csv(CSV_FILE, dtype=str).fillna("")
     papers = select_weekly_papers(df)

@@ -115,7 +115,7 @@ def select_narrative_format(paper):
     }
 
 
-def call_gemini(prompt, api_key, max_tokens=32768, temperature=0.25):
+def call_gemini(prompt, api_key, max_tokens=32768, temperature=0.25, timeout=90):
     models = ["gemini-4-hydrogen", "gemini-3.8-flash", "gemini-3-flash-preview", "gemini-3.5-flash-lite"]
     for model in models:
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
@@ -124,18 +124,19 @@ def call_gemini(prompt, api_key, max_tokens=32768, temperature=0.25):
             "generationConfig": {"temperature": temperature, "maxOutputTokens": max_tokens}
         }
         try:
-            res = requests.post(url, json=payload, timeout=240)
+            print(f"Calling {model}...", flush=True)
+            res = requests.post(url, json=payload, timeout=timeout)
             if res.status_code == 200:
                 data = res.json()
                 parts = data.get("candidates", [{}])[0].get("content", {}).get("parts", [])
                 text = "\n".join(p["text"] for p in parts if "text" in p and not p.get("thought", False)).strip()
                 if len(text) > 50:
-                    print(f"Generated via {model} ({len(text)} chars)")
+                    print(f"Generated via {model} ({len(text)} chars)", flush=True)
                     return text
             else:
-                print(f"WARNING {model} failed with HTTP {res.status_code}")
+                print(f"WARNING {model} failed with HTTP {res.status_code}", flush=True)
         except Exception as e:
-            print(f"WARNING {model} request exception: {e}")
+            print(f"WARNING {model} request exception: {e}", flush=True)
     raise RuntimeError("All Gemini models failed.")
 
 
@@ -265,7 +266,7 @@ LECTURE CONTENT SUMMARY:
 {lecture_body[:10000]}
 """
     try:
-        raw_html = call_gemini(html_prompt, api_key=api_key, max_tokens=16384, temperature=0.2)
+        raw_html = call_gemini(html_prompt, api_key=api_key, max_tokens=16384, temperature=0.2, timeout=90)
         match = re.search(r'(<!DOCTYPE html[\s\S]*?</html>)', raw_html, re.IGNORECASE)
         if match:
             return match.group(1).strip()
@@ -449,7 +450,7 @@ def generate_companion_package(paper, lecture_body, api_key):
 {lecture_body[:12000]}
 """
     try:
-        raw = call_gemini(prompt, api_key=api_key, max_tokens=8192, temperature=0.35)
+        raw = call_gemini(prompt, api_key=api_key, max_tokens=8192, temperature=0.35, timeout=90)
         parsed = _extract_json_object(raw)
         result = {}
         for key in fallback:
@@ -461,28 +462,31 @@ def generate_companion_package(paper, lecture_body, api_key):
         return fallback
 
 
-async def _synthesize_edge_tts(text, out_path, voice="ar-SA-HamedNeural"):
+async def _synthesize_edge_tts(text, out_path, voice="ar-SA-HamedNeural", timeout=45):
     import edge_tts
     communicate = edge_tts.Communicate(text, voice=voice)
-    await communicate.save(out_path)
+    await asyncio.wait_for(communicate.save(out_path), timeout=timeout)
 
 
 def generate_audio_briefing(audio_script, out_path, voice="ar-SA-HamedNeural"):
     if not audio_script or len(audio_script.strip()) < 40:
-        print("WARNING Audio script too short; skipping TTS.")
+        print("WARNING Audio script too short; skipping TTS.", flush=True)
         return False
     os.makedirs(os.path.dirname(out_path), exist_ok=True)
     clean_script = re.sub(r'\$+[^$]*\$+', '', audio_script)
     clean_script = re.sub(r'[#*`_\[\]]+', ' ', clean_script)
     clean_script = re.sub(r'\s+', ' ', clean_script).strip()
     try:
-        asyncio.run(_synthesize_edge_tts(clean_script, out_path, voice=voice))
+        print("Generating audio briefing via edge-tts...", flush=True)
+        asyncio.run(_synthesize_edge_tts(clean_script, out_path, voice=voice, timeout=45))
         if os.path.exists(out_path) and os.path.getsize(out_path) > 1024:
-            print(f"Generated audio briefing: {out_path} ({os.path.getsize(out_path)} bytes)")
+            print(f"Generated audio briefing: {out_path} ({os.path.getsize(out_path)} bytes)", flush=True)
             return True
-        print("WARNING Audio output file was missing or too small.")
+        print("WARNING Audio output file was missing or too small.", flush=True)
+    except asyncio.TimeoutError:
+        print("WARNING Audio briefing skipped: edge-tts timed out after 45s.", flush=True)
     except Exception as e:
-        print(f"WARNING Audio briefing skipped due to error: {e}")
+        print(f"WARNING Audio briefing skipped due to error: {e}", flush=True)
     return False
 
 
@@ -759,6 +763,8 @@ def send_telegram_update(config, paper, narrative_name, companion, pdf_path, fig
 
 
 def main():
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(line_buffering=True)
     config = load_env_config()
     df = pd.read_csv(CSV_FILE, dtype=str).fillna("")
     idx, paper = get_next_paper(df)
@@ -826,7 +832,7 @@ def main():
 - لا تضع أي كلمة عربية داخل علامات `$ ... $` أو `$$ ... $$` إطلاقاً.
 """
 
-    raw_response = call_gemini(prompt, api_key=config["gemini_api_key"])
+    raw_response = call_gemini(prompt, api_key=config["gemini_api_key"], timeout=120)
 
     for d in (MD_DIR, PDF_DIR, IMG_DIR, HTML_DIR, AUDIO_DIR):
         os.makedirs(d, exist_ok=True)
@@ -908,23 +914,32 @@ format: "{narrative['name']}"
         "pandoc", md_path,
         "-o", pdf_path,
         "--pdf-engine=xelatex",
+        "--pdf-engine-opt=-interaction=nonstopmode",
         "-H", HEADER_TEX,
         "-V", "dir=rtl"
     ]
-    result = subprocess.run(pandoc_cmd, capture_output=True, text=True, cwd=BASE_DIR)
-    if result.returncode != 0:
-        print("WARNING XeLaTeX syntax issue, retrying without raw_tex...")
-        print(result.stderr[-500:])
-        fallback_cmd = [
-            "pandoc", md_path,
-            "-f", "markdown-raw_tex",
-            "-o", pdf_path,
-            "--pdf-engine=xelatex",
-            "-H", HEADER_TEX,
-            "-V", "dir=rtl"
-        ]
-        subprocess.run(fallback_cmd, check=True, cwd=BASE_DIR)
-    print(f"Compiled Vector PDF: {pdf_path}")
+    fallback_cmd = [
+        "pandoc", md_path,
+        "-f", "markdown-raw_tex",
+        "-o", pdf_path,
+        "--pdf-engine=xelatex",
+        "--pdf-engine-opt=-interaction=nonstopmode",
+        "-H", HEADER_TEX,
+        "-V", "dir=rtl"
+    ]
+    try:
+        result = subprocess.run(pandoc_cmd, capture_output=True, text=True, cwd=BASE_DIR, timeout=90)
+        needs_fallback = result.returncode != 0
+        err_tail = result.stderr[-500:] if result.returncode != 0 else ""
+    except subprocess.TimeoutExpired:
+        needs_fallback = True
+        err_tail = "Primary XeLaTeX compilation timed out after 90s."
+
+    if needs_fallback:
+        print("WARNING XeLaTeX syntax issue or timeout, retrying without raw_tex...", flush=True)
+        print(err_tail, flush=True)
+        subprocess.run(fallback_cmd, check=True, cwd=BASE_DIR, timeout=90)
+    print(f"Compiled Vector PDF: {pdf_path}", flush=True)
 
     obsidian_body = raw_lecture_body
     for fig_id, rel_img_path in generated_figs.items():
