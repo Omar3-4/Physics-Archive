@@ -81,4 +81,5 @@ jobs:
           git config --local user.name "github-actions[bot]"
           git add v2/
           git commit -m "Update Physics Archive V2" || exit 0
+          git pull --rebase origin main
           git push
