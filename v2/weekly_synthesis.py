@@ -16,22 +16,27 @@ DIGEST_DIR = os.path.join(BASE_DIR, "weekly_digests")
 
 
 def load_env_config():
-    required = ["GEMINI_API_KEY", "GMAIL_USER", "GMAIL_APP_PASSWORD", "SUBSCRIBERS_LIST"]
+    enable_gmail = os.environ.get("ENABLE_GMAIL", "false").strip().lower() == "true"
+    required = ["GEMINI_API_KEY", "TELEGRAM_BOT_TOKEN", "TELEGRAM_CHAT_ID"]
+    if enable_gmail:
+        required.extend(["GMAIL_USER", "GMAIL_APP_PASSWORD", "SUBSCRIBERS_LIST"])
+
     missing = [k for k in required if not os.environ.get(k, "").strip()]
     if missing:
         raise RuntimeError(f"Missing required environment variables: {', '.join(missing)}")
 
-    subscribers = [e.strip() for e in os.environ["SUBSCRIBERS_LIST"].split(",") if e.strip()]
-    if not subscribers:
-        raise RuntimeError("SUBSCRIBERS_LIST is empty.")
+    subscribers = [e.strip() for e in os.environ.get("SUBSCRIBERS_LIST", "").split(",") if e.strip()]
+    if enable_gmail and not subscribers:
+        raise RuntimeError("SUBSCRIBERS_LIST is empty while ENABLE_GMAIL=true.")
 
     return {
         "gemini_api_key": os.environ["GEMINI_API_KEY"].strip(),
-        "gmail_user": os.environ["GMAIL_USER"].strip(),
-        "gmail_app_password": os.environ["GMAIL_APP_PASSWORD"].strip(),
+        "enable_gmail": enable_gmail,
+        "gmail_user": os.environ.get("GMAIL_USER", "").strip(),
+        "gmail_app_password": os.environ.get("GMAIL_APP_PASSWORD", "").strip(),
         "subscribers": subscribers,
-        "telegram_bot_token": os.environ.get("TELEGRAM_BOT_TOKEN", "").strip(),
-        "telegram_chat_id": os.environ.get("TELEGRAM_CHAT_ID", "").strip(),
+        "telegram_bot_token": os.environ["TELEGRAM_BOT_TOKEN"].strip(),
+        "telegram_chat_id": os.environ["TELEGRAM_CHAT_ID"].strip(),
         "github_repository": os.environ.get("GITHUB_REPOSITORY", "Omar3-4/Physics-Archive").strip()
         or "Omar3-4/Physics-Archive",
     }
@@ -251,26 +256,42 @@ def send_weekly_email(config, subject, papers, synthesis_md, digest_path, index_
     print("Weekly synthesis email sent successfully.")
 
 
-def send_weekly_telegram(config, subject, synthesis_md, index_url):
-    token = config.get("telegram_bot_token", "")
-    chat_id = config.get("telegram_chat_id", "")
-    if not token or not chat_id:
-        print("Telegram credentials not configured; skipping Telegram weekly summary.")
-        return
+def split_telegram_text(text, max_len=3900):
+    chunks = []
+    remaining = text.strip()
+    while len(remaining) > max_len:
+        split_at = remaining.rfind("\n\n", 0, max_len)
+        if split_at == -1:
+            split_at = remaining.rfind("\n", 0, max_len)
+        if split_at == -1:
+            split_at = remaining.rfind(" ", 0, max_len)
+        if split_at == -1:
+            split_at = max_len
+        chunks.append(remaining[:split_at].strip())
+        remaining = remaining[split_at:].strip()
+    if remaining:
+        chunks.append(remaining)
+    return chunks
 
-    text = f"ملخص الأسبوع: {subject}\n\n{synthesis_md}"[:4000]
-    payload = {
-        "chat_id": chat_id,
-        "text": text,
-        "reply_markup": {
-            "inline_keyboard": [[{"text": "افتح أرشيف المحاكاة", "url": index_url}]]
-        },
-    }
-    try:
+
+def send_weekly_telegram(config, subject, synthesis_md, index_url):
+    token = config["telegram_bot_token"]
+    chat_id = config["telegram_chat_id"]
+    full_text = f"ملخص الأسبوع: {subject}\n\n{synthesis_md}"
+    chunks = split_telegram_text(full_text, max_len=3900)
+
+    for i, chunk in enumerate(chunks):
+        payload = {"chat_id": chat_id, "text": chunk}
+        if i == len(chunks) - 1 and index_url:
+            payload["reply_markup"] = {
+                "inline_keyboard": [[{"text": "افتح أرشيف المحاكاة التفاعلية", "url": index_url}]]
+            }
         res = requests.post(f"https://api.telegram.org/bot{token}/sendMessage", json=payload, timeout=60)
-        print(f"Telegram weekly summary status: {res.status_code}")
-    except Exception as e:
-        print(f"WARNING Telegram weekly summary failed: {e}")
+        if res.status_code != 200:
+            raise RuntimeError(
+                f"Telegram weekly sendMessage failed with HTTP {res.status_code}: {res.text[:300]}"
+            )
+        print(f"Telegram weekly summary chunk {i + 1}/{len(chunks)} status: {res.status_code}")
 
 
 def main():
@@ -331,8 +352,11 @@ def main():
     subject = extract_week_title(synthesis_md, f"ملخص القوس التاريخي للأسبوع -- {today_str}")
     index_url = build_index_url(config["github_repository"])
 
-    send_weekly_email(config, subject, papers, synthesis_md, digest_path, index_url)
     send_weekly_telegram(config, subject, synthesis_md, index_url)
+    if config["enable_gmail"]:
+        send_weekly_email(config, subject, papers, synthesis_md, digest_path, index_url)
+    else:
+        print("Gmail delivery is paused (ENABLE_GMAIL=false).")
 
 
 if __name__ == "__main__":

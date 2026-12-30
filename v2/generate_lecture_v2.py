@@ -25,22 +25,27 @@ AUDIO_DIR = os.path.join(BASE_DIR, "lectures_audio")
 
 
 def load_env_config():
-    required = ["GEMINI_API_KEY", "GMAIL_USER", "GMAIL_APP_PASSWORD", "SUBSCRIBERS_LIST"]
+    enable_gmail = os.environ.get("ENABLE_GMAIL", "false").strip().lower() == "true"
+    required = ["GEMINI_API_KEY", "TELEGRAM_BOT_TOKEN", "TELEGRAM_CHAT_ID"]
+    if enable_gmail:
+        required.extend(["GMAIL_USER", "GMAIL_APP_PASSWORD", "SUBSCRIBERS_LIST"])
+
     missing = [k for k in required if not os.environ.get(k, "").strip()]
     if missing:
         raise RuntimeError(f"Missing required environment variables: {', '.join(missing)}")
 
-    subscribers = [e.strip() for e in os.environ["SUBSCRIBERS_LIST"].split(",") if e.strip()]
-    if not subscribers:
-        raise RuntimeError("SUBSCRIBERS_LIST is empty.")
+    subscribers = [e.strip() for e in os.environ.get("SUBSCRIBERS_LIST", "").split(",") if e.strip()]
+    if enable_gmail and not subscribers:
+        raise RuntimeError("SUBSCRIBERS_LIST is empty while ENABLE_GMAIL=true.")
 
     return {
         "gemini_api_key": os.environ["GEMINI_API_KEY"].strip(),
-        "gmail_user": os.environ["GMAIL_USER"].strip(),
-        "gmail_app_password": os.environ["GMAIL_APP_PASSWORD"].strip(),
+        "enable_gmail": enable_gmail,
+        "gmail_user": os.environ.get("GMAIL_USER", "").strip(),
+        "gmail_app_password": os.environ.get("GMAIL_APP_PASSWORD", "").strip(),
         "subscribers": subscribers,
-        "telegram_bot_token": os.environ.get("TELEGRAM_BOT_TOKEN", "").strip(),
-        "telegram_chat_id": os.environ.get("TELEGRAM_CHAT_ID", "").strip(),
+        "telegram_bot_token": os.environ["TELEGRAM_BOT_TOKEN"].strip(),
+        "telegram_chat_id": os.environ["TELEGRAM_CHAT_ID"].strip(),
         "github_repository": os.environ.get("GITHUB_REPOSITORY", "Omar3-4/Physics-Archive").strip()
         or "Omar3-4/Physics-Archive",
     }
@@ -620,21 +625,71 @@ def send_html_email(config, paper, narrative_name, companion, base_name, pdf_pat
     print("HTML email sent successfully.")
 
 
-def send_telegram_update(config, paper, narrative_name, companion, pdf_path, fig1_abs=None, audio_path=None, lab_url=None):
-    token = config.get("telegram_bot_token", "")
-    chat_id = config.get("telegram_chat_id", "")
-    if not token or not chat_id:
-        print("Telegram credentials not configured; skipping Telegram delivery.")
-        return
+def build_telegram_messages(paper, narrative_name, companion, has_fig1=False):
+    subject_hook = html_lib.escape(str(companion.get("subject_hook", "")).strip())
+    paper_id = html_lib.escape(str(paper.get("ID", "")).strip())
+    date = html_lib.escape(str(paper.get("Exact Date", "")).strip())
+    scientist = html_lib.escape(str(paper.get("Scientist", "")).split("(")[0].strip())
+    badge = html_lib.escape(str(narrative_name).strip())
+    problem_hook = html_lib.escape(str(companion.get("problem_hook", "")).strip())
+    core_insight = html_lib.escape(str(companion.get("core_insight", "")).strip())
+    modern_bridge = html_lib.escape(str(companion.get("modern_bridge", "")).strip())
+    open_question = html_lib.escape(str(companion.get("open_question", "")).strip())
+    link = html_lib.escape(str(paper.get("Primary Archival Link / Reference", "")).strip())
 
-    api_base = f"https://api.telegram.org/bot{token}"
-    scientist = str(paper["Scientist"]).split("(")[0].strip()
-    caption_text = (
-        f"{companion['subject_hook']}\n"
-        f"{paper['ID']} | {paper['Exact Date']} | {scientist} | {narrative_name}\n\n"
-        f"المأزق:\n{companion['problem_hook']}\n\n"
-        f"الفكرة الجوهرية:\n{companion['core_insight']}"
+    meta_line = f"{paper_id} | {date} | {scientist} | {badge}"
+
+    if has_fig1:
+        photo_caption = (
+            f"<b>{subject_hook}</b>\n"
+            f"{meta_line}\n\n"
+            f"<b>المأزق قبل الحل</b>\n"
+            f"{problem_hook}"
+        )
+        if len(photo_caption) > 1000:
+            photo_caption = photo_caption[:997].rsplit(" ", 1)[0] + "..."
+
+        text_message = (
+            f"<b>الفكرة الجوهرية</b>\n"
+            f"{core_insight}\n\n"
+            f"<b>العدسة الحديثة</b>\n"
+            f"{modern_bridge}\n\n"
+            f"<b>السؤال المعلّق</b>\n"
+            f"{open_question}\n\n"
+            f"المصدر الأرشيفي: {link}"
+        )
+        if len(text_message) > 4000:
+            text_message = text_message[:3997].rsplit(" ", 1)[0] + "..."
+
+        return {"photo_caption": photo_caption, "text_message": text_message}
+
+    text_message = (
+        f"<b>{subject_hook}</b>\n"
+        f"{meta_line}\n\n"
+        f"<b>المأزق قبل الحل</b>\n"
+        f"{problem_hook}\n\n"
+        f"<b>الفكرة الجوهرية</b>\n"
+        f"{core_insight}\n\n"
+        f"<b>العدسة الحديثة</b>\n"
+        f"{modern_bridge}\n\n"
+        f"<b>السؤال المعلّق</b>\n"
+        f"{open_question}\n\n"
+        f"المصدر الأرشيفي: {link}"
     )
+    if len(text_message) > 4000:
+        text_message = text_message[:3997].rsplit(" ", 1)[0] + "..."
+
+    return {"photo_caption": None, "text_message": text_message}
+
+
+def send_telegram_update(config, paper, narrative_name, companion, pdf_path, fig1_abs=None, audio_path=None, lab_url=None):
+    token = config["telegram_bot_token"]
+    chat_id = config["telegram_chat_id"]
+    api_base = f"https://api.telegram.org/bot{token}"
+
+    has_fig1 = bool(fig1_abs and os.path.exists(fig1_abs))
+    messages = build_telegram_messages(paper, narrative_name, companion, has_fig1=has_fig1)
+
     reply_markup = None
     if lab_url:
         reply_markup = json.dumps(
@@ -642,22 +697,39 @@ def send_telegram_update(config, paper, narrative_name, companion, pdf_path, fig
             ensure_ascii=False,
         )
 
-    try:
-        if fig1_abs and os.path.exists(fig1_abs):
-            caption_short = caption_text[:1020]
-            data = {"chat_id": chat_id, "caption": caption_short}
-            if reply_markup:
-                data["reply_markup"] = reply_markup
-            with open(fig1_abs, "rb") as f:
-                res = requests.post(f"{api_base}/sendPhoto", data=data, files={"photo": f}, timeout=60)
-        else:
-            data = {"chat_id": chat_id, "text": caption_text[:4000]}
-            if reply_markup:
-                data["reply_markup"] = reply_markup
-            res = requests.post(f"{api_base}/sendMessage", data=data, timeout=60)
-        print(f"Telegram intro status: {res.status_code}")
-    except Exception as e:
-        print(f"WARNING Telegram intro message failed: {e}")
+    if has_fig1:
+        with open(fig1_abs, "rb") as f:
+            res_photo = requests.post(
+                f"{api_base}/sendPhoto",
+                data={
+                    "chat_id": chat_id,
+                    "caption": messages["photo_caption"],
+                    "parse_mode": "HTML",
+                },
+                files={"photo": f},
+                timeout=60,
+            )
+        if res_photo.status_code != 200:
+            raise RuntimeError(
+                f"Telegram sendPhoto failed with HTTP {res_photo.status_code}: {res_photo.text[:300]}"
+            )
+        print(f"Telegram photo status: {res_photo.status_code}")
+
+    text_payload = {
+        "chat_id": chat_id,
+        "text": messages["text_message"],
+        "parse_mode": "HTML",
+        "disable_web_page_preview": True,
+    }
+    if reply_markup:
+        text_payload["reply_markup"] = reply_markup
+
+    res_text = requests.post(f"{api_base}/sendMessage", data=text_payload, timeout=60)
+    if res_text.status_code != 200:
+        raise RuntimeError(
+            f"Telegram sendMessage failed with HTTP {res_text.status_code}: {res_text.text[:300]}"
+        )
+    print(f"Telegram message status: {res_text.status_code}")
 
     if audio_path and os.path.exists(audio_path):
         try:
@@ -903,21 +975,6 @@ format: "{narrative['name']}"
     if has_html:
         update_html_index(df, html_dir=HTML_DIR)
 
-    send_html_email(
-        config=config,
-        paper=paper,
-        narrative_name=narrative["name"],
-        companion=companion,
-        base_name=base_name,
-        pdf_path=pdf_path,
-        md_path=md_path,
-        fig1_abs=fig1_abs,
-        audio_path=audio_path if has_audio else None,
-        lab_url=lab_url,
-    )
-
-    df.to_csv(CSV_FILE, index=False, encoding="utf-8-sig")
-
     send_telegram_update(
         config=config,
         paper=paper,
@@ -928,6 +985,24 @@ format: "{narrative['name']}"
         audio_path=audio_path if has_audio else None,
         lab_url=lab_url,
     )
+
+    if config["enable_gmail"]:
+        send_html_email(
+            config=config,
+            paper=paper,
+            narrative_name=narrative["name"],
+            companion=companion,
+            base_name=base_name,
+            pdf_path=pdf_path,
+            md_path=md_path,
+            fig1_abs=fig1_abs,
+            audio_path=audio_path if has_audio else None,
+            lab_url=lab_url,
+        )
+    else:
+        print("Gmail delivery is paused (ENABLE_GMAIL=false).")
+
+    df.to_csv(CSV_FILE, index=False, encoding="utf-8-sig")
 
 
 if __name__ == "__main__":

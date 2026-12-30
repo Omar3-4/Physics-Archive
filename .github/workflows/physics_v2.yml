@@ -60,6 +60,7 @@ jobs:
       - name: Run V2 generator or weekly synthesis
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          ENABLE_GMAIL: 'false'
           GMAIL_USER: ${{ secrets.GMAIL_USER }}
           GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
           SUBSCRIBERS_LIST: ${{ secrets.SUBSCRIBERS_LIST }}
