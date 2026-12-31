@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>كيبلر (1604) — قانون التربيع العكسي لشدة الضوء | Ad Vitellionem Paralipomena</title>
+
+  <!-- Arabic Typography & KaTeX -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+
+  <style>
+    :root {
+      --bg-deep: #090d16;
+      --bg-panel: #0e1422;
+      --bg-card: #131b2e;
+      --bg-card-hover: #18233b;
+      --bg-card-active: #1a2845;
+      --border-subtle: rgba(148, 163, 184, 0.14);
+      --border-glow: rgba(251, 191, 36, 0.48);
+      --accent-gold: #fbbf24;
+      --accent-amber: #f59e0b;
+      --accent-cyan: #38bdf8;
+      --accent-emerald: #34d399;
+      --accent-rose: #fb7185;
+      --text-primary: #f1f5f9;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      background-color: var(--bg-deep);
+      color: var(--text-primary);
+      font-family: 'IBM Plex Sans Arabic', 'Tahoma', 'Arial', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Keep KaTeX strictly LTR inside RTL Arabic blocks */
+    .katex, .katex-display {
+      direction: ltr;
+      unicode-bidi: isolate;
+    }
+    .katex-display {
+      margin: 0.6rem 0;
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 0.25rem 0;
+    }
+
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      height: 100vh;
+    }
+
+    /* Top Header */
+    .top-bar {
+      direction: rtl;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0.65rem 1.25rem;
+      background: linear-gradient(90deg, #0b1120 0%, #11192e 50%, #0b1120 100%);
+      border-bottom: 1px solid var(--border-subtle);
+      flex-shrink: 0;
+      z-index: 20;
+    }
+
+    .title-group {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      flex-wrap: wrap;
+    }
+
+    .badge-year {
+      background: rgba(251, 191, 36, 0.14);
+      color: var(--accent-gold);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+    }
+
+    .title-main {
+      font-size: 1.04rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .title-sub {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      direction: ltr;
+      unicode-bidi: embed;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .btn-pill {
+      background: rgba(30, 41, 59, 0.8);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-subtle);
+      padding: 0.36rem 0.75rem;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .btn-pill:hover {
+      background: rgba(51, 65, 85, 0.9);
+      color: #fff;
+      border-color: rgba(56, 189, 248, 0.45);
+    }
+    .btn-pill.active {
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--accent-cyan);
+      border-color: rgba(56, 189, 248, 0.5);
+    }
+
+    /* Main Split Workspace: Left = Canvas, Right = Proof Cards */
+    .workspace {
+      direction: ltr;
+      display: grid;
+      grid-template-columns: minmax(0, 1.38fr) minmax(350px, 0.92fr);
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    /* LEFT SIDE: Interactive Canvas Stage */
+    .stage-panel {
+      position: relative;
+      background: var(--bg-deep);
+      display: flex;
+      flex-direction: column;
+      border-right: 1px solid var(--border-subtle);
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .canvas-wrapper {
+      position: relative;
+      flex: 1;
+      min-height: 360px;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    #opticsCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      background: #090d16;
+      cursor: grab;
+    }
+    #opticsCanvas:active {
+      cursor: grabbing;
+    }
+
+    /* Floating KaTeX Telemetry HUD on Canvas */
+    .hud-overlay {
+      direction: rtl;
+      position: absolute;
+      top: 0.75rem;
+      left: 0.85rem;
+      right: 0.85rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.55rem;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .hud-chip {
+      background: rgba(9, 13, 22, 0.82);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      border-radius: 10px;
+      padding: 0.4rem 0.72rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.12rem;
+      min-width: 112px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+    }
+
+    .hud-chip.gold { border-color: rgba(251, 191, 36, 0.36); }
+    .hud-chip.cyan { border-color: rgba(56, 189, 248, 0.36); }
+    .hud-chip.emerald { border-color: rgba(52, 211, 153, 0.36); }
+
+    .hud-label {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .hud-math {
+      font-size: 0.88rem;
+      color: var(--text-primary);
+      direction: ltr;
+      text-align: left;
+    }
+
+    .step-banner-hud {
+      direction: rtl;
+      position: absolute;
+      bottom: 0.75rem;
+      left: 0.85rem;
+      max-width: 370px;
+      background: rgba(13, 20, 36, 0.86);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(251, 191, 36, 0.3);
+      border-radius: 10px;
+      padding: 0.5rem 0.8rem;
+      pointer-events: none;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+    .step-banner-hud strong {
+      color: var(--accent-gold);
+    }
+
+    /* Controls Dock at Bottom of Left Panel */
+    .controls-dock {
+      direction: rtl;
+      background: #0c1220;
+      border-top: 1px solid var(--border-subtle);
+      padding: 0.75rem 1rem;
+      display: grid;
+      grid-template-columns: auto 1fr 1fr 1fr;
+      align-items: center;
+      gap: 0.9rem 1.1rem;
+      flex-shrink: 0;
+    }
+
+    .play-cluster {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #090d16;
+      border: none;
+      border-radius: 9px;
+      padding: 0.48rem 0.9rem;
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      transition: transform 0.14s ease, filter 0.14s ease;
+      white-space: nowrap;
+    }
+    .btn-primary:hover { filter: brightness(1.1); transform: translateY(-1px); }
+    .btn-primary:active { transform: translateY(0); }
+
+    .btn-icon {
+      background: rgba(30, 41, 59, 0.85);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-subtle);
+      border-radius: 9px;
+      padding: 0.46rem 0.68rem;
+      font-family: inherit;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .btn-icon:hover {
+      background: rgba(51, 65, 85, 0.9);
+      color: #fff;
+    }
+
+    .slider-box {
+      display: flex;
+      flex-direction: column;
+      gap: 0.28rem;
+    }
+
+    .slider-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+    }
+
+    .slider-val {
+      font-family: monospace;
+      font-size: 0.82rem;
+      color: var(--accent-cyan);
+      font-weight: 700;
+      direction: ltr;
+    }
+    .slider-val.gold { color: var(--accent-gold); }
+    .slider-val.emerald { color: var(--accent-emerald); }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      background: #1e293b;
+      border-radius: 999px;
+      outline: none;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: var(--accent-cyan);
+      border: 2px solid #090d16;
+      box-shadow: 0 0 8px rgba(56, 189, 248, 0.55);
+      cursor: pointer;
+    }
+    input[type="range"].gold-thumb::-webkit-slider-thumb {
+      background: var(--accent-gold);
+      box-shadow: 0 0 8px rgba(251, 191, 36, 0.55);
+    }
+    input[type="range"].emerald-thumb::-webkit-slider-thumb {
+      background: var(--accent-emerald);
+      box-shadow: 0 0 8px rgba(52, 211, 153, 0.55);
+    }
+
+    /* RIGHT SIDE: Step-by-Step Proof Cards */
+    .proof-panel {
+      direction: rtl;
+      background: var(--bg-panel);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .proof-panel-header {
+      padding: 0.85rem 1.15rem;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+      background: rgba(15, 23, 42, 0.6);
+      flex-shrink: 0;
+    }
+
+    .proof-panel-title {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--accent-gold);
+    }
+
+    .step-nav-btns {
+      display: flex;
+      gap: 0.4rem;
+    }
+
+    .proof-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 1rem 1.1rem 1.6rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(148, 163, 184, 0.3) transparent;
+    }
+
+    .context-card {
+      background: linear-gradient(145deg, rgba(24, 34, 58, 0.85), rgba(15, 23, 42, 0.9));
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      border-radius: 12px;
+      padding: 0.85rem 1rem;
+      font-size: 0.84rem;
+      line-height: 1.68;
+      color: var(--text-secondary);
+    }
+    .context-card h3 {
+      font-size: 0.88rem;
+      color: var(--accent-cyan);
+      margin-bottom: 0.35rem;
+    }
+
+    .quote-box {
+      border-right: 3px solid var(--accent-gold);
+      background: rgba(251, 191, 36, 0.06);
+      padding: 0.72rem 0.95rem;
+      border-radius: 8px;
+      font-size: 0.83rem;
+      line-height: 1.7;
+      color: #fde68a;
+      font-style: italic;
+    }
+    .quote-author {
+      display: block;
+      margin-top: 0.3rem;
+      font-style: normal;
+      font-size: 0.76rem;
+      color: var(--accent-gold);
+      font-weight: 600;
+    }
+
+    .section-divider {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      letter-spacing: 0.02em;
+      margin-top: 0.35rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .section-divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--border-subtle);
+    }
+
+    .proof-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 0.85rem 1rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      position: relative;
+    }
+    .proof-card:hover {
+      background: var(--bg-card-hover);
+      border-color: rgba(148, 163, 184, 0.32);
+      transform: translateX(-2px);
+    }
+    .proof-card.active {
+      background: var(--bg-card-active);
+      border-color: var(--border-glow);
+      box-shadow: 0 0 0 1px rgba(251, 191, 36, 0.2), 0 8px 24px rgba(0, 0, 0, 0.3);
+    }
+    .proof-card.active::before {
+      content: "";
+      position: absolute;
+      right: 0;
+      top: 10px;
+      bottom: 10px;
+      width: 3.5px;
+      background: var(--accent-gold);
+      border-radius: 4px 0 0 4px;
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.42rem;
+    }
+
+    .card-step-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.42rem;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .step-num {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      background: rgba(251, 191, 36, 0.14);
+      color: var(--accent-gold);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+    .proof-card.cyan-accent .step-num {
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent-cyan);
+      border-color: rgba(56, 189, 248, 0.35);
+    }
+    .proof-card.emerald-accent .step-num {
+      background: rgba(52, 211, 153, 0.14);
+      color: var(--accent-emerald);
+      border-color: rgba(52, 211, 153, 0.35);
+    }
+    .proof-card.rose-accent .step-num {
+      background: rgba(251, 113, 133, 0.14);
+      color: var(--accent-rose);
+      border-color: rgba(251, 113, 133, 0.35);
+    }
+
+    .card-tag {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      background: rgba(15, 23, 42, 0.7);
+      padding: 0.14rem 0.5rem;
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .card-body {
+      font-size: 0.85rem;
+      line-height: 1.7;
+      color: var(--text-secondary);
+    }
+
+    .math-box {
+      margin-top: 0.5rem;
+      background: rgba(9, 13, 22, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      border-radius: 8px;
+      padding: 0.35rem 0.7rem;
+      text-align: center;
+    }
+
+    .open-question {
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.08), rgba(56, 189, 248, 0.07));
+      border: 1px dashed rgba(251, 191, 36, 0.45);
+      border-radius: 12px;
+      padding: 0.9rem 1rem;
+      font-size: 0.85rem;
+      line-height: 1.72;
+      color: var(--text-primary);
+    }
+    .open-question strong {
+      color: var(--accent-gold);
+      display: block;
+      margin-bottom: 0.25rem;
+    }
+
+    /* Responsive Mobile/Tablet */
+    @media (max-width: 1024px) {
+      .app-shell {
+        height: auto;
+        min-height: 100vh;
+      }
+      .workspace {
+        grid-template-columns: 1fr;
+        overflow: visible;
+      }
+      .stage-panel {
+        border-right: none;
+        border-bottom: 1px solid var(--border-subtle);
+      }
+      .canvas-wrapper {
+        height: 520px;
+      }
+      .controls-dock {
+        grid-template-columns: 1fr 1fr;
+      }
+      .play-cluster {
+        grid-column: 1 / -1;
+      }
+      .proof-panel {
+        max-height: none;
+      }
+      .proof-scroll {
+        overflow-y: visible;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .canvas-wrapper { height: 430px; }
+      .controls-dock { grid-template-columns: 1fr; }
+      .step-banner-hud { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Header -->
+    <header class="top-bar">
+      <div class="title-group">
+        <span class="badge-year">1604 م</span>
+        <span class="title-main">تتمة لفيتيلو: الجزء البصري من علم الفلك — يوهانس كيبلر</span>
+        <span class="title-sub">Ad Vitellionem Paralipomena (Inverse-Square Law)</span>
+      </div>
+      <div class="top-actions">
+        <button class="btn-pill" id="btnPresetKepler" title="تطبيق مثال الكوكب عند مسافة 3r">مثال كيبلر ($r_2 = 3r_1$)</button>
+        <button class="btn-pill" id="btnPresetDouble" title="مضاعفة المسافة">ضعف المسافة ($r_2 = 2r_1$)</button>
+        <button class="btn-pill" id="btnToggleUnits" title="التبديل بين رموز كيبلر والرموز الحديثة">العدسة الحديثة ($\Phi, E$)</button>
+      </div>
+    </header>
+
+    <!-- Main Workspace: Canvas Left, Proof Cards Right -->
+    <main class="workspace">
+      <!-- LEFT PANEL: HTML5 Canvas & Controls -->
+      <section class="stage-panel">
+        <div class="canvas-wrapper">
+          <canvas id="opticsCanvas"></canvas>
+
+          <!-- Live KaTeX Parameter Readouts -->
+          <div class="hud-overlay" id="hudOverlay">
+            <div class="hud-chip gold">
+              <span class="hud-label">الفيض الكلي الثابت</span>
+              <span class="hud-math" id="hudFlux"></span>
+            </div>
+            <div class="hud-chip cyan">
+              <span class="hud-label">المرجع $r_1$ والشدة $I_1$</span>
+              <span class="hud-math" id="hudR1"></span>
+            </div>
+            <div class="hud-chip emerald">
+              <span class="hud-label">المسافة $r_2$ والشدة $I_2$</span>
+              <span class="hud-math" id="hudR2"></span>
+            </div>
+            <div class="hud-chip">
+              <span class="hud-label">نسبة التربيع العكسي</span>
+              <span class="hud-math" id="hudRatio"></span>
+            </div>
+          </div>
+
+          <div class="step-banner-hud" id="stepBannerHud">
+            <strong>التركيز البصري:</strong>
+            <span id="stepBannerText">انقر على أي خطوة من البرهان في اليمين لتمييز عناصرها الهندسية هنا، أو اسحب لتدوير المنظور.</span>
+          </div>
+        </div>
+
+        <!-- Sliders & Play/Pause Controls -->
+        <div class="controls-dock">
+          <div class="play-cluster">
+            <button class="btn-primary" id="btnPlayPause">
+              <span id="playIcon">⏸</span>
+              <span id="playLabel">إيقاف مؤقت</span>
+            </button>
+            <button class="btn-icon" id="btnReset" title="إعادة ضبط الإعدادات">إعادة ضبط</button>
+          </div>
+
+          <div class="slider-box">
+            <div class="slider-header">
+              <span>المسافة المرجعية $r_1$</span>
+              <span class="slider-val" id="valR1">1.0 m</span>
+            </div>
+            <input type="range" id="sliderR1" min="0.5" max="2.0" step="0.1" value="1.0" />
+          </div>
+
+          <div class="slider-box">
+            <div class="slider-header">
+              <span>المسافة المقاسة $r_2$</span>
+              <span class="slider-val emerald" id="valR2">3.0 m</span>
+            </div>
+            <input type="range" id="sliderR2" class="emerald-thumb" min="0.6" max="4.2" step="0.1" value="3.0" />
+          </div>
+
+          <div class="slider-box">
+            <div class="slider-header">
+              <span id="labelFluxSlider">الفيض الضوئي $P$</span>
+              <span class="slider-val gold" id="valFlux">100</span>
+            </div>
+            <input type="range" id="sliderFlux" class="gold-thumb" min="40" max="280" step="10" value="100" />
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT PANEL: Step-by-Step Proof Cards -->
+      <aside class="proof-panel">
+        <div class="proof-panel-header">
+          <span class="proof-panel-title">البرهان الهندسي خطوة بخطوة</span>
+          <div class="step-nav-btns">
+            <button class="btn-pill" id="btnPrevStep">السابق</button>
+            <button class="btn-pill" id="btnNextStep">التالي</button>
+          </div>
+        </div>
+
+        <div class="proof-scroll" id="proofScroll">
+          <!-- Historical Context & Author's Voice -->
+          <div class="context-card">
+            <h3>السياق التاريخي والفروض الأساسية</h3>
+            واجه تايكو براهي وفلكيو القرن السادس عشر معضلة في دقة الأرصاد بسبب الانكسار الجوي وتشويه الأجهزة. وضع كيبلر أسس البصريات الهندسية بافتراض أن الضوء ينبعث من مصدر نقطي $S$ في خطوط مستقيمة (أشعة) بقدرة مضيئة ثابتة تتوزع على مساحات كروية متزايدة.
+          </div>
+
+          <div class="quote-box">
+            «إن نسبة القوة المضيئة المنبعثة من مصدر نقطي إلى المساحات التي تقع عليها، هي نسبة عكسية مع مربعات المسافات من ذلك المصدر؛ فكما تنتشر الكمية نفسها من الضوء على سطح كروي أكبر، فإن كثافته تضعف بالتناسب مع اتساع ذلك السطح.»
+            <span class="quote-author">— يوهانس كيبلر (1604)</span>
+          </div>
+
+          <div class="section-divider">خطوات البرهان الهندسي</div>
+
+          <!-- Step 1 -->
+          <div class="proof-card active" data-step="1">
+            <div class="card-head">
+              <span class="card-step-badge"><span class="step-num">١</span>مساحة السطح الكروي</span>
+              <span class="card-tag">الهندسة الفراغية</span>
+            </div>
+            <div class="card-body">
+              ينتشر الضوء الصادر من المصدر النقطي $S$ ليغمر أسطحاً كروية متمركزة حول $S$. تُعطى مساحة السطح الكروي $A$ عند نصف القطر $r$ بالعلاقة:
+              <div class="math-box">$$A = 4 \pi r^2$$</div>
+            </div>
+          </div>
+
+          <!-- Step 2 -->
+          <div class="proof-card" data-step="2">
+            <div class="card-head">
+              <span class="card-step-badge"><span class="step-num">٢</span>حفظ كمية الضوء (الفيض $P$)</span>
+              <span class="card-tag">ثبات الطاقة</span>
+            </div>
+            <div class="card-body">
+              الكمية الكلية للضوء المنبعثة من المصدر $P$ ثابتة ولا تفنى أثناء انتقالها في الفراغ، فتتوزع بانتظام على كامل السطح الكروي المحيط عند أي مسافة $r$. لاحظ ثبات عدد الأشعة داخل الهرم الضوئي.
+              <div class="math-box">$$P = \text{ثابت}$$</div>
+            </div>
+          </div>
+
+          <!-- Step 3 -->
+          <div class="proof-card" data-step="3">
+            <div class="card-head">
+              <span class="card-step-badge"><span class="step-num">٣</span>تعريف شدة الضوء $I$</span>
+              <span class="card-tag">الكثافة السطحية</span>
+            </div>
+            <div class="card-body">
+              تُعرّف شدة الضوء $I$ (كثافة الإضاءة على السطح) بأنها نصيب وحدة المساحة الواحدة من الفيض الكلي $P$:
+              <div class="math-box">$$I = \frac{P}{A}$$</div>
+            </div>
+          </div>
+
+          <!-- Step 4 -->
+          <div class="proof-card" data-step="4">
+            <div class="card-head">
+              <span class="card-step-badge"><span class="step-num">٤</span>التعويض بمساحة الكرة</span>
+              <span class="card-tag">الصيغة الكاملة</span>
+            </div>
+            <div class="card-body">
+              بالتعويض عن مساحة السطح الكروي $A = 4\pi r^2$ في معادلة الشدة، نحصل على قانون التوزيع الكروي:
+              <div class="math-box">$$I = \frac{P}{4 \pi r^2}$$</div>
+            </div>
+          </div>
+
+          <!-- Step 5 -->
+          <div class="proof-card" data-step="5">
+            <div class="card-head">
+              <span class="card-step-badge"><span class="step-num">٥</span>قانون التربيع العكسي</span>
+              <span class="card-tag">التناسب</span>
+            </div>
+            <div class="card-body">
+              بما أن $P$ و $4\pi$ ثوابت للمصدر الواحد، فإن شدة الضوء تتناسب عكسياً مع مربع المسافة عن المصدر. كلما تضاعف البعد مرتين، اتسعت الرقعة إلى $2^2 = 4$ مربعات.
+              <div class="math-box">$$I \propto \frac{1}{r^2}$$</div>
+            </div>
+          </div>
+
+          <!-- Step 6 -->
+          <div class="proof-card cyan-accent" data-step="6">
+            <div class="card-head">
+              <span class="card-step-badge"><span class="step-num">٦</span>المقارنة بين مسافتين $r_1$ و $r_2$</span>
+              <span class="card-tag">النسبة الهندسية</span>
+            </div>
+            <div class="card-body">
+              عند مقارنة شدة الضوء على الرقعة الأولى عند $r_1$ بالرقعة الثانية عند $r_2$ داخل الزاوية المجسمة ذاتها، تكون النسبة:
+              <div class="math-box">$$\frac{I_1}{I_2} = \frac{r_2^2}{r_1^2}$$</div>
+            </div>
+          </div>
+
+          <div class="section-divider">التطبيق والامتداد الفيزيائي</div>
+
+          <!-- Application -->
+          <div class="proof-card emerald-accent" data-step="app">
+            <div class="card-head">
+              <span class="card-step-badge"><span class="step-num">٧</span>التطبيق الفلكي والأرقام</span>
+              <span class="card-tag">انقر لتطبيق $3r$</span>
+            </div>
+            <div class="card-
