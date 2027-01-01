@@ -1,0 +1,1031 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>غاليليو غاليلي (1604) — رسالة إلى فرا باولو ساربي حول قانون السقوط الحر</title>
+
+  <!-- KaTeX CSS & JS -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+
+  <!-- Arabic & UI Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-deep: #060911;
+      --bg-canvas: #090d16;
+      --bg-panel: #0e1422;
+      --bg-card: #131b2e;
+      --bg-card-active: #18233c;
+      --border-subtle: rgba(148, 163, 184, 0.16);
+      --border-active: rgba(56, 189, 248, 0.65);
+      --text-primary: #f1f5f9;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --accent-cyan: #38bdf8;
+      --accent-gold: #fbbf24;
+      --accent-emerald: #34d399;
+      --accent-rose: #fb7185;
+      --accent-violet: #a78bfa;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      background-color: var(--bg-deep);
+      color: var(--text-primary);
+      font-family: 'Noto Sans Arabic', 'Inter', system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Header */
+    .top-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0.75rem 1.25rem;
+      background: linear-gradient(180deg, #0d1322 0%, #090d16 100%);
+      border-bottom: 1px solid var(--border-subtle);
+      direction: rtl;
+    }
+
+    .title-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.18rem;
+    }
+
+    .title-group h1 {
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: 0;
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      flex-wrap: wrap;
+    }
+
+    .archive-badge {
+      font-family: 'Inter', sans-serif;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 0.15rem 0.5rem;
+      border-radius: 999px;
+      background: rgba(251, 191, 36, 0.14);
+      color: var(--accent-gold);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      direction: ltr;
+    }
+
+    .subtitle {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .header-meta {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .pill-btn {
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      color: var(--accent-cyan);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 0.35rem 0.75rem;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .pill-btn:hover {
+      background: rgba(56, 189, 248, 0.2);
+    }
+
+    .pill-btn.active {
+      background: var(--accent-cyan);
+      color: #060911;
+    }
+
+    /* Main Split Layout: Force LTR flex so Left = Canvas, Right = Proof Cards */
+    .workspace {
+      display: flex;
+      flex-direction: row;
+      direction: ltr;
+      height: calc(100vh - 64px);
+      min-height: 620px;
+    }
+
+    /* LEFT SIDE: Interactive Canvas & Controls */
+    .canvas-pane {
+      flex: 1.38;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-canvas);
+      border-right: 1px solid var(--border-subtle);
+      min-width: 0;
+      position: relative;
+    }
+
+    .canvas-stage {
+      position: relative;
+      flex: 1;
+      min-height: 360px;
+      background: var(--bg-canvas);
+      overflow: hidden;
+    }
+
+    canvas#galileoCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      background: #090d16;
+    }
+
+    /* KaTeX Live Readouts Overlay inside Canvas */
+    .hud-overlay {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      pointer-events: none;
+      direction: rtl;
+      flex-wrap: wrap;
+    }
+
+    .hud-card {
+      background: rgba(9, 13, 22, 0.84);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 10px;
+      padding: 0.5rem 0.75rem;
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      pointer-events: auto;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      max-width: 100%;
+    }
+
+    .hud-title {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--accent-gold);
+      margin-bottom: 0.25rem;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .hud-math {
+      direction: ltr;
+      text-align: left;
+      color: #f8fafc;
+      font-size: 0.82rem;
+      line-height: 1.5;
+    }
+
+    .hud-math .katex {
+      font-size: 0.92em;
+    }
+
+    /* Controls Bar below Canvas */
+    .controls-bar {
+      background: #0c111e;
+      border-top: 1px solid var(--border-subtle);
+      padding: 0.75rem 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      direction: rtl;
+    }
+
+    .controls-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.85rem;
+      flex-wrap: wrap;
+    }
+
+    .btn-group {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .ctrl-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.42rem 0.85rem;
+      border-radius: 8px;
+      border: 1px solid var(--border-subtle);
+      background: #161f33;
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .ctrl-btn:hover {
+      background: #1e2942;
+      border-color: rgba(56, 189, 248, 0.45);
+    }
+
+    .ctrl-btn.primary {
+      background: linear-gradient(135deg, #0284c7, #0ea5e9);
+      border-color: #38bdf8;
+      color: #fff;
+    }
+
+    .ctrl-btn.primary:hover {
+      filter: brightness(1.08);
+    }
+
+    .toggle-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.35rem 0.68rem;
+      border-radius: 8px;
+      border: 1px solid var(--border-subtle);
+      background: #111828;
+      color: var(--text-secondary);
+      font-size: 0.77rem;
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.18s ease;
+    }
+
+    .toggle-chip input {
+      accent-color: var(--accent-cyan);
+      cursor: pointer;
+    }
+
+    .toggle-chip.active-rose {
+      border-color: rgba(251, 113, 133, 0.55);
+      background: rgba(251, 113, 133, 0.12);
+      color: #fecdd3;
+    }
+
+    .toggle-chip.active-emerald {
+      border-color: rgba(52, 211, 153, 0.55);
+      background: rgba(52, 211, 153, 0.12);
+      color: #a7f3d0;
+    }
+
+    .sliders-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(150px, 1fr));
+      gap: 0.85rem;
+    }
+
+    .slider-item {
+      display: flex;
+      flex-direction: column;
+      gap: 0.22rem;
+      background: rgba(19, 27, 46, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.12);
+      border-radius: 8px;
+      padding: 0.42rem 0.65rem;
+    }
+
+    .slider-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+    }
+
+    .slider-val {
+      font-family: 'Inter', monospace;
+      font-weight: 700;
+      color: var(--accent-cyan);
+      direction: ltr;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent-cyan);
+      cursor: pointer;
+      height: 5px;
+    }
+
+    /* RIGHT SIDE: Step-by-step Proof Cards */
+    .proof-pane {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-panel);
+      direction: rtl;
+      min-width: 340px;
+      max-width: 560px;
+    }
+
+    .proof-header {
+      padding: 0.85rem 1.1rem;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      background: rgba(14, 20, 34, 0.95);
+    }
+
+    .proof-header h2 {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .step-nav {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .step-nav button {
+      background: #172036;
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      border-radius: 6px;
+      padding: 0.25rem 0.55rem;
+      font-family: inherit;
+      font-size: 0.75rem;
+      cursor: pointer;
+    }
+
+    .step-nav button:hover:not(:disabled) {
+      border-color: var(--accent-cyan);
+      color: var(--text-primary);
+    }
+
+    .step-nav button:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .cards-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 0.85rem 1rem 1.4rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .cards-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .cards-scroll::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.25);
+      border-radius: 999px;
+    }
+
+    .proof-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 0.9rem 1rem;
+      cursor: pointer;
+      transition: all 0.22s ease;
+      position: relative;
+    }
+
+    .proof-card:hover {
+      border-color: rgba(56, 189, 248, 0.4);
+      transform: translateY(-1px);
+    }
+
+    .proof-card.active {
+      background: var(--bg-card-active);
+      border-color: var(--border-active);
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.25), 0 10px 26px rgba(2, 132, 199, 0.14);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.45rem;
+    }
+
+    .step-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-size: 0.73rem;
+      font-weight: 700;
+      padding: 0.18rem 0.55rem;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent-cyan);
+    }
+
+    .proof-card.flaw-card .step-badge {
+      background: rgba(251, 113, 133, 0.15);
+      color: var(--accent-rose);
+    }
+
+    .proof-card.active.flaw-card {
+      border-color: rgba(251, 113, 133, 0.7);
+      box-shadow: 0 0 0 1px rgba(251, 113, 133, 0.25), 0 10px 26px rgba(225, 29, 72, 0.14);
+    }
+
+    .card-title {
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 0.4rem;
+    }
+
+    .card-body {
+      font-size: 0.83rem;
+      line-height: 1.72;
+      color: var(--text-secondary);
+    }
+
+    .card-body p + p {
+      margin-top: 0.45rem;
+    }
+
+    .quote-box {
+      margin-top: 0.5rem;
+      padding: 0.55rem 0.75rem;
+      border-right: 3px solid var(--accent-gold);
+      background: rgba(251, 191, 36, 0.06);
+      border-radius: 6px;
+      font-size: 0.79rem;
+      color: #fde68a;
+      line-height: 1.65;
+    }
+
+    .math-block {
+      margin: 0.55rem 0;
+      padding: 0.45rem 0.65rem;
+      background: rgba(9, 13, 22, 0.68);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      border-radius: 8px;
+      direction: ltr;
+      text-align: center;
+      overflow-x: auto;
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 0.5rem;
+      font-size: 0.78rem;
+      text-align: center;
+    }
+
+    .data-table th, .data-table td {
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      padding: 0.32rem 0.4rem;
+    }
+
+    .data-table th {
+      background: rgba(56, 189, 248, 0.1);
+      color: var(--accent-cyan);
+      font-weight: 700;
+    }
+
+    .data-table td {
+      color: var(--text-secondary);
+      font-family: 'Inter', sans-serif;
+    }
+
+    /* Responsive Mobile/Tablet */
+    @media (max-width: 980px) {
+      .workspace {
+        flex-direction: column;
+        height: auto;
+      }
+      .canvas-pane {
+        border-right: none;
+        border-bottom: 1px solid var(--border-subtle);
+      }
+      .canvas-stage {
+        height: 460px;
+      }
+      .proof-pane {
+        max-width: none;
+        min-width: 0;
+      }
+      .sliders-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="top-header">
+    <div class="title-group">
+      <h1>
+        رسالة إلى فرا باولو ساربي حول قانون السقوط الحر
+        <span class="archive-badge">Galileo Galilei · 16 Oct 1604 · B1-025</span>
+      </h1>
+      <div class="subtitle">
+        أول صياغة مكتوبة لقانون تربيع الزمن ($s \propto t^2$) ومتتالية الأعداد الفردية ($1, 3, 5, 7, \dots$) — محاكاة هندسية تفاعلية
+      </div>
+    </div>
+    <div class="header-meta">
+      <button class="pill-btn active" id="modeAutoBtn" title="يتغير العرض الهندسي تلقائياً مع البطاقة المختارة">عرض متزامن مع الخطوات</button>
+      <button class="pill-btn" id="modeFlawBtn" title="إظهار مقارنة الثغرة الرياضية مباشرة">مقارنة $v \propto s$ مقابل $v \propto t$</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- LEFT SIDE: Interactive HTML5 Canvas (#090d16) & Controls -->
+    <section class="canvas-pane">
+      <div class="canvas-stage">
+        <canvas id="galileoCanvas"></canvas>
+
+        <!-- KaTeX Parameter Readouts Overlay -->
+        <div class="hud-overlay">
+          <div class="hud-card" id="hudGeometry">
+            <div class="hud-title">📐 القراءات الهندسية ($\triangle ADE \sim \triangle ABC$)</div>
+            <div class="hud-math" id="katexReadout1"></div>
+          </div>
+
+          <div class="hud-card" id="hudKinematics">
+            <div class="hud-title">⏱️ الحركية والأعداد الفردية ($s \propto t^2$)</div>
+            <div class="hud-math" id="katexReadout2"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="controls-bar">
+        <div class="controls-row">
+          <div class="btn-group">
+            <button class="ctrl-btn primary" id="playPauseBtn">⏸ إيقاف مؤقت</button>
+            <button class="ctrl-btn" id="resetBtn">↺ إعادة</button>
+          </div>
+
+          <div class="btn-group" style="flex-wrap: wrap;">
+            <label class="toggle-chip active-emerald" id="tossToggleLabel">
+              <input type="checkbox" id="toggleUpwardToss" checked />
+              <span>تناظر القذف للأعلى ($35, 25, 15, 5$)</span>
+            </label>
+            <label class="toggle-chip" id="flawToggleLabel">
+              <input type="checkbox" id="toggleFlawOverlay" />
+              <span>كشف الثغرة ($v \propto s$ مقابل $v \propto t$)</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="sliders-grid">
+          <div class="slider-item">
+            <div class="slider-header">
+              <span>الزمن المنقضي ($t$)</span>
+              <span class="slider-val" id="timeVal">t = 0.00</span>
+            </div>
+            <input type="range" id="timeSlider" min="0" max="4" step="0.01" value="0" />
+          </div>
+
+          <div class="slider-item">
+            <div class="slider-header">
+              <span>نسبة الموضع الوسطي ($AD / AB$)</span>
+              <span class="slider-val" id="ratioVal">0.50</span>
+            </div>
+            <input type="range" id="ratioSlider" min="0.20" max="0.85" step="0.01" value="0.50" />
+          </div>
+
+          <div class="slider-item">
+            <div class="slider-header">
+              <span>وحدة المسافة الأولى ($d_1$)</span>
+              <span class="slider-val" id="unitVal">d₁ = 5</span>
+            </div>
+            <input type="range" id="unitSlider" min="1" max="10" step="1" value="5" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT SIDE: Step-by-Step Proof Cards (Arabic) -->
+    <aside class="proof-pane">
+      <div class="proof-header">
+        <h2>خطوات البرهان والتطور التاريخي</h2>
+        <div class="step-nav">
+          <button id="prevStepBtn">السابق</button>
+          <span id="stepCounter" style="font-size:0.75rem; color:var(--text-muted); padding:0 0.25rem;">1 / 6</span>
+          <button id="nextStepBtn">التالي</button>
+        </div>
+      </div>
+
+      <div class="cards-scroll" id="cardsContainer">
+
+        <!-- Step 0: Context -->
+        <article class="proof-card active" data-step="0">
+          <div class="card-top">
+            <span class="step-badge">السياق التاريخي · 1604</span>
+          </div>
+          <h3 class="card-title">البحث عن مبدأ أولي لقانون السقوط الحر</h3>
+          <div class="card-body">
+            <p>
+              في 16 أكتوبر 1604، كتب غاليليو من بادوا إلى صديقه العالِم فرا باولو ساربي، بعد أن رصد تجريبياً عبر السطوح المائلة والبندولات أن المسافات في السقوط الطبيعي تتناسب مع مربع الزمن، لا مع الوزن كما زعمت الفيزياء الأرسطية.
+            </p>
+            <p>
+              سعى غاليليو إلى مسلمة بديهية يشتق منها هذه النتيجة هندسياً دون تفاضل أو جبر حديث، فافترض خطأً أن السرعة تتناسب مع المسافة المقطوعة ($v \propto s$).
+            </p>
+            <div class="quote-box">
+              «إن الجسم المتحرك طبيعياً يتزايد في سرعته بالنسبة نفسها التي يبتعد بها عن مبدأ حركته؛ فدرجة السرعة عند $C$ إلى درجتها عند $B$ هي كنسبة $CA$ إلى $BA$.»
+            </div>
+          </div>
+        </article>
+
+        <!-- Step 1: Geometric Construction -->
+        <article class="proof-card" data-step="1">
+          <div class="card-top">
+            <span class="step-badge">الخطوة الأولى · الهندسة الإقليدية</span>
+          </div>
+          <h3 class="card-title">البناء الهندسي للسرعة والمسافة ($\triangle ADE \sim \triangle ABC$)</h3>
+          <div class="card-body">
+            <p>
+              نرسم قطعة رأسية $AB$ تمثل المسار الكلي للسقوط من السكون عند $A$، ونختار نقطة وسطى $D$ على امتدادها (حرّك منزلق $AD/AB$ لملاحظة التغير).
+            </p>
+            <p>
+              نقيم عند $D$ عموداً أفقياً $DE$ يمثل درجة السرعة عند $D$، وعند $B$ عموداً $BC$ يمثل السرعة عند $B$. وبموجب فرضية $v \propto s$ تقع النقاط $A, E, C$ على استقامة واحدة:
+            </p>
+            <div class="math-block">
+              $$\frac{BC}{DE} = \frac{AB}{AD} \implies \triangle ADE \sim \triangle ABC$$
+            </div>
+          </div>
+        </article>
+
+        <!-- Step 2: Euclid VI.19 & Time-Squared -->
+        <article class="proof-card" data-step="2">
+          <div class="card-top">
+            <span class="step-badge">الخطوة الثانية · إقليدس VI.19</span>
+          </div>
+          <h3 class="card-title">تراكم درجات السرعة ومحاولة الوصول لقانون تربيع الزمن</h3>
+          <div class="card-body">
+            <p>
+              اعتبر غاليليو أن «السرعة الكلية» عبر المسافة تساوي مجموع كل الخطوط الأفقية الموازية للقاعدة داخل المثلث (أي مساحته). وبتطبيق القضية 19 من الكتاب السادس لإقليدس على المثلثين المتشابهين:
+            </p>
+            <div class="math-block">
+              $$\frac{\mathrm{Area}(\triangle ABC)}{\mathrm{Area}(\triangle ADE)} = \frac{AB^2}{AD^2}$$
+            </div>
+            <p>
+              ربط غاليليو هذه النسبة التربيعية بالزمن ليخلص إلى النتيجة الصحيحة تجريبياً، وهي تناسب المسافة مع مربع الزمن:
+            </p>
+            <div class="math-block">
+              $$\frac{s_1}{s_2} = \frac{t_1^2}{t_2^2}$$
+            </div>
+          </div>
+        </article>
+
+        <!-- Step 3: Odd Numbers Law -->
+        <article class="proof-card" data-step="3">
+          <div class="card-top">
+            <span class="step-badge">الخطوة الثالثة · الأعداد الفردية</span>
+          </div>
+          <h3 class="card-title">اشتقاق متتالية الأعداد الفردية ($1, 3, 5, 7, \dots$)</h3>
+          <div class="card-body">
+            <p>
+              بتقسيم الحركة إلى فترات زمنية متساوية ($\Delta t = 1$)، تتراكم المسافات الكلية كمربعات الأعداد الصحيحة: $1, 4, 9, 16$. وبطرح كل مسافة كلية من سابقتها نحصل على المسافة المقطوعة في كل فترة منفردة $\Delta s_n$:
+            </p>
+            <div class="math-block">
+              $$\Delta s_n \propto n^2 - (n - 1)^2 = 2n - 1$$
+            </div>
+            <p>
+              هندسياً (يمين اللوحة)، إذا قسّمنا مثلثاً إلى 4 شرائح زمنية متساوية الارتفاع، فستحوي الشريحة الأولى مثلثاً صغيراً واحداً، والثانية $3$، والثالثة $5$، والرابعة $7$ مثلثات متطابقة!
+            </p>
+          </div>
+        </article>
+
+        <!-- Step 4: Practical Numbers & Symmetry -->
+        <article class="proof-card" data-step="4">
+          <div class="card-top">
+            <span class="step-badge">التطبيق العملي والتناظر</span>
+          </div>
+          <h3 class="card-title">مثال السطح المائل ومبدأ تناظر القذف للأعلى</h3>
+          <div class="card-body">
+            <p>
+              إذا قطع الجسم المتدحرج في الوحدة الزمنية الأولى مسافة $d_1 = 5$ وحدات (يمكنك تغيير $d_1$ من المنزلق)، تتوالى المسافات كالآتي:
+            </p>
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>الزمن $t$</th>
+                  <th>المسافة الفترية $\Delta s_n$</th>
+                  <th>المسافة الكلية $s(t)$</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>1</td><td>$1 \times 5 = 5$</td><td>$1^2 \times 5 = 5$</td></tr>
+                <tr><td>2</td><td>$3 \times 5 = 15$</td><td>$2^2 \times 5 = 20$</td></tr>
+                <tr><td>3</td><td>$5 \times 5 = 25$</td><td>$3^2 \times 5 = 45$</td></tr>
+                <tr><td>4</td><td>$7 \times 5 = 35$</td><td>$4^2 \times 5 = 80$</td></tr>
+              </tbody>
+            </table>
+            <p style="margin-top:0.5rem;">
+              <strong>مبدأ التناظر:</strong> عند قذف كرة رأسياً للأعلى من $B$ بالسرعة نفسها التي بلغتها بعد $4$ وحدات زمنية، ترتفع $80$ وحدة بالترتيب العكسي تماماً: $35$ ثم $25$ ثم $15$ ثم $5$ وحدات حتى تسكن لحظياً عند $A$.
+            </p>
+          </div>
+        </article>
+
+        <!-- Step 5: Modern Lens & The 1604 Flaw -->
+        <article class="proof-card flaw-card" data-step="5">
+          <div class="card-top">
+            <span class="step-badge">العدسة الحديثة وكشف الثغرة</span>
+          </div>
+          <h3 class="card-title">لماذا أخفقت فرضية $v \propto s$؟ وكيف صُحّحت؟</h3>
+          <div class="card-body">
+            <p>
+              فرضية غاليليو لعام 1604 تعني تفاضلياً $\frac{ds}{dt} = k s$، وحلها الأسي هو $s(t) = s_0 e^{kt}$. إذا بدأ الجسم من السكون ($s_0 = 0$) فلن يغادر موضعه أبداً! وحتى مع $s_0 > 0$ فإنها تُنتج نمواً أسياً لا تربيعياً، كما أنها توهم بأن مضاعفة المسافة تضاعف السرعات فتُقطع في الزمن نفسه.
+            </p>
+            <div class="math-block">
+              $$\text{خطأ 1604: } v \propto s \implies s(t)=s_0 e^{kt} \quad|\quad \text{الصواب: } \frac{dv}{dt}=g \implies s(t)=\tfrac{1}{2}gt^2$$
+            </div>
+            <p>
+              اكتشف <strong>غاليليو نفسه</strong> هذا الخلل نحو عام 1609، وأثبته بالخلف في كتابه <em>«خطابان حول علمين جديدين»</em> (1638) مستبدلاً بها فرضية $v \propto t$. كما توصل <strong>إسحاق بيكمان</strong> و<strong>رينيه ديكارت</strong> مستقلين إلى الصواب نحو 1618.
+            </p>
+          </div>
+        </article>
+
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    (function () {
+      const canvas = document.getElementById('galileoCanvas');
+      const ctx = canvas.getContext('2d');
+
+      // State
+      const state = {
+        time: 0,           // 0 to 4 units
+        ratioD: 0.50,      // AD / AB
+        unitD1: 5,         // d_1 in units
+        playing: true,
+        dwellTimer: 0,
+        showUpwardToss: true,
+        showFlawOverlay: false,
+        activeStep: 0,
+        autoSyncMode: true,
+        lastTs: 0
+      };
+
+      // DOM elements
+      const playPauseBtn = document.getElementById('playPauseBtn');
+      const resetBtn = document.getElementById('resetBtn');
+      const timeSlider = document.getElementById('timeSlider');
+      const ratioSlider = document.getElementById('ratioSlider');
+      const unitSlider = document.getElementById('unitSlider');
+      const timeVal = document.getElementById('timeVal');
+      const ratioVal = document.getElementById('ratioVal');
+      const unitVal = document.getElementById('unitVal');
+      const toggleUpwardToss = document.getElementById('toggleUpwardToss');
+      const toggleFlawOverlay = document.getElementById('toggleFlawOverlay');
+      const tossToggleLabel = document.getElementById('tossToggleLabel');
+      const flawToggleLabel = document.getElementById('flawToggleLabel');
+      const modeAutoBtn = document.getElementById('modeAutoBtn');
+      const modeFlawBtn = document.getElementById('modeFlawBtn');
+      const katexReadout1 = document.getElementById('katexReadout1');
+      const katexReadout2 = document.getElementById('katexReadout2');
+      const cards = Array.from(document.querySelectorAll('.proof-card'));
+      const prevStepBtn = document.getElementById('prevStepBtn');
+      const nextStepBtn = document.getElementById('nextStepBtn');
+      const stepCounter = document.getElementById('stepCounter');
+
+      // Resize canvas with DPR
+      function resizeCanvas() {
+        const parent = canvas.parentElement;
+        const rect = parent.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+        canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      window.addEventListener('resize', resizeCanvas);
+      resizeCanvas();
+
+      // KaTeX helper
+      function renderKatex(el, tex, fallback) {
+        if (window.katex) {
+          try {
+            window.katex.render(tex, el, { throwOnError: false, displayMode: false });
+          } catch (e) {
+            el.textContent = fallback;
+          }
+        } else {
+          el.textContent = fallback;
+        }
+      }
+
+      function updateReadouts() {
+        const r = state.ratioD;
+        const invR = 1 / r;
+        const areaRatio = invR * invR;
+        const t = state.time;
+        const d1 = state.unitD1;
+        const sTotal = d1 * t * t;
+        const currentPeriod = Math.min(4, Math.max(1, Math.ceil(t === 0 ? 1 : t)));
+        const oddFactor = 2 * currentPeriod - 1;
+        const deltaS = oddFactor * d1;
+
+        const tex1 =
+          `\\frac{BC}{DE} = \\frac{AB}{AD} = ${invR.toFixed(2)}, \\quad ` +
+          `\\frac{\\mathrm{Area}(\\triangle ABC)}{\\mathrm{Area}(\\triangle ADE)} = ${areaRatio.toFixed(2)}`;
+        renderKatex(katexReadout1, tex1, `BC/DE = AB/AD = ${invR.toFixed(2)} | Area Ratio = ${areaRatio.toFixed(2)}`);
+
+        if (state.showFlawOverlay) {
+          const tex2 =
+            `t = ${t.toFixed(2)},\\; s(t) = ${sTotal.toFixed(1)},\\; ` +
+            `\\text{1604: } \\frac{ds}{dt}=ks \\Rightarrow s_0 e^{kt}`;
+          renderKatex(katexReadout2, tex2, `t=${t.toFixed(2)}, s=${sTotal.toFixed(1)} | 1604: ds/dt=ks`);
+        } else {
+          const tex2 =
+            `t = ${t.toFixed(2)},\\; s(t) = ${d1}\\,t^2 = ${sTotal.toFixed(1)},\\; ` +
+            `\\Delta s_${currentPeriod} = ${oddFactor}\\times ${d1} = ${deltaS}`;
+          renderKatex(katexReadout2, tex2, `t=${t.toFixed(2)}, s=${sTotal.toFixed(1)}, Δs_${currentPeriod}=${deltaS}`);
+        }
+      }
+
+      // Step selection
+      function setActiveStep(stepIdx, scrollIntoView = true) {
+        state.activeStep = Math.max(0, Math.min(5, stepIdx));
+        cards.forEach((c, idx) => {
+          c.classList.toggle('active', idx === state.activeStep);
+        });
+        stepCounter.textContent = `${state.activeStep + 1} / ${cards.length}`;
+        prevStepBtn.disabled = state.activeStep === 0;
+        nextStepBtn.disabled = state.activeStep === cards.length - 1;
+
+        if (state.autoSyncMode) {
+          const isFlaw = state.activeStep === 5;
+          state.showFlawOverlay = isFlaw;
+          toggleFlawOverlay.checked = isFlaw;
+          flawToggleLabel.classList.toggle('active-rose', isFlaw);
+
+          if (state.activeStep === 4) {
+            state.showUpwardToss = true;
+            toggleUpwardToss.checked = true;
+            tossToggleLabel.classList.add('active-emerald');
+          }
+          modeAutoBtn.classList.toggle('active', !isFlaw);
+          modeFlawBtn.classList.toggle('active', isFlaw);
+        }
+
+        if (scrollIntoView) {
+          cards[state.activeStep].scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+        updateReadouts();
+      }
+
+      cards.forEach((card, idx) => {
+        card.addEventListener('click', () => setActiveStep(idx, false));
+      });
+      prevStepBtn.addEventListener('click', () => setActiveStep(state.activeStep - 1, true));
+      nextStepBtn.addEventListener('click', () => setActiveStep(state.activeStep + 1, true));
+
+      // Control Listeners
+      playPauseBtn.addEventListener('click', () => {
+        state.playing = !state.playing;
+        playPauseBtn.textContent = state.playing ? '⏸ إيقاف مؤقت' : '▶ تشغيل';
+      });
+
+      resetBtn.addEventListener('click', () => {
+        state.time = 0;
+        state.dwellTimer = 0;
+        timeSlider.value = 0;
+        timeVal.textContent = 't = 0.00';
+        updateReadouts();
+      });
+
+      timeSlider.addEventListener('input', (e) => {
+        state.time = parseFloat(e.target.value);
+        state.dwellTimer = 0;
+        timeVal.textContent = `t = ${state.time.toFixed(2)}`;
+        updateReadouts();
+      });
+
+      ratioSlider.addEventListener('input', (e) => {
+        state.ratioD = parseFloat(e.target.value);
+        ratioVal.textContent = state.ratioD.toFixed(2);
+        updateReadouts();
+      });
+
+      unitSlider.addEventListener('input', (e) => {
+        state.unitD1 = parseInt(e.target.value, 10);
+        unitVal.textContent = `d₁ = ${state.unitD1}`;
+        updateReadouts();
+      });
+
+      toggleUpwardToss.addEventListener('change', (e) => {
+        state.showUpwardToss = e.target.checked;
+        tossToggleLabel.classList.toggle('active-emerald', state.showUpwardToss);
+      });
+
+      toggleFlawOverlay.addEventListener('change', (e) => {
+        state.showFlawOverlay = e.target.checked;
+        flawToggleLabel.classList.toggle('active-rose', state.showFlawOverlay);
+        modeFlawBtn.classList.toggle('active', state.showFlawOverlay);
+        modeAutoBtn.classList.toggle('active', !state.showFlawOverlay);
+        updateReadouts();
+      });
+
+      modeAutoBtn.addEventListener('click', () => {
+        state.autoSyncMode = true;
+        state.showFlawOverlay = (state.activeStep === 5);
+        toggleFlawOverlay.checked = state.showFlawOverlay;
+        flawToggleLabel.classList.toggle('active-rose', state.showFlawOverlay);
+        modeAutoBtn.classList.add('active');
+        modeFlawBtn.classList.remove('active');
+        updateReadouts();
+      });
+
+      modeFlawBtn.addEventListener('click', () => {
+        state.showFlawOverlay = true;
+        toggleFlawOverlay.checked = true;
+        flawToggleLabel.classList.add('active-rose');
+        modeFlawBtn.classList.add('active');
+        modeAutoBtn.classList.remove('active');
+        setActiveStep(5, true);
+      });
+
+      // Drawing helpers
+      function drawBackgroundGrid(w, h) {
+        ctx.fillStyle = '#090d16';
+        ctx.fillRect(0, 0, w, h);
+
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.05)';
+        ctx.lineWidth = 1;
+        const step = 32;
+        ctx.beginPath();
+        for (let x = 0; x < w; x += step) {
+          ctx.moveTo(x, 0);
+          ctx.lineTo(x, h);
+        }
+        for (let y = 0; y < h; y += step) {
+          ctx.moveTo(0, y);
+          ctx.lineTo(w, y);
+        }
+        ctx.stroke();
+      }
+
+      function drawArrow(x1, y1, x2, y2, color, width = 2) {
+        const dx = x2 - x1;
+        const dy = y2 - y1;
+        const len = Math.hypot(dx, dy);
+        if (len < 3) return;
+        const angle = Math.atan2(dy, dx);
+        const head = Math.min(9, len * 0.35);
+
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.fillStyle = color;
+        ctx.lineWidth = width;
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(x2, y2);
+        ctx.lineTo(x2 - head * Math.cos(angle - Math.PI / 6), y2 - head * Math.sin(angle - Math.PI / 6));
+        ctx.lineTo(x2 - head * Math.cos(angle + Math.PI / 6), y2 - head * Math.sin(angle + Math.PI / 6));
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawGlowingBall(x, y, radius, colorCore, colorGlow) {
+        ctx.save();
+        const grad = ctx.createRadialGradient(x, y, 1, x, y, radius * 2.5);
+        grad.addColorStop(0, colorCore);
+        grad.addColorStop(0.35, colorGlow);
+        grad.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(x, y, radius * 2.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle =
