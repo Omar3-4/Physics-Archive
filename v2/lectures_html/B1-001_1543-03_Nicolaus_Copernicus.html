@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ثورة كوبرنيكوس: في دوران الأجرام السماوية</title>
+    
+    <!-- KaTeX for Math Rendering -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+
+    <style>
+        :root {
+            --bg-color: #090d16;
+            --card-bg: #151b26;
+            --text-color: #e0e0e0;
+            --accent-color: #4a9eff;
+            --earth-color: #2ecc71;
+            --sun-color: #f1c40f;
+            --mars-color: #e74c3c;
+            --path-color: rgba(255, 255, 255, 0.2);
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        header {
+            padding: 1rem 2rem;
+            background: rgba(21, 27, 38, 0.8);
+            border-bottom: 1px solid #333;
+            text-align: center;
+        }
+
+        main {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        #canvas-container {
+            flex: 1.5;
+            position: relative;
+            background: var(--bg-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        canvas {
+            max-width: 100%;
+            max-height: 80%;
+            cursor: crosshair;
+        }
+
+        #controls {
+            padding: 1rem;
+            background: var(--card-bg);
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            border-top: 1px solid #333;
+        }
+
+        #sidebar {
+            flex: 1;
+            padding: 1.5rem;
+            overflow-y: auto;
+            background: var(--card-bg);
+            border-right: 1px solid #333;
+            box-shadow: -5px 0 15px rgba(0,0,0,0.5);
+        }
+
+        .proof-card {
+            background: rgba(255,255,255,0.05);
+            padding: 1.2rem;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+            border-right: 4px solid var(--accent-color);
+            display: none;
+        }
+
+        .proof-card.active {
+            display: block;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateX(20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        button {
+            background: var(--accent-color);
+            color: white;
+            border: none;
+            padding: 0.6rem 1.2rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: opacity 0.2s;
+        }
+
+        button:hover { opacity: 0.8; }
+        button:disabled { background: #555; cursor: not-allowed; }
+
+        .slider-group {
+            display: flex;
+            flex-direction: column;
+            font-size: 0.8rem;
+        }
+
+        input[type=range] { width: 120px; }
+
+        .math-block {
+            margin: 1rem 0;
+            padding: 0.5rem;
+            background: rgba(0,0,0,0.2);
+            border-radius: 4px;
+            direction: ltr;
+        }
+
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 1rem;
+        }
+
+        h2, h3 { color: var(--accent-color); margin-top: 0; }
+        p { line-height: 1.6; font-size: 0.95rem; }
+
+        @media (max-width: 900px) {
+            main { flex-direction: column; }
+            #sidebar { flex: none; height: 40%; }
+            #canvas-container { flex: 1; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>نيكولاس كوبرنيكوس: في دوران الأجرام السماوية (1543)</h1>
+</header>
+
+<main>
+    <div id="sidebar">
+        <div id="step-1" class="proof-card active">
+            <h3>1. المأزق البطلمي ونقطة التعادل</h3>
+            <p>في نظام بطليموس، كان الكوكب يدور حول نقطة وهمية تسمى "نقطة التعادل" (Equant) لضمان دقة الحسابات. بالنسبة لكوبرنيكوس، كان هذا انتهاكاً لمبدأ الحركة الدائرية المنتظمة.</p>
+            <div class="math-block">
+                $$\text{Ptolemy: } \frac{d\theta}{dt} = \text{const around Equant, not Center}$$
+            </div>
+            <p>اعتبر كوبرنيكوس أن الكون يجب أن يكون أكثر تناسقاً، حيث الشمس هي المركز الحقيقي للحركات.</p>
+        </div>
+
+        <div id="step-2" class="proof-card">
+            <h3>2. الفرضية الكوبرنيكية</h3>
+            <p>وضع كوبرنيكوس الشمس في المركز (أو بالقرب منه)، وجعل الأرض كوكباً يدور حولها. هذا التحويل يفسر لماذا تبدو الكواكب وكأنها تتباطأ أو تتراجع.</p>
+            <div class="math-block">
+                $$\vec{r}_{rel} = \vec{r}_{planet} - \vec{r}_{earth}$$
+            </div>
+            <p>الحركة التي نراها هي محصلة طرح متجهين يدوران بسرعات مختلفة.</p>
+        </div>
+
+        <div id="step-3" class="proof-card">
+            <h3>3. تفسير الحركة التراجعية</h3>
+            <p>عندما تتجاوز الأرض (المدار الداخلي الأسرع) كوكباً خارجياً مثل المريخ، يظهر المريخ وكأنه يتحرك للخلف بالنسبة للنجوم الثوابت.</p>
+            <div class="math-block">
+                $$\omega_E > \omega_P \implies \text{Retrograde Loop}$$
+            </div>
+            <p>هذا التفسير الهندسي البسيط ألغى الحاجة لأفلاك التدوير الضخمة التي استخدمها بطليموس.</p>
+        </div>
+
+        <div id="step-4" class="proof-card">
+            <h3>4. تقنية مزدوجة الطوسي</h3>
+            <p>للحفاظ على الدوائر الكاملة مع تفسير التغير في المسافة، استخدم كوبرنيكوس "مزدوجة الطوسي". وهي دائرة صغيرة تدور داخل دائرة أكبر بضعف السرعة وفي الاتجاه المعاكس.</p>
+            <div class="math-block">
+                $$x = (R + r) \cos(\theta), \quad y = (R - r) \sin(\theta)$$
+            </div>
+            <p>هذا التركيب ينتج مساراً يبدو إهليلجياً لكنه مكون من حركات دائرية منتظمة تماماً.</p>
+        </div>
+
+        <div id="step-5" class="proof-card">
+            <h3>5. حساب الأبعاد النسبية</h3>
+            <p>باستخدام زاوية الاستطالة العظمى ($\alpha$) للكواكب الداخلية، استطاع كوبرنيكوس لأول مرة تحديد المسافات النسبية بدقة.</p>
+            <div class="math-block">
+                $$r_{Venus} = R_{Earth} \cdot \sin(\alpha)$$
+            </div>
+            <p>أثبت هذا وجود نظام فيزيائي مترابط يربط بين زمن الدورة والبعد عن الشمس.</p>
+        </div>
+
+        <div class="nav-buttons">
+            <button id="prevBtn" disabled>السابق</button>
+            <button id="nextBtn">التالي</button>
+        </div>
+    </div>
+
+    <div id="canvas-container">
+        <canvas id="mainCanvas"></canvas>
+        <div id="controls">
+            <button id="playPause">إيقاف مؤقت</button>
+            <div class="slider-group">
+                <label>سرعة المحاكاة</label>
+                <input type="range" id="speedSlider" min="0" max="5" step="0.1" value="1">
+            </div>
+            <div class="slider-group">
+                <label>نصف قطر المدار</label>
+                <input type="range" id="radiusSlider" min="50" max="150" value="100">
+            </div>
+        </div>
+    </div>
+</main>
+
+<script>
+    const canvas = document.getElementById('mainCanvas');
+    const ctx = canvas.getContext('2d');
+    const playPauseBtn = document.getElementById('playPause');
+    const speedSlider = document.getElementById('speedSlider');
+    const radiusSlider = document.getElementById('radiusSlider');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+
+    let currentStep = 1;
+    const totalSteps = 5;
+    let isPlaying = true;
+    let time = 0;
+    let trail = [];
+
+    // Physics Constants
+    const AU = 100; // Pixels for 1 Earth radius in simulation
+    const earthOrbit = { r: 100, speed: 0.02, color: '#2ecc71' };
+    const marsOrbit = { r: 160, speed: 0.0106, color: '#e74c3c' };
+    const venusOrbit = { r: 72, speed: 0.032, color: '#f39c12' };
+
+    function resize() {
+        canvas.width = canvas.parentElement.clientWidth;
+        canvas.height = canvas.parentElement.clientHeight * 0.8;
+    }
+
+    window.addEventListener('resize', resize);
+    resize();
+
+    function drawSun() {
+        ctx.beginPath();
+        ctx.arc(0, 0, 15, 0, Math.PI * 2);
+        ctx.fillStyle = '#f1c40f';
+        ctx.shadowBlur = 20;
+        ctx.shadowColor = '#f1c40f';
+        ctx.fill();
+        ctx.shadowBlur = 0;
+    }
+
+    function drawOrbit(r) {
+        ctx.beginPath();
+        ctx.arc(0, 0, r, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.1)';
+        ctx.stroke();
+    }
+
+    function drawPlanet(r, angle, color, size = 6) {
+        const x = r * Math.cos(angle);
+        const y = r * Math.sin(angle);
+        ctx.beginPath();
+        ctx.arc(x, y, size, 0, Math.PI * 2);
+        ctx.fillStyle = color;
+        ctx.fill();
+        return { x, y };
+    }
+
+    function drawTusiCouple(centerX, centerY, R, theta) {
+        // Large circle
+        ctx.beginPath();
+        ctx.arc(centerX, centerY, R, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.2)';
+        ctx.stroke();
+
+        // Small circle center
+        const r = R / 2;
+        const scX = centerX + r * Math.cos(theta);
+        const scY = centerY + r * Math.sin(theta);
+
+        ctx.beginPath();
+        ctx.arc(scX, scY, r, 0, Math.PI * 2);
+        ctx.strokeStyle = 'var(--accent-color)';
+        ctx.stroke();
+
+        // Point on small circle (rotating twice as fast in opposite direction)
+        const pX = scX + r * Math.cos(-theta);
+        const pY = scY + r * Math.sin(-theta);
+
+        ctx.beginPath();
+        ctx.arc(pX, pY, 4, 0, Math.PI * 2);
+        ctx.fillStyle = '#fff';
+        ctx.fill();
+
+        // Trace line
+        ctx.beginPath();
+        ctx.moveTo(centerX - R, centerY);
+        ctx.lineTo(centerX + R, centerY);
+        ctx.strokeStyle = 'rgba(255,255,255,0.1)';
+        ctx.stroke();
+    }
+
+    function animate() {
+        if (isPlaying) {
+            time += 0.5 * parseFloat(speedSlider.value);
+        }
+
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.save();
+        ctx.translate(canvas.width / 2, canvas.height / 2);
+
+        const earthR = parseInt(radiusSlider.value);
+        const marsR = earthR * 1.52;
+        const venusR = earthR * 0.72;
+
+        if (currentStep === 1) {
+            // Ptolemaic View (Earth at center)
+            drawPlanet(0, 0, earthOrbit.color, 8); // Earth
+            const equantX = 30;
+            ctx.beginPath();
+            ctx.arc(equantX, 0, 3, 0, Math.PI * 2);
+            ctx.fillStyle = 'white';
+            ctx.fill();
+            ctx.fillText("نقطة التعادل", equantX - 20, -10);
+
+            const deferentR = 150;
+            drawOrbit(deferentR);
+            const angle = time * 0.01;
+            const defX = deferentR * Math.cos(angle);
+            const defY = deferentR * Math.sin(angle);
+            
+            // Epicycle
+            ctx.beginPath();
+            ctx.arc(defX, defY, 40, 0, Math.PI * 2);
+            ctx.strokeStyle = 'rgba(255,255,255,0.3)';
+            ctx.stroke();
+            
+            drawPlanet(40, time * 0.05, marsOrbit.color, 5, defX, defY);
+            const pX = defX + 40 * Math.cos(time * 0.05);
+            const pY = defY + 40 * Math.sin(time * 0.05);
+            ctx.beginPath();
+            ctx.arc(pX, pY, 5, 0, Math.PI * 2);
+            ctx.fillStyle = marsOrbit.color;
+            ctx.fill();
+
+        } else if (currentStep === 2 || currentStep === 3) {
+            // Heliocentric View
+            drawSun();
+            drawOrbit(earthR);
+            drawOrbit(marsR);
+
+            const ePos = drawPlanet(earthR, time * earthOrbit.speed, earthOrbit.color);
+            const mPos = drawPlanet(marsR, time * marsOrbit.speed, marsOrbit.color);
+
+            // Relative Vector
+            ctx.beginPath();
+            ctx.moveTo(ePos.x, ePos.y);
+            ctx.lineTo(mPos.x, mPos.y);
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.4)';
+            ctx.setLineDash([5, 5]);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // Retrograde Trail
+            if (currentStep === 3) {
+                const relX = mPos.x - ePos.x;
+                const relY = mPos.y - ePos.y;
+                trail.push({x: relX, y: relY});
+                if (trail.length > 200) trail.shift();
+
+                ctx.save();
+                ctx.translate(ePos.x, ePos.y);
+                ctx.beginPath();
+                ctx.strokeStyle = 'rgba(231, 76, 60, 0.6)';
+                trail.forEach((p, i) => {
+                    if (i === 0) ctx.moveTo(p.x, p.y);
+                    else ctx.lineTo(p.x, p.y);
+                });
+                ctx.stroke();
+                ctx.restore();
+            }
+
+        } else if (currentStep === 4) {
+            // Tusi Couple
+            drawTusiCouple(0, 0, 150, time * 0.02);
+            
+        } else if (currentStep === 5) {
+            // Maximum Elongation
+            drawSun();
+            drawOrbit(earthR);
+            drawOrbit(venusR);
+
+            const eAngle = time * 0.01;
+            const ePos = drawPlanet(earthR, eAngle, earthOrbit.color);
+            
+            // Find tangent point for Venus
+            const alpha = Math.asin(venusR / earthR);
+            const vAngle = eAngle + alpha + Math.PI/2; // Geometry for tangent
+            const vPos = drawPlanet(venusR, vAngle, venusOrbit.color);
+
+            // Draw Triangle
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.lineTo(ePos.x, ePos.y);
+            ctx.lineTo(vPos.x, vPos.y);
+            ctx.closePath();
+            ctx.strokeStyle = 'white';
+            ctx.stroke();
+            
+            ctx.fillStyle = 'white';
+            ctx.fillText("α", ePos.x * 0.8, ePos.y * 0.8);
+        }
+
+        ctx.restore();
+        requestAnimationFrame(animate);
+    }
+
+    // UI Logic
+    function updateStep(dir) {
+        document.getElementById(`step-${currentStep}`).classList.remove('active');
+        currentStep += dir;
+        document.getElementById(`step-${currentStep}`).classList.add('active');
+        
+        prevBtn.disabled = currentStep === 1;
+        nextBtn.disabled = currentStep === totalSteps;
+        
+        trail = []; // Clear trail on step change
+        renderMath();
+    }
+
+    function renderMath() {
+        renderMathInElement(document.body, {
+            delimiters: [
+                {left: '$$', right: '$$', display: true},
+                {left: '$', right: '$', display: false}
+            ],
+            throwOnError: false
+        });
+    }
+
+    nextBtn.addEventListener('click', () => updateStep(1));
+    prevBtn.addEventListener('click', () => updateStep(-1));
+
+    playPauseBtn.addEventListener('click', () => {
+        isPlaying = !isPlaying;
+        playPauseBtn.textContent = isPlaying ? 'إيقاف مؤقت' : 'تشغيل';
+    });
+
+    // Initial Render
+    window.onload = () => {
+        renderMath();
+        animate();
+    };
+</script>
+
+</body>
+</html>

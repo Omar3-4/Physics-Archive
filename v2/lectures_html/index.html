@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مختبرات أرشيف الفيزياء التفاعلية</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 32px 16px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+      line-height: 1.7;
+    }
+    .container { max-width: 920px; margin: 0 auto; }
+    h1 { margin: 0 0 8px; font-size: 1.8rem; }
+    p.lead { margin: 0 0 28px; color: var(--muted); }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      display: block;
+      text-decoration: none;
+      color: inherit;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+    .card:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+    }
+    .meta { color: var(--muted); font-size: 0.85rem; margin-bottom: 8px; }
+    .title { font-size: 1.05rem; font-weight: 600; margin-bottom: 14px; }
+    .action { color: var(--accent); font-size: 0.9rem; font-weight: 600; }
+    .empty { color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>مختبرات أرشيف الفيزياء التفاعلية</h1>
+    <p class="lead">النسخة الثانية من الأرشيف: محاكاة هندسية وفيزيائية تفاعلية لكل ورقة علمية.</p>
+    <div class="grid">
+      
+            <a class="card" href="B1-001_1543-03_Nicolaus_Copernicus.html">
+              <div class="meta">B1-001 | 1543-03 | Nicolaus Copernicus (1473–1543)</div>
+              <div class="title">هل كانت الشمس حقاً هي مركز الكون في حسابات كوبرنيكوس؟</div>
+              <div class="action">افتح المحاكاة التفاعلية</div>
+            </a>
+            
+    </div>
+  </div>
+</body>
+</html>
